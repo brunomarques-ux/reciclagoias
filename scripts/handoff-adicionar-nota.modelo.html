@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8">
+  <meta name="doc-tipo" content="handoff">
+  <meta name="doc-sistema" content="recicla-goias">
+  <meta name="doc-ciclo" content="2026-12">
+  <meta name="doc-atualizado" content="{{ATUALIZADO_ISO}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janela Adicionar notas fiscais · Pacote de entrega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Gerado por scripts/gerar-handoff-adicionar-nota.mjs a partir de src/components/verificador/JanelaAdicionarNotas.vue.
+     Não editar à mão: editar o modelo (scripts/handoff-adicionar-nota.modelo.html) e rodar o script. -->
+<style>
+:root{
+  --brand-50:#E9F6EE; --brand-100:#C8E8D4; --brand-200:#9FD5B0; --brand-300:#71BF8A;
+  --brand-500:#279C50; --brand-600:#1F8344; --brand-700:#176935; --brand-800:#12522A;
+  --slate-50:#F8FAFC; --slate-100:#F1F5F9; --slate-200:#E2E8F0; --slate-300:#CBD5E1; --slate-400:#94A3B8;
+  --slate-500:#64748B; --slate-600:#475569; --slate-700:#334155; --slate-800:#1E293B; --slate-900:#0F172A;
+  --amber-50:#FFFBEB; --amber-600:#D97706; --amber-700:#B45309;
+  --blue-50:#EFF6FF; --blue-200:#BFDBFE; --blue-600:#2563EB; --blue-700:#1D4ED8;
+  --red-50:#FEF2F2; --red-200:#FECACA; --red-600:#DC2626; --red-700:#B91C1C;
+  --page:#F5F7FA; --line:#E8EDF3;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace;
+  --shadow-1:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{font:400 15px/1.65 var(--font);color:var(--slate-700);background:var(--page);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+.hero{background:var(--brand-800);color:#fff;padding:64px 0 72px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(760px 380px at 88% -20%, rgba(113,191,138,.30), transparent 62%),radial-gradient(560px 320px at 4% 120%, rgba(10,55,20,.55), transparent 60%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero__eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--brand-200)}
+.hero h1{font-size:38px;line-height:1.14;letter-spacing:-.025em;font-weight:700;margin:14px 0 0;max-width:22ch}
+.hero__lede{margin-top:18px;max-width:66ch;font-size:16.5px;line-height:1.6;color:rgba(255,255,255,.86)}
+.hero__meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.hero__meta span{font:600 12px/1 var(--font);padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.hero__acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;padding:13px 22px;font:600 14px/1 var(--font);text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.btn--claro{background:#fff;color:var(--brand-800);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.btn--claro:hover{transform:translateY(-2px)}
+.btn--ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.34)}
+.btn--ghost:hover{background:rgba(255,255,255,.18)}
+.btn--verde{background:var(--brand-700);color:#fff}
+.btn--verde:hover{background:var(--brand-800)}
+.btn--contorno{background:#fff;color:var(--brand-700);border:1px solid var(--brand-200)}
+.btn--contorno:hover{background:var(--brand-50)}
+.subnav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.subnav__in{display:flex;align-items:center;gap:18px;height:58px;overflow-x:auto;scrollbar-width:none}
+.subnav__marca{font:700 13px/1 var(--font);color:var(--brand-700);white-space:nowrap;padding-right:18px;border-right:1px solid var(--line)}
+.subnav a{font:500 13px/1 var(--font);color:var(--slate-500);text-decoration:none;white-space:nowrap;padding:8px 2px;border-bottom:2px solid transparent}
+.subnav a:hover{color:var(--slate-800)}
+.parte{padding:78px 0 8px}
+.parte__cab{display:flex;align-items:baseline;gap:20px;padding-bottom:26px;border-bottom:2px solid var(--slate-900)}
+.parte__num{font:700 15px/1 var(--font);color:var(--brand-600);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.parte__t{font:700 27px/1.2 var(--font);letter-spacing:-.02em;color:var(--slate-900)}
+.parte__d{margin-left:auto;font-size:13.5px;color:var(--slate-500);max-width:48ch;text-align:right}
+section.bloco{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:38px 40px;box-shadow:var(--shadow-1);scroll-margin-top:76px}
+.bloco > h2{font:700 21px/1.3 var(--font);letter-spacing:-.015em;color:var(--slate-900);display:flex;align-items:center;gap:13px}
+.bloco > h2 .n{flex:none;width:30px;height:30px;border-radius:9px;background:var(--brand-50);color:var(--brand-700);display:inline-grid;place-items:center;font:700 13px/1 var(--font)}
+.bloco > .intro{margin-top:12px;color:var(--slate-500);font-size:14.5px;max-width:80ch}
+h3.sub{font:600 15px/1.4 var(--font);color:var(--slate-900);margin:34px 0 6px;display:flex;align-items:center;gap:10px}
+h3.sub::before{content:"";width:5px;height:16px;border-radius:3px;background:var(--brand-300)}
+p+p{margin-top:12px}
+.bloco p{max-width:82ch}
+b,strong{font-weight:600;color:var(--slate-900)}
+code{font:500 12.5px/1.5 var(--mono);background:var(--slate-100);color:var(--slate-800);border-radius:5px;padding:2px 6px}
+a{color:var(--brand-700);text-decoration:none;border-bottom:1px solid var(--brand-200)}
+a.btn{border-bottom:0}
+ul.lista{margin:12px 0 0;padding-left:20px}
+ul.lista li{margin:6px 0;font-size:14.3px}
+kbd{display:inline-block;font:600 11.5px/1.4 var(--mono);color:var(--slate-700);background:#fff;border:1px solid var(--slate-300);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+.copy{font-style:italic;color:var(--slate-900);background:linear-gradient(transparent 62%, var(--brand-50) 0)}
+.copy::before{content:"“"} .copy::after{content:"”"}
+.aviso{display:flex;gap:14px;padding:18px 20px;border-radius:13px;margin:22px 0;font-size:14px;line-height:1.6}
+.aviso__i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--font);color:#fff;margin-top:1px}
+.aviso--info{background:var(--blue-50);color:var(--blue-700)} .aviso--info .aviso__i{background:var(--blue-600)}
+.aviso--warn{background:var(--amber-50);color:var(--amber-700)} .aviso--warn .aviso__i{background:var(--amber-600)}
+.aviso--ok{background:var(--brand-50);color:var(--brand-700)} .aviso--ok .aviso__i{background:var(--brand-600)}
+.aviso div > b:first-child{color:inherit;display:block;margin-bottom:2px}
+.aviso b{color:inherit}
+.chip{display:inline-block;border-radius:999px;padding:3px 11px;font:600 11.5px/1.6 var(--font);white-space:nowrap;vertical-align:middle}
+.chip--file{background:var(--slate-50);color:var(--slate-500);border:1px solid var(--slate-200);font-family:var(--mono);font-size:11px;font-weight:500}
+.chip--danger{background:var(--red-50);color:var(--red-700);border:1px solid var(--red-200)}
+.chip--ok{background:var(--brand-50);color:var(--brand-700);border:1px solid var(--brand-100)}
+.chip--info{background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-200)}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+th{text-align:left;font:600 11.5px/1.3 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--slate-500);padding:10px 12px;border-bottom:2px solid var(--slate-200)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td code{white-space:nowrap}
+.regras{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+.regra{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--slate-50)}
+.regra b{display:block;margin-bottom:4px}
+.regra p{font-size:14px}
+.regra__ref{display:block;margin-top:10px;font-size:12px;color:var(--slate-500)}
+.palco{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--slate-100)}
+.palco__barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;font-size:13px;color:var(--slate-500)}
+.palco__barra b{color:var(--slate-800)}
+.palco__barra .btn{padding:9px 14px;font-size:13px;margin-left:auto}
+.palco__conteudo{position:relative;width:100%;overflow:hidden}
+.palco__conteudo iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;background:#fff}
+.estados{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:22px}
+.estado{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.estado b{display:block}
+.estado p{font-size:14px;margin-top:4px}
+.estado a{font-size:13px;display:inline-block;margin-top:10px}
+.bloco-cod{margin-top:20px;border:1px solid var(--slate-800);border-radius:14px;overflow:hidden;background:#0B1220}
+.bloco-cod__cab{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#111A2C;color:#CBD5E1;font:500 12.5px/1 var(--mono)}
+.bloco-cod__cab span{margin-right:auto}
+.btn-copia{font:600 12px/1 var(--font);padding:8px 12px;border-radius:8px;border:1px solid #334155;background:#1E293B;color:#fff;cursor:pointer}
+.btn-copia:hover{background:#334155}
+.codigo{max-height:560px;overflow:auto}
+.codigo pre{padding:18px 20px;font:400 12.5px/1.6 var(--mono);color:#E2E8F0;white-space:pre;tab-size:2}
+.codigo--curto{max-height:none}
+@media (max-width:760px){.wrap{padding:0 18px}section.bloco{padding:26px 20px}.parte__cab{flex-wrap:wrap}.parte__d{margin-left:0;text-align:left}.hero h1{font-size:30px}}
+@media print{.palco,.btn-copia,.subnav{display:none}.codigo{max-height:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="hero__eyebrow">Recicla Goiás · Verificador de Resultados</span>
+    <h1>Janela Adicionar notas fiscais</h1>
+    <p class="hero__lede">A janela em que o verificador de resultados cadastra as notas fiscais que auditou, uma a uma, vendo a lista crescer ao lado. Este documento traz as regras, a janela funcionando, o arquivo pronto para colocar no projeto e o que ligar na API de vocês. O arquivo é um componente só, sem dependência do protótipo: copiar, ligar quatro funções e usar.</p>
+    <div class="hero__meta">
+      <span>1 componente Vue</span>
+      <span>4 funções para ligar</span>
+      <span>Vue 3 e ícones MDI</span>
+      <span>Sem Vuetify</span>
+      <span>Atualizado em {{ATUALIZADO}}</span>
+    </div>
+    <div class="hero__acoes">
+      <a class="btn btn--claro" href="#replica">Ver a janela funcionando</a>
+      <a class="btn btn--ghost" href="#arquivo">Ir direto ao arquivo</a>
+      <button type="button" class="btn btn--ghost" data-baixar>Baixar JanelaAdicionarNotas.vue</button>
+    </div>
+  </div>
+</header>
+
+<nav class="subnav" aria-label="Seções do documento">
+  <div class="wrap subnav__in">
+    <span class="subnav__marca">Adicionar notas · entrega</span>
+    <a href="#regras">Regras</a>
+    <a href="#replica">Réplica</a>
+    <a href="#estados">Estados</a>
+    <a href="#copy">Textos</a>
+    <a href="#arquivo">O arquivo</a>
+    <a href="#ligar">Como ligar</a>
+    <a href="#api">API</a>
+    <a href="#variaveis">Variáveis</a>
+    <a href="#a11y">Acessibilidade</a>
+    <a href="#contrato">Contrato</a>
+    <a href="#checklist">Checklist</a>
+  </div>
+</nav>
+
+<main>
+
+<div class="parte">
+  <div class="wrap">
+    <div class="parte__cab">
+      <span class="parte__num">Parte 1</span>
+      <h2 class="parte__t">Contexto</h2>
+      <p class="parte__d">O que a janela faz e por quê</p>
+    </div>
+
+<section class="bloco" id="regras">
+  <h2><span class="n">1</span>As regras da janela</h2>
+  <p class="intro">Substitui a janela Cadastrar Nota Fiscal de hoje. Nasceu da reunião de 02/12, das decisões de 04/12, do retorno da Sarah de 07/12 e da escolha de 08/12 entre três propostas.</p>
+  <div class="regras">
+    <div class="regra"><b>Cada nota já fica salva</b><p>Ao clicar em Adicionar nota, a nota vai para a listagem na hora. Por isso o rodapé tem só Concluir, que fecha a janela. Sair no meio não perde nada.</p><span class="regra__ref">Escolha de 08/12</span></div>
+    <div class="regra"><b>Nota de outro perfil entra, com aviso</b><p>Se um operador ou outro verificador já cadastrou a chave, a nota entra assim mesmo, com o selo e o aviso vermelho no topo da lista. O sistema não diz quem cadastrou.</p><span class="regra__ref">Decisões de 04/12</span></div>
+    <div class="regra"><b>Nota da própria listagem não entra</b><p>Se a chave já está na listagem deste verificador, o erro aparece no campo e a nota não entra.</p><span class="regra__ref">Retorno da Sarah, 07/12, ponto 4</span></div>
+    <div class="regra"><b>Editar sem sair da janela</b><p>O lápis leva a nota de volta ao mesmo formulário, que vira Editar nota. A nota fica marcada na lista até salvar ou cancelar.</p><span class="regra__ref">Escolha de 08/12</span></div>
+    <div class="regra"><b>Com muitas notas, só a lista rola</b><p>Formulário, total e Concluir ficam no lugar. A janela não cresce com a lista.</p><span class="regra__ref">Escolha de 08/12</span></div>
+    <div class="regra"><b>Anexos por nota</b><p>CDF e MTR, um por linha, com o nome do arquivo e a ação de anexar ou remover.</p><span class="regra__ref">A confirmar com vocês (parte 3, item 11)</span></div>
+  </div>
+</section>
+  </div>
+</div>
+
+<div class="parte">
+  <div class="wrap">
+    <div class="parte__cab">
+      <span class="parte__num">Parte 2</span>
+      <h2 class="parte__t">A janela</h2>
+      <p class="parte__d">Funcionando, os estados e os textos</p>
+    </div>
+
+<section class="bloco" id="replica">
+  <h2><span class="n">2</span>A janela, funcionando aqui dentro</h2>
+  <p class="intro">É o protótipo publicado, com dados inventados. Clique em <b>Cadastrar Nota</b> dentro do quadro. Para ver uma nota com aviso, use a chave <code>5226 1108 4512 3700 0141 5500 1000 0188 0042 7316 5521</code>; para ver o erro da própria listagem, <code>5226 1108 4512 3700 0141 5500 1000 0187 4419 0761 3385</code>.</p>
+  <div class="palco">
+    <div class="palco__barra"><b>Listagem de Notas Fiscais</b> em 1440 pixels de largura <a class="btn btn--contorno" href="/verificador/notas-fiscais?perfil=verificador" target="_blank" rel="noopener">Abrir em outra aba</a></div>
+    <div class="palco__conteudo" id="palco"><iframe id="palco-frame" title="Listagem de Notas Fiscais do protótipo, com a janela Adicionar notas fiscais" loading="lazy"></iframe></div>
+  </div>
+</section>
+
+<section class="bloco" id="estados">
+  <h2><span class="n">3</span>Os estados</h2>
+  <p class="intro">Os cinco do Figma e os dois de tela menor. Cada link abre o protótipo já no estado, com o ponto destacado.</p>
+  <div class="estados">
+    <div class="estado"><b>Vazia</b><p>Formulário pronto, foco no campo da chave, lista com <span class="copy">Nenhuma nota adicionada</span>.</p></div>
+    <div class="estado"><b>Com notas, uma delas com aviso</b><p>A nota de outro perfil fica com a linha tingida, o selo e o aviso vermelho no topo da lista.</p><a href="/verificador/notas-fiscais?perfil=verificador&amp;mudanca=d4-aviso-ao-cadastrar" target="_blank" rel="noopener">Abrir neste estado</a></div>
+    <div class="estado"><b>Chave já na listagem</b><p>Erro no campo da chave. A nota não entra.</p><a href="/verificador/notas-fiscais?perfil=verificador&amp;mudanca=l7-chave-repetida" target="_blank" rel="noopener">Abrir neste estado</a></div>
+    <div class="estado"><b>Editando uma nota</b><p>O formulário fica verde-claro com borda de marca, o título vira Editar nota e os botões viram Cancelar edição e Salvar alterações.</p></div>
+    <div class="estado"><b>Muitas notas</b><p>Só a lista rola. Total e Concluir ficam visíveis.</p></div>
+    <div class="estado"><b>De 1000 a 1279 pixels</b><p>As duas colunas continuam; a lista fica com 416 pixels e a chave pode quebrar entre grupos.</p></div>
+    <div class="estado"><b>Abaixo de 1000 pixels</b><p>Tela cheia, com Nova nota e Notas adicionadas em duas abas. Proposta nossa, sem desenho no Figma.</p></div>
+  </div>
+</section>
+
+<section class="bloco" id="copy">
+  <h2><span class="n">4</span>Os textos, palavra por palavra</h2>
+  <p class="intro">Já estão no arquivo. Ficam aqui para a revisão.</p>
+  <table>
+    <thead><tr><th style="width:34%">Onde</th><th>Texto</th></tr></thead>
+    <tbody>
+      <tr><td>Título e subtítulo</td><td><span class="copy">Adicionar notas fiscais</span> · <span class="copy">Plano: {nome do plano}</span></td></tr>
+      <tr><td>Formulário</td><td><span class="copy">Nova nota</span> ou <span class="copy">Editar nota {últimos 12 números}</span> · <span class="copy">Chave de acesso</span> · <span class="copy">Digite os 44 números</span> · <span class="copy">Massa em toneladas</span> · <span class="copy">Total da nota</span></td></tr>
+      <tr><td>Anexos</td><td><span class="copy">CDF · Certificado de Destinação Final</span> · <span class="copy">MTR · Manifesto de Transporte de Resíduos</span> · <span class="copy">Nenhum arquivo anexado</span> · <span class="copy">Anexar</span></td></tr>
+      <tr><td>Botões</td><td><span class="copy">Adicionar nota</span> · <span class="copy">Cancelar edição</span> · <span class="copy">Salvar alterações</span> · <span class="copy">Concluir</span></td></tr>
+      <tr><td>Erros no formulário</td><td><span class="copy">A chave de acesso tem 44 números.</span> · <span class="copy">Informe a massa de ao menos um material.</span> · <span class="copy">Esta nota já está na sua listagem. Não é possível cadastrá-la de novo.</span></td></tr>
+      <tr><td>Lista</td><td><span class="copy">Notas adicionadas</span> · <span class="copy">Nenhuma nota adicionada</span> · <span class="copy">Total</span></td></tr>
+      <tr><td>Aviso no topo da lista</td><td><span class="copy">1 nota já foi cadastrada por um operador. Você pode concluir mesmo assim.</span> No plural: <span class="copy">{n} notas já foram cadastradas</span>. A origem muda para <span class="copy">por outro verificador</span> ou <span class="copy">em outro lugar</span> quando há mais de uma origem.</td></tr>
+      <tr><td>Selo na nota</td><td><span class="chip chip--danger">Já cadastrada por um operador</span> <span class="chip chip--danger">Já cadastrada por outro verificador</span> <span class="chip chip--danger">Já cadastrada por um operador e por outro verificador</span></td></tr>
+      <tr><td>Excluir da lista</td><td><span class="copy">Tirar a nota {últimos 12 números} da lista? Ela sai também da listagem de notas.</span> · <span class="copy">Cancelar</span> · <span class="copy">Excluir</span></td></tr>
+    </tbody>
+  </table>
+</section>
+  </div>
+</div>
+
+<div class="parte">
+  <div class="wrap">
+    <div class="parte__cab">
+      <span class="parte__num">Parte 3</span>
+      <h2 class="parte__t">Implementação</h2>
+      <p class="parte__d">O arquivo, como ligar e o que é decisão de vocês</p>
+    </div>
+
+<section class="bloco" id="arquivo">
+  <h2><span class="n">5</span>O arquivo</h2>
+  <p class="intro">Um componente Vue 3 com <code>&lt;script setup lang="ts"&gt;</code>, {{LINHAS}} linhas. É o mesmo arquivo que roda na réplica acima.</p>
+  <p style="margin-top:18px">Depende só do Vue 3.3 ou mais novo e das classes de ícone do <span class="chip chip--file">@mdi/font</span> (<code>mdi mdi-*</code>). Não usa Vuetify nem nada do protótipo. As cores leem as variáveis do Recicla e têm o valor de reserva ao lado: a janela fica igual mesmo num projeto sem essas variáveis.</p>
+  <div class="bloco-cod">
+    <div class="bloco-cod__cab"><span>src/components/verificador/JanelaAdicionarNotas.vue</span><button type="button" class="btn-copia" data-copia="arquivo">Copiar</button><button type="button" class="btn-copia" data-baixar>Baixar</button></div>
+    <div class="codigo"><pre id="out-arquivo"></pre></div>
+  </div>
+</section>
+
+<section class="bloco" id="ligar">
+  <h2><span class="n">6</span>Como ligar na tela de vocês</h2>
+  <p class="intro">A janela não chama API nenhuma: quem a usa passa quatro funções. O exemplo abaixo mostra a ligação; os endereços da API são ilustrativos, troquem pelos de vocês.</p>
+  <div class="bloco-cod">
+    <div class="bloco-cod__cab"><span>exemplo de uso</span><button type="button" class="btn-copia" data-copia="exemplo">Copiar</button></div>
+    <div class="codigo codigo--curto"><pre id="out-exemplo"></pre></div>
+  </div>
+  <div class="aviso aviso--info"><span class="aviso__i">i</span><div><b>A lista é de quem usa a janela</b>A janela mostra as notas da prop <code>notas</code> e não guarda estado próprio da lista. Depois de <code>adicionar</code>, <code>salvar</code> ou <code>excluir</code>, atualizem a lista que passam para ela, como no exemplo.</div></div>
+</section>
+
+<section class="bloco" id="api">
+  <h2><span class="n">7</span>A API do componente</h2>
+  <table>
+    <thead><tr><th style="width:26%">Prop ou evento</th><th style="width:34%">Tipo</th><th>O que é</th></tr></thead>
+    <tbody>
+      <tr><td><code>plano</code></td><td><code>string</code></td><td>Nome do plano vinculado, no subtítulo.</td></tr>
+      <tr><td><code>notas</code></td><td><code>NotaDaJanela[]</code></td><td>As notas adicionadas nesta abertura da janela, já salvas. A mais nova primeiro.</td></tr>
+      <tr><td><code>conferirChave</code></td><td><code>(chave, idEmEdicao?) =&gt; situação</code></td><td>Diz onde mais a chave está: <code>'propria'</code> (já na listagem deste verificador, não entra), <code>'operador'</code>, <code>'verificador'</code>, <code>'ambos'</code> (entra com aviso) ou <code>null</code>. Em edição, recebe o id da nota para não acusar ela mesma. Pode ser assíncrona.</td></tr>
+      <tr><td><code>adicionar</code></td><td><code>(dados) =&gt; NotaDaJanela</code></td><td>Salva a nota nova. Pode ser assíncrona.</td></tr>
+      <tr><td><code>salvar</code></td><td><code>(id, dados) =&gt; void</code></td><td>Salva a edição de uma nota que já entrou.</td></tr>
+      <tr><td><code>excluir</code></td><td><code>(id) =&gt; void</code></td><td>Tira a nota da lista e da listagem (depois da confirmação na própria linha).</td></tr>
+      <tr><td><code>escolherArquivo</code></td><td><code>(tipo) =&gt; AnexoDaNota | null</code></td><td>Opcional. Sem ela, a janela abre o seletor de arquivos do navegador, só PDF, e devolve o <code>File</code> em <code>anexo.arquivo</code>.</td></tr>
+      <tr><td><code>@concluir</code></td><td>evento</td><td>Clique em Concluir. Fechem a janela e atualizem a listagem.</td></tr>
+      <tr><td><code>@fechar</code></td><td>evento</td><td>X ou <kbd>Esc</kbd>. Mesmo efeito: as notas já estão salvas.</td></tr>
+    </tbody>
+  </table>
+  <h3 class="sub">Os tipos exportados</h3>
+  <div class="bloco-cod">
+    <div class="bloco-cod__cab"><span>tipos</span><button type="button" class="btn-copia" data-copia="tipos">Copiar</button></div>
+    <div class="codigo codigo--curto"><pre id="out-tipos"></pre></div>
+  </div>
+</section>
+
+<section class="bloco" id="variaveis">
+  <h2><span class="n">8</span>As variáveis, e para o que apontar</h2>
+  <p class="intro">No topo do estilo do arquivo. Cada uma lê a variável do Recicla e tem a cor de reserva. Para usar o design system de vocês, troquem só o nome da variável da esquerda do valor.</p>
+  <table>
+    <thead><tr><th style="width:26%">Na janela</th><th style="width:44%">Lê</th><th>Reserva</th></tr></thead>
+    <tbody>{{VARIAVEIS}}</tbody>
+  </table>
+</section>
+
+<section class="bloco" id="a11y">
+  <h2><span class="n">9</span>Acessibilidade</h2>
+  <ul class="lista">
+    <li>É um <code>role="dialog"</code> com <code>aria-modal</code>, título e subtítulo ligados por <code>aria-labelledby</code> e <code>aria-describedby</code>.</li>
+    <li>Ao abrir, o foco vai para o campo da chave; ao fechar, volta para quem abriu. O <kbd>Tab</kbd> fica preso dentro da janela.</li>
+    <li><kbd>Esc</kbd> cancela a confirmação de exclusão, se estiver aberta; senão, fecha a janela.</li>
+    <li>Os erros ficam ligados ao campo por <code>aria-describedby</code>, com <code>aria-invalid</code>.</li>
+    <li>Cada nota adicionada, salva ou tirada é anunciada para leitor de tela (<code>aria-live</code>).</li>
+    <li>Os botões de ícone têm nome com a nota: <span class="copy">Editar a nota 0057 1190 2287</span>.</li>
+    <li>Massas com rótulo visível e ícone, nunca só a cor. O selo e o aviso têm texto, não só o vermelho.</li>
+    <li>Respeita <code>prefers-reduced-motion</code>.</li>
+  </ul>
+</section>
+
+<section class="bloco" id="contrato">
+  <h2><span class="n">10</span>O que é contrato e o que é decisão de vocês</h2>
+  <h3 class="sub">Contrato (vem do desenho aprovado)</h3>
+  <ul class="lista">
+    <li>Cada nota salva ao entrar; rodapé só com Concluir.</li>
+    <li>Nota de outro perfil entra, com o selo e o aviso vermelho; o sistema não diz quem cadastrou.</li>
+    <li>Nota da própria listagem não entra, com o erro no campo.</li>
+    <li>Duas colunas, só a lista rola, edição no mesmo formulário.</li>
+    <li>Os textos da parte 2.</li>
+  </ul>
+  <h3 class="sub" id="confirmar">A confirmar com vocês</h3>
+  <ul class="lista">
+    <li><b>Anexos por nota.</b> Desenhamos CDF e MTR em cada nota. Se no sistema forem do lote, a área de anexos sai do formulário.</li>
+    <li><b>Quando a chave é conferida.</b> A janela confere no clique em Adicionar nota. Se a API demorar, o botão fica ocupado até a resposta.</li>
+    <li><b>Bloqueio dentro da própria listagem.</b> A Sarah não tinha certeza se já existe no verificador. A janela bloqueia; confirmem que a API responde <code>'propria'</code>.</li>
+    <li><b>Abaixo de 1000 pixels.</b> As abas são proposta nossa, sem desenho no Figma.</li>
+  </ul>
+</section>
+  </div>
+</div>
+
+<div class="parte">
+  <div class="wrap">
+    <div class="parte__cab">
+      <span class="parte__num">Parte 4</span>
+      <h2 class="parte__t">Aceite</h2>
+      <p class="parte__d">O que conferir antes de dar por pronto</p>
+    </div>
+
+<section class="bloco" id="checklist">
+  <h2><span class="n">11</span>Checklist de aceite</h2>
+  <p class="intro">Marque um a um contra a réplica da parte 2.</p>
+  <table>
+    <thead><tr><th style="width:56px">#</th><th>Item</th><th style="width:140px">Onde conferir</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Ao abrir, o foco está no campo da chave e a lista diz Nenhuma nota adicionada</td><td>abrir</td></tr>
+      <tr><td>2</td><td>A chave se agrupa de 4 em 4 enquanto digita e aceita só números</td><td>digitar</td></tr>
+      <tr><td>3</td><td>Com menos de 44 números, o erro aparece no campo e nada é salvo</td><td>clique</td></tr>
+      <tr><td>4</td><td>Sem massa, o erro aparece embaixo das massas</td><td>clique</td></tr>
+      <tr><td>5</td><td>O total da nota soma as massas enquanto digita</td><td>digitar</td></tr>
+      <tr><td>6</td><td>Adicionar nota salva, põe a nota no topo da lista e limpa o formulário</td><td>clique</td></tr>
+      <tr><td>7</td><td>Chave de outro perfil entra com o selo e o aviso vermelho no topo da lista</td><td>clique</td></tr>
+      <tr><td>8</td><td>Chave já na listagem mostra o erro no campo e não entra</td><td>clique</td></tr>
+      <tr><td>9</td><td>O lápis leva a nota ao formulário em modo de edição; Salvar alterações devolve à lista</td><td>clique</td></tr>
+      <tr><td>10</td><td>A lixeira pede confirmação na própria linha antes de tirar a nota</td><td>clique</td></tr>
+      <tr><td>11</td><td>Com 12 notas, só a lista rola; total e Concluir continuam à vista</td><td>adicionar várias</td></tr>
+      <tr><td>12</td><td>Concluir, X e Esc fecham; o foco volta para Cadastrar Nota</td><td>teclado</td></tr>
+      <tr><td>13</td><td>O Tab não sai da janela</td><td>teclado</td></tr>
+      <tr><td>14</td><td>Abaixo de 1000 pixels a janela ocupa a tela e mostra as duas abas</td><td>redimensionar</td></tr>
+    </tbody>
+  </table>
+  <div class="aviso aviso--ok"><span class="aviso__i">✓</span><div><b>Onde ver funcionando</b>Na Listagem de Notas Fiscais do protótipo publicado, perfil Verificador de Resultados, botão Cadastrar Nota. As jornadas guiadas estão em <a href="/fluxos/verificador-nota-ja-cadastrada" target="_blank" rel="noopener">Jornadas do protótipo</a>.</div></div>
+</section>
+  </div>
+</div>
+
+</main>
+
+<footer style="padding:56px 0 72px;margin-top:56px;border-top:1px solid var(--line);background:#fff">
+  <div class="wrap" style="font-size:13.5px;color:var(--slate-500)">
+    <p><b style="color:var(--slate-800)">Recicla Goiás · Secretaria de Estado de Indústria, Comércio e Serviços</b></p>
+    <p style="margin-top:8px">Pacote de entrega da janela Adicionar notas fiscais do Verificador de Resultados. O protótipo publicado é a referência de comportamento. Dados de exemplo inventados.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="fontes">{{FONTES_JSON}}</script>
+<script>
+(function () {
+  var fontes = JSON.parse(document.getElementById('fontes').textContent);
+  ['arquivo', 'exemplo', 'tipos'].forEach(function (k) {
+    var pre = document.getElementById('out-' + k);
+    if (pre) pre.textContent = fontes[k];
+  });
+  document.querySelectorAll('[data-copia]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(fontes[b.getAttribute('data-copia')]).then(function () {
+        var antes = b.textContent;
+        b.textContent = 'Copiado';
+        setTimeout(function () { b.textContent = antes; }, 1600);
+      });
+    });
+  });
+  document.querySelectorAll('[data-baixar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var url = URL.createObjectURL(new Blob([fontes.arquivo], { type: 'text/plain;charset=utf-8' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'JanelaAdicionarNotas.vue';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+  });
+  // a réplica em 1440 de largura, reduzida para caber
+  var palco = document.getElementById('palco');
+  var quadro = document.getElementById('palco-frame');
+  function ajustar() {
+    var escala = Math.min(1, palco.clientWidth / 1440);
+    quadro.style.transform = 'scale(' + escala + ')';
+    palco.style.height = Math.round(900 * escala) + 'px';
+  }
+  ajustar();
+  window.addEventListener('resize', ajustar);
+  quadro.src = '/verificador/notas-fiscais?perfil=verificador';
+})();
+</script>
+</body>
+</html>
