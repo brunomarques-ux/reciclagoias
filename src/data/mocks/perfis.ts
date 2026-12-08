@@ -213,8 +213,8 @@ export const PRAZO_VERIFICACAO: CardPrazo = {
 };
 
 export const ACESSO_RAPIDO_VERIFICADOR = [
-  { rotulo: 'Visualizar Notas Fiscais' },
-  { rotulo: 'Visualizar Relatórios', primario: true },
+  { rotulo: 'Visualizar Notas Fiscais', rota: '/verificador/notas-fiscais' },
+  { rotulo: 'Visualizar Relatórios', primario: true, rota: '/verificador/relatorios' },
 ];
 
 export const ACESSO_RAPIDO_GESTORA = [

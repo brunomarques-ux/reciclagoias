@@ -99,8 +99,8 @@ export const MENUS: Record<PerfilId, ItemMenu[]> = {
   verificador: [
     { rotulo: 'Dashboard', icone: 'mdi-view-dashboard', rota: '/verificador' },
     { rotulo: 'Minha Conta', icone: 'mdi-account', rota: null },
-    { rotulo: 'Notas Fiscais', icone: 'mdi-receipt-text', rota: null },
-    { rotulo: 'Relatórios', icone: 'mdi-file-document', rota: null },
+    { rotulo: 'Notas Fiscais', icone: 'mdi-receipt-text', rota: '/verificador/notas-fiscais' },
+    { rotulo: 'Relatórios', icone: 'mdi-file-document', rota: '/verificador/relatorios' },
   ],
   admin: [
     { rotulo: 'Dashboard', icone: 'mdi-view-dashboard', rota: '/admin' },
