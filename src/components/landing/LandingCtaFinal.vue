@@ -29,7 +29,7 @@ import RgButton from '@/components/RgButton.vue';
         <RgButton
           variant="primary"
           size="lg"
-          href="#acessar"
+          to="/entrar"
           icon-right="mdi-arrow-right"
           aria-label="Acessar sistema Recicla Goiás"
         >
