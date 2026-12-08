@@ -2,11 +2,11 @@
 /**
  * Card "Acesso Rápido" da coluna lateral: atalhos para as listagens do perfil.
  *
- * O último botão é o preenchido, porque é o destino mais provável. As telas de
- * destino ainda não existem, então os botões ficam inertes com `aria-disabled`, sem
- * nenhum rótulo de estado: nesta rodada o protótipo mostra a forma, não o fluxo.
+ * O último botão é o preenchido, porque é o destino mais provável. Atalho com `rota`
+ * leva à tela; sem tela de destino ainda, o botão fica inerte com `aria-disabled`.
+ * (Notas Fiscais e Relatórios do Verificador ganharam tela em dezembro/2026.)
  */
-defineProps<{ acoes: { rotulo: string; primario?: boolean }[] }>();
+defineProps<{ acoes: { rotulo: string; primario?: boolean; rota?: string }[] }>();
 </script>
 
 <template>
@@ -15,7 +15,16 @@ defineProps<{ acoes: { rotulo: string; primario?: boolean }[] }>();
 
     <ul class="gx-quick__lista">
       <li v-for="acao in acoes" :key="acao.rotulo">
+        <RouterLink
+          v-if="acao.rota"
+          :to="acao.rota"
+          class="gx-quick__botao"
+          :class="{ 'gx-quick__botao--primario': acao.primario }"
+        >
+          {{ acao.rotulo }}
+        </RouterLink>
         <button
+          v-else
           type="button"
           class="gx-quick__botao"
           :class="{ 'gx-quick__botao--primario': acao.primario }"
@@ -73,6 +82,25 @@ defineProps<{ acoes: { rotulo: string; primario?: boolean }[] }>();
   font-weight: var(--rg-font-weight-semibold);
   color: var(--rg-color-text-brand);
   cursor: default;
+}
+
+a.gx-quick__botao {
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+a.gx-quick__botao:hover {
+  background-color: var(--rg-color-surface-brand);
+}
+
+a.gx-quick__botao.gx-quick__botao--primario:hover {
+  background-color: var(--rg-color-action-primary-hover);
+}
+
+a.gx-quick__botao:focus-visible {
+  outline: 2px solid var(--rg-color-action-primary);
+  outline-offset: 2px;
 }
 
 .gx-quick__botao--primario {

@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
                   <div class="rg-scroll-hero__content-ctas">
                     <a
                       v-if="primaryCtaLabel"
-                      :href="primaryCtaHref ?? '#acessar'"
+                      :href="primaryCtaHref ?? '/entrar'"
                       class="rg-scroll-hero__cta rg-scroll-hero__cta--primary"
                     >
                       {{ primaryCtaLabel }}

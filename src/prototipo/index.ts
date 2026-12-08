@@ -16,13 +16,35 @@ import { registrarSemeadorDeExemplos } from '@/stores/complemento';
 import { useSessaoStore } from '@/stores/sessao';
 
 import { aplicarCenario, ehCenario, ligarGanchoDaSimulacao, semearExemplo, simulandoAnalise } from './cenarios/complemento';
+import { mudancaPorId } from './entregas/catalogo';
+import RealceDaMudanca from './entregas/RealceDaMudanca.vue';
 import RaizDosFluxos from './fluxos/RaizDosFluxos.vue';
+import { limparChaves } from './fluxos/iniciar';
+
+/**
+ * ?mudanca=<id> (o "Ver na tela" da aba O que mudou): limpa o estado que o registro pede ANTES de qualquer store
+ * nascer, tira o parâmetro da barra e devolve o id para o realce montar depois.
+ */
+function lerMudancaDoEndereco(): string | null {
+  const url = new URL(window.location.href);
+  const id = url.searchParams.get('mudanca');
+  if (id === null) return null;
+  url.searchParams.delete('mudanca');
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  const achada = mudancaPorId(id);
+  if (!achada) return null;
+  limparChaves(achada.mudanca.tela.limpar ?? []);
+  return id;
+}
 
 /**
  * Chamar depois do `app.use(pinia)` e ANTES do `app.use(router)`: a primeira navegação começa quando o roteador
  * entra no app, e as rotas da camada e o perfil do endereço precisam estar lá.
  */
 export function instalarPrototipo({ app, router, pinia }: { app: App; router: Router; pinia: Pinia }): void {
+  // 00. o realce de uma mudança: o estado sai antes de as stores lerem o armazenamento
+  const mudanca = lerMudancaDoEndereco();
+
   // 0. ?perfil=<id> entra na sessão antes do guard de perfil do roteador (um link de jornada abre direto na tela)
   const perfil = new URLSearchParams(window.location.search).get('perfil');
   if (PERFIS.some((p) => p.id === perfil) && window.location.pathname !== '/entrar') {
@@ -73,7 +95,11 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
 
   // 2. os cenários e as simulações pelo endereço: aplica, tira o parâmetro e segue para a tela
   router.beforeEach(async (to, from) => {
-    const { demo, simular, ...resto } = to.query;
+    const { demo, simular, mudanca: _mudanca, ...resto } = to.query;
+    // o ?mudanca= já foi lido na instalação: o roteador guardou o endereço antes, então sai daqui também
+    if (_mudanca !== undefined && demo === undefined && simular === undefined) {
+      return { path: to.path, query: resto, hash: to.hash, replace: true };
+    }
     if (demo === undefined && simular === undefined) return true;
     const mesmaTela = from.matched.length > 0 && from.path === to.path;
     if (ehCenario(demo)) await aplicarCenario(pinia, demo);
@@ -99,5 +125,15 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
     const raiz = h(RaizDosFluxos);
     raiz.appContext = app._context;
     render(raiz, no);
+
+    // 4. o realce da mudança, por cima da tela, até fechar
+    if (mudanca) {
+      const noDoRealce = document.createElement('div');
+      noDoRealce.setAttribute('data-prototipo', 'realce');
+      document.body.appendChild(noDoRealce);
+      const realce = h(RealceDaMudanca, { id: mudanca, onFechar: () => render(null, noDoRealce) });
+      realce.appContext = app._context;
+      render(realce, noDoRealce);
+    }
   });
 }

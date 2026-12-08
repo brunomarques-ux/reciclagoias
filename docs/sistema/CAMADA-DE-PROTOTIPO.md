@@ -18,9 +18,9 @@ As telas (`src/pages`, `src/components`, `src/stores`, `src/router`, `src/data`)
 
 | Pasta | O que é |
 |---|---|
-| `src/prototipo/index.ts` | O ponto de entrada. Registra as rotas da camada, trata `?perfil=`, `?demo=` e `?simular=` e monta a raiz das jornadas fora da árvore do `App.vue` |
+| `src/prototipo/index.ts` | O ponto de entrada. Registra as rotas da camada, trata `?perfil=`, `?demo=`, `?simular=` e `?mudanca=` e monta a raiz das jornadas fora da árvore do `App.vue` |
 | `src/prototipo/fluxos/` | O motor das jornadas guiadas: painel sobreposto, cursor, destaque da ação, passo a passo, executar direto, velocidade. Os dados das jornadas ficam em `fluxos/dados/` |
-| `src/prototipo/entregas/` | O catálogo das entregas (`catalogo.ts`) e as páginas `/fluxos` (cards por entrega) e `/fluxos/<entrega>` (as jornadas da entrega, com o minuto da reunião e o que muda) |
+| `src/prototipo/entregas/` | O catálogo das entregas (`catalogo.ts`) e as páginas `/fluxos` (cards por entrega) e `/fluxos/<entrega>` (as jornadas da entrega, com o minuto da reunião e o que muda). Com `mudancas` no catálogo, a página ganha a aba **O que mudou** (o changelog por dia, `mudancas-verificador.ts`) e o realce na tela codada (`RealceDaMudanca.vue`) |
 | `src/prototipo/cenarios/` | Os pontos de partida do complemento do operador (`?demo=`) e a simulação da análise que começa durante a edição (`?simular=analise-comecou`). A faixa "Protótipo · Reiniciar demonstração" saiu da tela em 16/11 |
 | `src/prototipo/fluxos/AtalhoDasJornadas.vue` | O atalho "Jornadas do protótipo" no pé do menu lateral, em todas as telas logadas, que leva a `/fluxos`. Substitui o rodapé do explorador de cenários (16/11) |
 
@@ -45,12 +45,14 @@ depois, com calma:
 | `/fluxos` | Cards por entrega |
 | `/fluxos/validade-19nov` | As quatro jornadas das regras de validade da Claudia, de 19/11, e a jornada de apresentação em capítulos |
 | `/apresentacao-validade` | A apresentação em slides da validade (26/11): capa, o caso, o quadro dos seis ajustes que vai sendo riscado e a tela ao vivo, com o protótipo embutido. `?cena=N` abre direto num slide. Código em `src/prototipo/apresentacao` |
+| `/fluxos/verificador-nota-ja-cadastrada` | As sete jornadas do Verificador de Resultados (nota já cadastrada, dezembro). `?aba=mudancas` abre a aba O que mudou: por dia, cada registro com a imagem de como era e o Ver na tela |
 | `/fluxos/ajustes-13nov` | As jornadas L1 a L5 da reunião de 13/11 |
 | `/fluxos/anteriores` | Os nove fluxos de antes das entregas |
 | `?perfil=<gestora\|verificador\|admin\|operador>` | Entra no perfil sem passar pelo login |
 | `?fluxo=<id>&modo=<manual\|auto>` | Abre a jornada: `manual` é o passo a passo, `auto` é o executar direto |
 | `?demo=<cenário>` | Leva o complemento a um ponto de partida: `enviado`, `devolvido`, `corrigido`, `proposta`, `aprovado`, `vencendo`, `regularizacao`, `atualizado-no-prazo`, `vencido`, `atualizado`. Na validade de 19/11: `vencendo` é antes de vencer (troca já aberta), `regularizacao` é vencido dentro dos 10 dias (parcialmente ativo), `atualizado-no-prazo` é o documento novo enviado nesses 10 dias, `vencido` é o bloqueio total a partir do 11º dia e `atualizado` é o documento novo enviado depois do bloqueio |
 | `?simular=analise-comecou` | A próxima gravação da edição encontra a análise já começada |
+| `?mudanca=<id>` | O Ver na tela de um registro do O que mudou: limpa o estado que o registro pede, abre a tela, faz o preparo rápido (abrir o menu, a janela...) e desenha só os destaques daquele registro, com o cartão do antes e agora no canto |
 
 Os parâmetros saem da barra de endereço depois de aplicados.
 
@@ -80,3 +82,14 @@ nesta rodada:
 
 Para conferir os dados de uma jornada sem animação, com a tela já no ponto de partida:
 `await window.__fluxos.testar('<id do fluxo>')` no console devolve `{ ok, passo, acao, erro }`.
+
+## Como acrescentar um registro ao O que mudou
+
+1. A imagem de como era em `public/img/changelog/<entrega>/`. Se vier do Figma com os marcadores, basta a imagem;
+   se for uma réplica limpa, as marcas vão em `imagem.marcas`, em porcentagem da imagem. `imagem.zoom` aproxima a
+   miniatura no ponto da mudança; `imagem.foco` escolhe a altura do recorte em imagem alta.
+2. Um registro no dia certo do arquivo de mudanças da entrega, com o id (vai no endereço), o antes e o agora, quem
+   pediu, e a tela: rota, perfil, o que limpar, o preparo (ações do motor das jornadas, feitas sem cursor) e os
+   destaques (alvo por papel e nome, com o rótulo).
+3. Conferir: abrir `<rota>?perfil=<perfil>&mudanca=<id>` e rodar no console o conteúdo de
+   `scripts/conferir-realce.js`, que devolve os destaques desenhados e a falha, se houver.

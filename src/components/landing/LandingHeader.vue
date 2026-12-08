@@ -157,7 +157,7 @@ onUnmounted(() => {
           class="rg-app-header__seasonal"
           @click="onNavClick($event, 'autodeclaracao')"
         >Autodeclaração</a>
-        <RgButton variant="primary" size="sm" href="#acessar" icon-right="mdi-arrow-right">
+        <RgButton variant="primary" size="sm" to="/entrar" icon-right="mdi-arrow-right">
           Acessar sistema
         </RgButton>
       </div>
@@ -209,7 +209,7 @@ onUnmounted(() => {
           <RgButton
             variant="primary"
             block
-            href="#acessar"
+            to="/entrar"
             icon-right="mdi-arrow-right"
             @click="drawerOpen = false"
           >

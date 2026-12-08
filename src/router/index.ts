@@ -60,6 +60,25 @@ const routes: RouteRecordRaw[] = [
     meta: { titulo: 'Dashboard do Verificador de Resultados', requerPerfil: 'verificador' },
   },
   {
+    // Dezembro/2026: aviso de nota já cadastrada (decisões de 04/12, retorno da Sarah de 07/12, janela de 08/12).
+    path: '/verificador/notas-fiscais',
+    name: 'verificador-notas-fiscais',
+    component: () => import('@/pages/VerificadorNotasFiscaisPage.vue'),
+    meta: { titulo: 'Notas Fiscais', requerPerfil: 'verificador' },
+  },
+  {
+    path: '/verificador/relatorios',
+    name: 'verificador-relatorios',
+    component: () => import('@/pages/VerificadorRelatoriosPage.vue'),
+    meta: { titulo: 'Relatórios', requerPerfil: 'verificador' },
+  },
+  {
+    path: '/verificador/relatorios/:id',
+    name: 'verificador-relatorio',
+    component: () => import('@/pages/VerificadorRelatorioPage.vue'),
+    meta: { titulo: 'Resumo do Relatório', requerPerfil: 'verificador' },
+  },
+  {
     path: '/admin',
     name: 'admin',
     component: () => import('@/pages/AdminDashboardPage.vue'),
