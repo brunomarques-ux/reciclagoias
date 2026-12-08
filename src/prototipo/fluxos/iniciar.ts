@@ -54,6 +54,22 @@ function limparParaOInicio(f: Fluxo): void {
   }
 }
 
+/** Apaga chaves avulsas dos dois armazenamentos, com a mesma regra do `limpar` (o realce do "O que mudou" usa). */
+export function limparChaves(chaves: readonly string[]): void {
+  for (const k of chaves) {
+    try {
+      apagar(window.sessionStorage, k);
+    } catch {
+      /* sem sessionStorage */
+    }
+    try {
+      apagar(window.localStorage, k);
+    } catch {
+      /* sem localStorage */
+    }
+  }
+}
+
 function temCadeia(f: Fluxo): boolean {
   try {
     return cadeiaDe(f).length > 1;
