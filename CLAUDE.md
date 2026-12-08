@@ -114,6 +114,9 @@ Mapa Figma → código usado na área gestora:
 /gestora       dashboard da entidade gestora
 /admin         dashboard da Administração (SIC)
 /verificador   dashboard do Verificador de Resultados
+/verificador/notas-fiscais        listagem de notas, com o aviso de nota já cadastrada e a janela Adicionar notas
+/verificador/relatorios           listagem de relatórios
+/verificador/relatorios/:id       resumo do relatório, com o selo de nota usada em outro relatório
 ```
 
 O guard é **por perfil**: sem perfil na store volta para `/entrar` com `?destino=`, e perfil
@@ -129,6 +132,10 @@ public/handoff-consulta.html      consulta pública: pacote de entrega
 public/roteiro-consulta.html      consulta pública: roteiro de testes
 public/handoff-validacao.html     seção de validação na landing: pacote de peça única
                                   (código embutido, réplica ao vivo e checklist no mesmo doc)
+public/handoff-adicionar-nota.html  janela Adicionar notas fiscais do Verificador: pacote de peça única,
+                                  GERADO por `node scripts/gerar-handoff-adicionar-nota.mjs` a partir do
+                                  componente (rodar de novo depois de mexer na janela)
+public/img/changelog/             imagens de "como era" da aba O que mudou das jornadas
 public/img/handoff/               capturas dos dashboards em 1440
 public/img/handoff-consulta/      capturas da consulta em 1440
 ```
@@ -144,6 +151,9 @@ src/pages/VerificadorDashboardPage.vue
 src/data/mocks/gestora.ts         catálogo (linhas, status, ações) + presets dos frames
 src/data/mocks/perfis.ts          indicadores, massas e materiais do admin e do verificador
 src/data/mocks/sessao.ts          perfis, usuários, menus por perfil e entidade
+src/data/mocks/verificador.ts     notas, relatórios e chaves já cadastradas em outros perfis (Verificador)
+src/stores/verificador.ts         listagem do Verificador; faz o papel do servidor (sessionStorage)
+src/components/verificador/       janela Adicionar notas (peça para o desenvolvimento), vincular, aviso, selo
 ```
 
 ### Catálogo, presets e o explorador
