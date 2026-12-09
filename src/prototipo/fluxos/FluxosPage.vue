@@ -29,7 +29,7 @@ interface ItemDaLista {
 
 /** Os blocos com fluxo, cada um com os principais (e alternativos) e as exceções, numerados em sequência. */
 const secoes = computed(() =>
-  BLOCOS.filter((b) => !b.entrega).map((b) => {
+  BLOCOS.filter((b) => !b.entrega && !b.simulador).map((b) => {
     const doBloco = fluxos.filter((f) => f.bloco === b.id);
     let n = 0;
     const principais: ItemDaLista[] = doBloco.filter((f) => f.tipo !== 'excecao').map((f) => ({ f, n: ++n }));

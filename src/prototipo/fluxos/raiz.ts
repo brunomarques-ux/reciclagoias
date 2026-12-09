@@ -13,6 +13,8 @@ declare global {
       registrar(f: Fluxo): Promise<void>;
       /** Limpa o que o fluxo pede e devolve o endereço de partida, sem o painel (robô das jornadas). */
       prepararTeste(id: string): Promise<string | null>;
+      /** As tarefas do simulador, na ordem da página. */
+      tarefas(): Promise<{ fluxo: string; perfil: string; titulo: string }[]>;
       /** O estado do fluxo ativo, para quem comanda de fora (a apresentação em slides, que embute o protótipo). */
       estado(): Promise<EstadoParaFora>;
       /** Reproduz o capítulo atual (ou o seguinte, se o atual terminou) e para no fim dele. */
@@ -36,6 +38,7 @@ export function instalarApiDosFluxos(): void {
     testar: async (id) => (await import('./api')).testar(id),
     registrar: async (f) => (await import('./api')).registrar(f),
     prepararTeste: async (id) => (await import('./api')).prepararTeste(id),
+    tarefas: async () => (await import('./api')).tarefas(),
     estado: async () => (await import('./api')).estado(),
     reproduzirCapitulo: async () => (await import('./api')).reproduzirCapitulo(),
     irPara: async (n) => (await import('./api')).irPara(n),

@@ -14,7 +14,10 @@ import { ENTREGAS } from './catalogo';
 
 const router = useRouter();
 
-const anteriores = todosOsFluxos().filter((f) => !BLOCOS.find((b) => b.id === f.bloco)?.entrega).length;
+const anteriores = todosOsFluxos().filter((f) => {
+  const b = BLOCOS.find((x) => x.id === f.bloco);
+  return !b?.entrega && !b?.simulador;
+}).length;
 const textoDasJornadas = (n: number) => (n === 1 ? '1 jornada' : `${n} jornadas`);
 </script>
 

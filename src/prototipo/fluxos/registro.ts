@@ -52,8 +52,15 @@ export function entregaDoFluxo(f: Fluxo): string | undefined {
   return BLOCOS.find(b => b.id === f.bloco)?.entrega;
 }
 
-/** A página que lista o fluxo: a da entrega dele, ou a dos fluxos anteriores. */
+/** A pessoa do simulador, se o fluxo é uma tarefa do dia a dia (bloco com `simulador`). */
+export function pessoaDoFluxo(f: Fluxo | undefined) {
+  return f ? BLOCOS.find(b => b.id === f.bloco)?.simulador : undefined;
+}
+
+/** A página que lista o fluxo: a da pessoa no simulador, a da entrega dele, ou a dos fluxos anteriores. */
 export function listaDoFluxo(f: Fluxo | undefined): string {
+  const pessoa = pessoaDoFluxo(f);
+  if (pessoa) return `/simulador/${pessoa.perfil}`;
   const entrega = f ? entregaDoFluxo(f) : undefined;
   return entrega ? `/fluxos/${entrega}` : f ? '/fluxos/anteriores' : '/fluxos';
 }
@@ -81,13 +88,15 @@ export function capituloDoPasso(f: Fluxo | undefined, i: number): number {
 }
 
 /**
- * O próximo fluxo na ordem da lista, dentro da mesma entrega (nos extras, nenhum). Uma jornada de apresentação (com
+ * O próximo fluxo na ordem da lista, dentro da mesma entrega ou da mesma pessoa do simulador (nos extras, nenhum). Uma jornada de apresentação (com
  * capítulos) não encadeia com as outras, nem as outras com ela.
  */
 export function proximoFluxo(id: string): Fluxo | undefined {
   const i = FLUXOS.findIndex(f => f.id === id);
   const prox = i >= 0 ? FLUXOS[i + 1] : undefined;
   if (!prox || capitulosDe(FLUXOS[i]).length || capitulosDe(prox).length) return undefined;
+  // no simulador, a próxima tarefa é da mesma pessoa
+  if (pessoaDoFluxo(FLUXOS[i]) || pessoaDoFluxo(prox)) return prox.bloco === FLUXOS[i].bloco ? prox : undefined;
   return entregaDoFluxo(prox) === entregaDoFluxo(FLUXOS[i]) ? prox : undefined;
 }
 

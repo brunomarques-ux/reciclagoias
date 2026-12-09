@@ -14,7 +14,9 @@
 import type { PerfilId } from '@/data/mocks/sessao';
 
 /** Os blocos da página /fluxos, na ordem em que aparecem (a lista mora em dados/index.ts). */
-export type BlocoId = 'operador' | 'admin' | 'ajustes-13nov' | 'validade-19nov' | 'verificador-dez';
+export type BlocoId =
+  | 'operador' | 'admin' | 'ajustes-13nov' | 'validade-19nov' | 'verificador-dez'
+  | 'sim-verificador' | 'sim-operador' | 'sim-admin' | 'sim-gestora';
 export type TipoDeFluxo = 'principal' | 'alternativo' | 'excecao';
 
 export interface BlocoDeFluxos {
@@ -27,6 +29,25 @@ export interface BlocoDeFluxos {
    * dos fluxos anteriores.
    */
   entrega?: string;
+  /**
+   * O bloco é o dia a dia de uma pessoa no simulador (/simulador, 08/12/2026): os fluxos dele são as tarefas dela, sem
+   * nada de documentação (decisão, reunião, o que mudou). A página do simulador mostra a pessoa e as tarefas; o
+   * painel volta para lá e encadeia só com as tarefas da mesma pessoa.
+   */
+  simulador?: PessoaDoSimulador;
+}
+
+/** Quem a pessoa é no simulador: o perfil em que ela entra e uma linha do que ela faz no sistema. */
+export interface PessoaDoSimulador {
+  perfil: PerfilId;
+  /** O nome que aparece na tela (o mesmo da TopBar daquele perfil). */
+  nome: string;
+  /** O papel dela, curto: "Verificador de resultados". */
+  papel: string;
+  /** O que ela faz no sistema, numa frase. */
+  rotina: string;
+  /** A tela em que ela começa quando quer explorar livre, sem tarefa. */
+  inicio: string;
 }
 
 /** Papéis que o motor sabe achar (os mesmos nomes do getByRole do Playwright). */
@@ -119,8 +140,10 @@ export interface Fluxo {
   titulo: string;
   /** A abertura falada antes de iniciar: o que o fluxo mostra, em uma ou duas frases. */
   apresentacao: string;
-  /** As regras que o fluxo demonstra (pode ser vazio). */
+  /** As regras que o fluxo demonstra (pode ser vazio). No simulador, sempre vazio: tarefa não cita documentação. */
   regras: { ref: string; texto: string }[];
+  /** O que a pessoa tem no fim da tarefa, numa frase (o cartão do simulador mostra). */
+  resultado?: string;
   inicio: Inicio;
   passos: PassoDoFluxo[];
 }
