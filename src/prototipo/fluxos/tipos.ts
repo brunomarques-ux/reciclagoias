@@ -44,6 +44,8 @@ export interface PessoaDoSimulador {
   nome: string;
   /** O papel dela, curto: "Verificador de resultados". */
   papel: string;
+  /** O papel em uma palavra, para o seletor compacto (sem ele, vai o papel inteiro). */
+  curto?: string;
   /** O que ela faz no sistema, numa frase. */
   rotina: string;
   /** A tela em que ela começa quando quer explorar livre, sem tarefa. */

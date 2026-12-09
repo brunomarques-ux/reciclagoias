@@ -187,7 +187,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
       :data-recolhido="recolhido || undefined"
       :data-compacto="rodando || undefined"
       :aria-labelledby="tituloId"
-      title="Protótipo · jornada guiada"
+      :title="`Protótipo · ${palavra.uma} guiada`"
       @mousedown.prevent
     >
       <!-- Enxuto em 16/11/2026 (pedido do Bruno: a caixa tinha texto demais e não se lia). Três níveis só:
@@ -205,8 +205,8 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
             class="fx-painel__icone"
             :aria-expanded="sobreAberto"
             :aria-controls="sobreId"
-            aria-label="Sobre a jornada"
-            title="Sobre a jornada"
+            :aria-label="`Sobre a ${palavra.uma}`"
+            :title="`Sobre a ${palavra.uma}`"
             :data-ligado="sobreAberto || undefined"
             @click="sobreAberto = !sobreAberto"
           >
@@ -222,7 +222,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
           >
             <v-icon :icon="recolhido ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="18" aria-hidden="true" />
           </button>
-          <button type="button" class="fx-painel__icone" aria-label="Encerrar a jornada" title="Encerrar a jornada" @click="encerrar">
+          <button type="button" class="fx-painel__icone" :aria-label="`Encerrar a ${palavra.uma}`" :title="`Encerrar a ${palavra.uma}`" @click="encerrar">
             <v-icon icon="mdi-close" size="18" aria-hidden="true" />
           </button>
         </div>
@@ -233,7 +233,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
           <p class="fx-painel__count" aria-live="polite">
             Passo {{ passo + 1 }} de {{ total }}<template v-if="estado.id !== 'sua-vez' && estado.id !== 'pronto'"><span class="fx-painel__estado" :data-tom="estado.tom"> · {{ estado.rotulo }}</span></template>
           </p>
-          <ol class="fx-painel__trilha" aria-label="Passos da jornada">
+          <ol class="fx-painel__trilha" :aria-label="`Passos da ${palavra.uma}`">
             <li v-for="(p, i) in fluxo.passos" :key="i">
               <button
                 type="button"

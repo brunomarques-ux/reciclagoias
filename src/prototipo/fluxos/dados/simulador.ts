@@ -24,6 +24,7 @@ export const BLOCOS_SIMULADOR: BlocoDeFluxos[] = [
       perfil: 'verificador',
       nome: 'Renaldo Nikael',
       papel: 'Verificador de resultados',
+      curto: 'Verificador',
       rotina: 'Audita as notas fiscais das entidades e monta os relatórios de resultado.',
       inicio: '/verificador/notas-fiscais',
     },
@@ -35,6 +36,7 @@ export const BLOCOS_SIMULADOR: BlocoDeFluxos[] = [
       perfil: 'operador',
       nome: 'Recicla Cerrado',
       papel: 'Operador logístico',
+      curto: 'Operador',
       rotina: 'Mantém o cadastro e os documentos da empresa em dia para poder operar no programa.',
       inicio: '/operador',
     },
@@ -57,6 +59,7 @@ export const BLOCOS_SIMULADOR: BlocoDeFluxos[] = [
       perfil: 'gestora',
       nome: 'Testador Company',
       papel: 'Entidade gestora',
+      curto: 'Gestora',
       rotina: 'Acompanha a documentação, os prazos e o que ainda pode fazer em cada ano.',
       inicio: '/gestora',
     },
@@ -379,14 +382,12 @@ const GESTORA: Fluxo[] = [
     passos: [
       {
         fazer: 'No prazo dos planos, clique em Ver as ações liberadas.',
-        observar: 'O popover explica o período e lista o que está liberado.',
-        acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'ações liberadas' }, rotulo: 'Ver as ações liberadas' },
-          { tipo: 'olhar', alvo: { texto: 'Liberadas até' }, rotulo: 'O que está liberado e até quando' },
-        ],
+        acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'ações liberadas' }, rotulo: 'Ver as ações liberadas' }],
       },
       {
-        fazer: 'Clique em Fechar.',
+        // sem "olhar" aqui: com o popover aberto, o Entendi do painel contaria como clique fora e fecharia o popover
+        fazer: 'Leia o que está liberado e até quando. Depois, clique em Fechar.',
+        observar: 'O popover explica o período e lista as ações que ainda dá para fazer.',
         acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Fechar', exato: true } }],
       },
     ],

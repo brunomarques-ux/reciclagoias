@@ -2,7 +2,8 @@
 // por esta função, chamada uma vez no main.ts:
 //
 //   fluxos/     o motor das jornadas guiadas, o painel sobreposto, o cursor e o destaque
-//   entregas/   o catálogo das entregas e as páginas /fluxos e /fluxos/<entrega>
+//   simulador/  a página /simulador: quem você vai ser e as tarefas do dia a dia dessa pessoa
+//   entregas/   o catálogo das entregas e as páginas /fluxos e /fluxos/<entrega> (o que mudou)
 //   cenarios/   os pontos de partida (?demo=), as simulações (?simular=) e as ferramentas da tela do operador
 //
 // As telas não importam nada daqui. Para levar o código ao desenvolvimento sem a camada: apagar esta pasta e as duas
@@ -57,10 +58,16 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
 
   // 1. as páginas da camada, sem perfil
   router.addRoute({
+    path: '/simulador/:perfil?',
+    name: 'simulador',
+    component: () => import('./simulador/SimuladorPage.vue'),
+    meta: { titulo: 'Simular o dia a dia' },
+  });
+  router.addRoute({
     path: '/fluxos',
     name: 'fluxos',
     component: () => import('./entregas/EntregasPage.vue'),
-    meta: { titulo: 'Jornadas do protótipo' },
+    meta: { titulo: 'Entregas do protótipo' },
   });
   router.addRoute({
     path: '/fluxos/anteriores',
@@ -72,7 +79,7 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
     path: '/fluxos/:entrega',
     name: 'fluxos-entrega',
     component: () => import('./entregas/EntregaPage.vue'),
-    meta: { titulo: 'Jornadas da entrega' },
+    meta: { titulo: 'Entrega do protótipo' },
   });
 
   // 1b. a apresentação em slides da validade (26/11/2026): alterna quadro e tela ao vivo, com o protótipo embutido
