@@ -42,7 +42,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
     data: '08/12/2026',
     titulo: 'Retorno da Sarah e janela Adicionar nota',
     resumo:
-      'Os quatro pontos que a Sarah levantou em 07/12 sobre o desenho de 04/12 e a janela de adicionar nota redesenhada e escolhida em 08/12. O L2 saiu: a Sarah preferiu manter o texto de 04/12 na janela do aviso, que já manda desvincular a nota do relatório.',
+      'Os quatro pontos que a Sarah levantou em 07/12 sobre o desenho de 04/12 e a janela de adicionar nota redesenhada e escolhida em 08/12. O L2 saiu: a Sarah preferiu manter o texto de 04/12 na janela do aviso, que já manda desvincular a nota do relatório. O L7 o sistema já faz: fica registrado, sem trabalho para o desenvolvimento.',
     mudancas: [
       {
         id: 'l1-ver-relatorio',
@@ -171,8 +171,9 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
         codigo: 'L7',
         titulo: 'Chave repetida na própria listagem',
         pedido: 'Sarah, 07/12, ponto 4',
+        jaExiste: 'Sarah, 09/12: o desenvolvimento confirmou que o sistema já bloqueia.',
         antes: 'Não estava dito o que acontece quando o verificador digita a chave de uma nota que já está na listagem dele.',
-        depois: 'Dentro da própria listagem, bloqueia, como no desenho de 2024: o erro aparece no campo e a nota não entra.',
+        depois: 'Nada muda no sistema, que já bloqueia a chave repetida na própria listagem. O protótipo faz igual: o erro aparece no campo e a nota não entra.',
         imagem: {
           src: `${IMG}/l7-chave-repetida-antes.png`,
           alt: 'Janela Cadastrar Nota Fiscal do desenho de 04/12, com o campo da chave marcado',

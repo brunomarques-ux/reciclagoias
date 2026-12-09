@@ -78,6 +78,11 @@ export interface MudancaDaEntrega {
   titulo: string;
   /** Quem pediu e quando. */
   pedido: string;
+  /**
+   * O sistema já faz isso: o registro fica para documentar, mas não é trabalho para o desenvolvimento e não entra na
+   * contagem de mudanças. O texto diz quem confirmou e quando (09/12/2026, o L7 da Sarah).
+   */
+  jaExiste?: string;
   antes: string;
   depois: string;
   imagem: {

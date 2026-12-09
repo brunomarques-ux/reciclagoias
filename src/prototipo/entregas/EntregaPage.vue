@@ -311,8 +311,11 @@ onMounted(() => {
                   <div class="px-entrega__item-head">
                     <span class="px-mudanca__codigo">{{ m.codigo }}</span>
                     <h3 class="px-mudanca__titulo">{{ m.titulo }}</h3>
+                    <span v-if="m.jaExiste" class="px-mudanca__ja-existe">
+                      <v-icon icon="mdi-check-circle-outline" size="16" aria-hidden="true" />Já existe no sistema
+                    </span>
                   </div>
-                  <p class="px-mudanca__pedido">{{ m.pedido }}</p>
+                  <p class="px-mudanca__pedido">{{ m.pedido }}<template v-if="m.jaExiste"> · {{ m.jaExiste }}</template></p>
                   <dl class="px-mudanca__ad">
                     <dt>Antes</dt>
                     <dd>{{ m.antes }}</dd>
@@ -849,6 +852,20 @@ onMounted(() => {
   line-height: 20px;
   font-weight: var(--rg-font-weight-bold);
 }
+.px-mudanca__ja-existe {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rg-space-1);
+  padding: 1px 8px;
+  border-radius: var(--rg-radius-pill);
+  background: var(--rg-color-feedback-info-soft);
+  color: var(--rg-color-text-primary);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: var(--rg-font-weight-semibold);
+  white-space: nowrap;
+}
+.px-mudanca__ja-existe .v-icon { color: var(--rg-color-feedback-info); }
 .px-mudanca__titulo {
   margin: 0;
   font-size: var(--rg-font-size-md);
