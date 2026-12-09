@@ -157,6 +157,7 @@ const alternar = (id: string) =>
         </button>
       </div>
 
+      <Transition name="rg-janela" mode="out-in">
       <VxJanelaAviso v-if="janela && relatorio.enviado" titulo="Nota fiscal em colidência" @fechar="janela = false">
         <p>Esta nota também está em outro relatório enviado. O sistema não informa de quem é.</p>
         <p>Por isso, este relatório está não conforme por colidência.</p>
@@ -166,6 +167,7 @@ const alternar = (id: string) =>
         <p>Se os dois relatórios forem enviados com esta nota, este ficará não conforme por colidência.</p>
         <p>Em caso de disputa, a preferência é do operador logístico. Se a nota não for sua, desvincule do relatório antes do envio.</p>
       </VxJanelaAviso>
+      </Transition>
     </template>
 
     <section v-else class="rr-bloco">

@@ -2,7 +2,8 @@
 /**
  * Atalho das jornadas: CAMADA DO PROTÓTIPO, FORA DO PRODUTO (pedido do Bruno, 16/11/2026, como no SISLOG).
  *
- * Fica no pé do menu lateral, em todas as telas logadas, e leva à seleção de jornadas (/fluxos). Substitui o rodapé
+ * Fica no pé do menu lateral, em todas as telas logadas, e leva ao simulador, já na pessoa do perfil aberto
+ * (/simulador/<perfil>, 08/12/2026; antes ia para /fluxos). Substitui o rodapé
  * do explorador de cenários. Não é item do menu: o menu vai para o desenvolvimento, o atalho não. É montado pela raiz
  * das jornadas por cima do menu, na mesma largura dele (só o ícone na trilha de 72px), e some com uma jornada ativa
  * (o painel já leva à lista) e nas telas sem o menu.
@@ -10,10 +11,13 @@
 import { nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { useSessaoStore } from '@/stores/sessao';
+
 import { useFluxoAtivo } from './sessao';
 
 const route = useRoute();
 const ativo = useFluxoAtivo();
+const sessao = useSessaoStore();
 const temMenu = ref(false);
 
 watch(
@@ -26,14 +30,14 @@ watch(
 <template>
   <RouterLink
     v-if="temMenu && !ativo && !String(route.name ?? '').startsWith('fluxos')"
-    to="/fluxos"
+    :to="`/simulador/${sessao.perfilId ?? ''}`"
     class="px-atalho"
     data-prototipo
-    aria-label="Jornadas do protótipo"
+    aria-label="Simular o dia a dia"
     title="Fora do sistema: atalho do protótipo"
   >
     <v-icon class="px-atalho__icone" icon="mdi-cursor-default-click-outline" size="18" aria-hidden="true" />
-    <span class="px-atalho__rotulo" aria-hidden="true">Jornadas do protótipo</span>
+    <span class="px-atalho__rotulo" aria-hidden="true">Simular o dia a dia</span>
   </RouterLink>
 </template>
 

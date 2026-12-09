@@ -4,6 +4,7 @@ import { createPinia } from 'pinia';
 import './styles/fonts.css';
 import './design-system/tokens/index.css';
 import './styles/globals.css';
+import './styles/movimento.css';
 
 import App from './App.vue';
 import { router } from './router';

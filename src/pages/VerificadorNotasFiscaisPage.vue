@@ -99,6 +99,8 @@ const porPagina = ref(10);
 const pagina = ref(1);
 const totalDePaginas = computed(() => Math.max(1, Math.ceil(filtradas.value.length / porPagina.value)));
 const visiveis = computed(() => filtradas.value.slice((pagina.value - 1) * porPagina.value, pagina.value * porPagina.value));
+/** Muda quando o recorte da lista muda (filtro, página, nota que entra ou sai): a tabela troca o bloco com passagem. */
+const chaveDaLista = computed(() => visiveis.value.map((n) => n.id).join('|'));
 watch([porPagina, () => filtradas.value.length], () => {
   if (pagina.value > totalDePaginas.value) pagina.value = totalDePaginas.value;
 });
@@ -382,7 +384,9 @@ function fecharAdicionar() {
               <th scope="col"><span class="vx-oculto">Detalhes</span></th>
             </tr>
           </thead>
-          <tbody>
+          <!-- trocar de filtro ou de página: o bloco novo entra com passagem (styles/movimento.css). Sem a saída do
+               antigo por cima: as duas listas juntas empurrariam a tabela -->
+          <tbody :key="chaveDaLista" class="rg-aparece">
             <tr v-if="!visiveis.length">
               <td colspan="7" class="vx-tabela__vazia">Nenhuma nota encontrada com esses filtros.</td>
             </tr>
@@ -427,6 +431,7 @@ function fecharAdicionar() {
                     >
                       <v-icon icon="mdi-dots-vertical" size="20" aria-hidden="true" />
                     </button>
+                    <Transition name="rg-menu">
                     <ul
                       v-if="menuAberto === n.id"
                       :id="`vx-menu-${n.id}`"
@@ -441,6 +446,7 @@ function fecharAdicionar() {
                         </button>
                       </li>
                     </ul>
+                    </Transition>
                   </template>
                   <template v-else>-</template>
                 </td>
@@ -456,7 +462,7 @@ function fecharAdicionar() {
                   </button>
                 </td>
               </tr>
-              <tr v-if="expandidas.includes(n.id)" class="vx-tabela__detalhe" :class="{ 'vx-tabela__linha--aviso': n.aviso }">
+              <tr v-if="expandidas.includes(n.id)" class="vx-tabela__detalhe rg-aparece" :class="{ 'vx-tabela__linha--aviso': n.aviso }">
                 <td />
                 <td colspan="6">
                   <span v-for="mat in MATERIAIS" :key="mat.id">{{ mat.rotulo }}: {{ n.massas[mat.id] }} · </span>
@@ -510,18 +516,23 @@ function fecharAdicionar() {
     </Transition>
 
     <!-- Nota fiscal já cadastrada (texto de 04/12, mantido pela Sarah em 08/12) -->
+    <Transition name="rg-janela">
     <VxJanelaAviso v-if="avisoDe" titulo="Nota fiscal já cadastrada" @fechar="avisoDe = null">
       <p>{{ ORIGEM_NA_JANELA[avisoDe.aviso!] }} O sistema não informa quem cadastrou.</p>
       <p>Se vincular, o relatório pode ficar não conforme por colidência.</p>
       <p>Em caso de disputa, a preferência é do operador logístico. Se a nota não for sua, exclua ou desvincule do relatório.</p>
     </VxJanelaAviso>
+    </Transition>
 
+    <Transition name="rg-janela">
     <VxJanelaAviso v-if="motivoDe" titulo="Nota fiscal inconsistente" @fechar="motivoDe = null">
       <p>A NF não atendeu aos critérios de validação. Verifique o motivo abaixo antes de tentar novamente.</p>
       <p class="vx-chave-na-janela">{{ chaveEmGrupos(motivoDe.chave) }}</p>
       <p><strong>Motivo:</strong> {{ motivoDe.motivo ?? 'Rejeição: Erro não catalogado' }}</p>
     </VxJanelaAviso>
+    </Transition>
 
+    <Transition name="rg-janela">
     <VxJanelaAviso v-if="excluindo" titulo="Excluir notas selecionadas" @fechar="excluindo = false">
       <p>
         {{ selecionadas.length === 1 ? 'A nota selecionada sai' : `As ${selecionadas.length} notas selecionadas saem` }}
@@ -532,9 +543,13 @@ function fecharAdicionar() {
         <button type="button" class="vx-botao vx-botao--perigo-cheio" @click="excluirSelecionadas">Excluir</button>
       </template>
     </VxJanelaAviso>
+    </Transition>
 
-    <JanelaVincular v-if="vinculando" :notas="notasSelecionadas" @fechar="vinculando = false" @vincular="vincular" />
+    <Transition name="rg-janela">
+      <JanelaVincular v-if="vinculando" :notas="notasSelecionadas" @fechar="vinculando = false" @vincular="vincular" />
+    </Transition>
 
+    <Transition name="rg-janela">
     <JanelaAdicionarNotas
       v-if="adicionando"
       :plano="PLANO_VINCULADO"
@@ -547,6 +562,7 @@ function fecharAdicionar() {
       @concluir="fecharAdicionar"
       @fechar="fecharAdicionar"
     />
+    </Transition>
   </GestoraShell>
 </template>
 
@@ -953,6 +969,7 @@ function fecharAdicionar() {
 
 .vx-menu {
   position: absolute;
+  transform-origin: top right; /* abre a partir do botão (rg-menu) */
   top: calc(100% - 6px);
   right: 50%;
   z-index: 20;

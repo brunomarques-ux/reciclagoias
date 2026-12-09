@@ -21,7 +21,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { type TomDoSelo } from './rotulos';
-import { capituloDoPasso, capitulosDe, fluxoPorId, listaDoFluxo, proximoFluxo } from './registro';
+import { capituloDoPasso, capitulosDe, fluxoPorId, listaDoFluxo, pessoaDoFluxo, proximoFluxo } from './registro';
 import { atualizarFluxoAtivo, definirFluxoAtivo, useFluxoAtivo, type ModoDoFluxo } from './sessao';
 import {
   anterior, cancelar, continuar, entendi, executarPassoAtual, irPara, pausar, preparar, proximo, recomecar, repetir,
@@ -39,6 +39,9 @@ const sobreId = useId();
 const sobreAberto = ref(false);
 
 const fluxo = computed(() => fluxoPorId(ativo.value?.id));
+/** Tarefa do simulador: o painel fala em tarefa e volta para a página da pessoa (dados/simulador.ts). */
+const pessoa = computed(() => pessoaDoFluxo(fluxo.value));
+const palavra = computed(() => (pessoa.value ? { uma: 'tarefa', varias: 'Tarefas' } : { uma: 'jornada', varias: 'Jornadas' }));
 
 // depois do F5 no meio do fluxo, refaz a tela até o passo; depois de uma carga nossa (Iniciar, Anterior, Repetir),
 // refaz rápido o que vem antes do passo
@@ -136,7 +139,7 @@ const principal = computed(() => {
 /** O estado do passo, legível de relance ao lado do "Passo 2 de 4" (o data-estado serve ao posicao.ts e a testes). */
 const estado = computed<{ id: string; rotulo: string; tom: TomDoSelo }>(() => {
   if (preparando.value) return { id: 'preparando', rotulo: 'Preparando a tela', tom: 'neutral' };
-  if (concluido.value) return { id: 'concluido', rotulo: 'Fluxo concluído', tom: 'success' };
+  if (concluido.value) return { id: 'concluido', rotulo: pessoa.value ? 'Tarefa concluída' : 'Fluxo concluído', tom: 'success' };
   if (status.value.fase === 'pausado') return { id: 'pausado', rotulo: 'Pausado', tom: 'warning' };
   if (status.value.fase === 'executando') return { id: 'executando', rotulo: 'Executando', tom: 'info' };
   if (status.value.erro) return { id: 'erro', rotulo: 'Interrompido', tom: 'danger' };
@@ -184,7 +187,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
       :data-recolhido="recolhido || undefined"
       :data-compacto="rodando || undefined"
       :aria-labelledby="tituloId"
-      title="Protótipo · jornada guiada"
+      :title="`Protótipo · ${palavra.uma} guiada`"
       @mousedown.prevent
     >
       <!-- Enxuto em 16/11/2026 (pedido do Bruno: a caixa tinha texto demais e não se lia). Três níveis só:
@@ -202,8 +205,8 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
             class="fx-painel__icone"
             :aria-expanded="sobreAberto"
             :aria-controls="sobreId"
-            aria-label="Sobre a jornada"
-            title="Sobre a jornada"
+            :aria-label="`Sobre a ${palavra.uma}`"
+            :title="`Sobre a ${palavra.uma}`"
             :data-ligado="sobreAberto || undefined"
             @click="sobreAberto = !sobreAberto"
           >
@@ -219,7 +222,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
           >
             <v-icon :icon="recolhido ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="18" aria-hidden="true" />
           </button>
-          <button type="button" class="fx-painel__icone" aria-label="Encerrar a jornada" title="Encerrar a jornada" @click="encerrar">
+          <button type="button" class="fx-painel__icone" :aria-label="`Encerrar a ${palavra.uma}`" :title="`Encerrar a ${palavra.uma}`" @click="encerrar">
             <v-icon icon="mdi-close" size="18" aria-hidden="true" />
           </button>
         </div>
@@ -230,7 +233,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
           <p class="fx-painel__count" aria-live="polite">
             Passo {{ passo + 1 }} de {{ total }}<template v-if="estado.id !== 'sua-vez' && estado.id !== 'pronto'"><span class="fx-painel__estado" :data-tom="estado.tom"> · {{ estado.rotulo }}</span></template>
           </p>
-          <ol class="fx-painel__trilha" aria-label="Passos da jornada">
+          <ol class="fx-painel__trilha" :aria-label="`Passos da ${palavra.uma}`">
             <li v-for="(p, i) in fluxo.passos" :key="i">
               <button
                 type="button"
@@ -251,12 +254,15 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
       <div v-if="!recolhido" class="fx-painel__body">
         <div v-if="sobreAberto" :id="sobreId" class="fx-painel__sobre">
           <p v-if="fluxo.apresentacao">{{ fluxo.apresentacao }}</p>
+          <p v-if="fluxo.resultado" class="fx-painel__resultado"><strong>No fim:</strong> {{ fluxo.resultado }}</p>
           <ul v-if="fluxo.regras.length" aria-label="Regras da jornada">
             <li v-for="r in fluxo.regras" :key="r.ref + r.texto">{{ r.texto }} <span class="fx-painel__ref">{{ r.ref }}</span></li>
           </ul>
         </div>
 
-        <div class="fx-painel__step" :data-estado="estado.id" :data-feito="feito || undefined">
+        <!-- o passo novo troca o texto com passagem (o anterior esmaece, o novo sobe) -->
+        <Transition name="fx-passo" mode="out-in">
+        <div :key="passo" class="fx-painel__step" :data-estado="estado.id" :data-feito="feito || undefined">
           <p class="fx-painel__do">{{ atual.fazer }}</p>
           <p v-if="atual.observar" class="fx-painel__nota">{{ atual.observar }}</p>
           <p v-if="auto && rodando && acaoAgora && acaoAgora.tipo !== 'esperar'" class="fx-painel__now">
@@ -270,6 +276,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
             <BotaoDoFluxo rotulo="Repetir passo" icone="mdi-replay" variante="contorno" tom="neutro" @click="repetir" />
           </div>
         </div>
+        </Transition>
       </div>
       <!-- o aviso de erro fica visível também com o painel recolhido -->
       <div v-else-if="status.erro" class="fx-painel__body">
@@ -284,15 +291,15 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
           <BotaoDoFluxo
             v-if="proxFluxo"
             class="fx-painel__primary"
-            rotulo="Próxima jornada"
+            :rotulo="`Próxima ${palavra.uma}`"
             tamanho="medio"
             icone-fim="mdi-arrow-right"
             @click="iniciarProximo"
           />
-          <p v-else class="fx-painel__last">Última jornada da lista</p>
+          <p v-else class="fx-painel__last">Última {{ palavra.uma }} da lista</p>
           <div class="fx-painel__row fx-painel__quieto">
             <BotaoDoFluxo rotulo="Recomeçar" icone="mdi-replay" variante="fantasma" tom="neutro" @click="recomecar" />
-            <BotaoDoFluxo rotulo="Jornadas" icone="mdi-format-list-bulleted" variante="fantasma" tom="neutro" @click="listaDeFluxos" />
+            <BotaoDoFluxo :rotulo="palavra.varias" icone="mdi-format-list-bulleted" variante="fantasma" tom="neutro" @click="listaDeFluxos" />
           </div>
         </template>
         <template v-else>
@@ -337,7 +344,7 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
             <button v-if="auto" type="button" class="fx-painel__link" :disabled="ocupado" @click="executarPassoAtual({ tudo: true })">
               Até o fim
             </button>
-            <button type="button" class="fx-painel__link" title="Lista de jornadas" @click="listaDeFluxos">Jornadas</button>
+            <button type="button" class="fx-painel__link" :title="`Lista de ${palavra.varias.toLowerCase()}`" @click="listaDeFluxos">{{ palavra.varias }}</button>
           </div>
         </template>
       </footer>
@@ -789,6 +796,16 @@ function estadoDoPasso(i: number): 'feito' | 'atual' | 'a fazer' {
 .fx-painel__step { display: flex; flex-direction: column; gap: var(--rg-space-2); padding: 0; border: none; background: none; }
 .fx-painel__step .fx-painel__do { font-size: var(--rg-font-size-md); line-height: 24px; font-weight: var(--rg-font-weight-semibold); color: var(--rg-color-text-primary); }
 .fx-painel__nota { font-size: var(--rg-font-size-sm); line-height: 20px; color: var(--rg-color-text-secondary); }
+.fx-passo-enter-active {
+  transition:
+    opacity var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate),
+    transform var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate);
+}
+.fx-passo-leave-active { transition: opacity var(--rg-motion-duration-fast) var(--rg-motion-ease-accelerate); }
+.fx-passo-enter-from { opacity: 0; transform: translateY(6px); }
+.fx-passo-leave-to { opacity: 0; }
+.fx-painel__resultado { margin: 0; }
+
 .fx-painel__sobre {
   display: flex;
   flex-direction: column;

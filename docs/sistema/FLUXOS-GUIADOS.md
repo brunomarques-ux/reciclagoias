@@ -129,7 +129,10 @@ cada lista de `dados/index.ts`.
 
 ## Como iniciar
 
-- Pela página **`/fluxos`** (link "Fluxos do protótipo" no rodapé do login): Iniciar automático ou Iniciar manual.
+- Pelo **simulador** (`/simulador`, atalho "Simular o dia a dia" no pé do menu): escolhe a pessoa e a tarefa, e
+  Fazer (manual) ou Assistir (automático). As tarefas ficam em `dados/simulador.ts`: cada uma reaproveita os
+  cliques de uma jornada base e troca só os textos (título na voz da pessoa, `resultado`, nenhuma regra).
+- Pelas páginas das entregas antigas em **`/fluxos`**, que ainda listam as jornadas delas.
 - Por **endereço**, numa carga completa:
   `/<rota>?perfil=<gestora|verificador|admin|operador>&fluxo=<id>&modo=<manual|auto>`.
   Exemplo: `/entrar?perfil=operador&fluxo=operador-entrada&modo=auto`. Chegando assim, a raiz faz a limpeza do
@@ -137,6 +140,9 @@ cada lista de `dados/index.ts`.
 - Pelo **console**: `await window.__fluxos.iniciar('operador-entrada', 'manual')`. Para conferir os dados sem
   animação, com a tela já no ponto de partida: `await window.__fluxos.testar('operador-entrada')` devolve
   `{ ok, passo, acao, erro }`. `window.__fluxos.registrar(fluxo)` ensaia um fluxo fora de `dados/` (fica na aba).
+- **Robô de todas as tarefas**: com o protótipo aberto no Chrome (chrome-devtools), rodar `scripts/robo-jornadas.js`
+  pelo `evaluate_script`. Ele pega `window.__fluxos.tarefas()`, abre cada tarefa num quadro de 1440×900 a partir da
+  tela de partida e devolve `{ total, falhas, resultado }`. Para outra lista, pôr os ids em `window.__roboIds` antes.
 
 O `?perfil=` sozinho também funciona fora de um fluxo: `/operador?perfil=operador` entra no perfil pela store da
 sessão e o parâmetro sai da barra. Em `/entrar` ele não entra na store: só pré-seleciona a opção, como já fazia.

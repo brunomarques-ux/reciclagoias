@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
- * /fluxos · "Jornadas do protótipo" (camada do protótipo, fora do produto; carrega sob demanda e não pede perfil).
+ * /fluxos · "Entregas do protótipo" (camada do protótipo, fora do produto; carrega sob demanda e não pede perfil).
  *
- * A entrada das jornadas, organizada por entrega: um card por escopo macro que o time recebe de uma vez. O card
- * abre a página da entrega, com as jornadas dela. Os fluxos de antes das entregas seguem em /fluxos/anteriores.
- * O catálogo mora em catalogo.ts.
+ * A documentação, organizada por entrega: um card por escopo macro que o time recebe de uma vez. O card abre a página
+ * da entrega, com o que mudou (e, nas entregas antigas, as jornadas que demonstram cada mudança). Até 08/12/2026 esta
+ * era a entrada das jornadas; desde então as tarefas do dia a dia ficam no simulador (/simulador), e esta página só
+ * registra. Os fluxos de antes das entregas seguem em /fluxos/anteriores. O catálogo mora em catalogo.ts.
  */
 import { useRouter } from 'vue-router';
 
@@ -14,8 +15,18 @@ import { ENTREGAS } from './catalogo';
 
 const router = useRouter();
 
-const anteriores = todosOsFluxos().filter((f) => !BLOCOS.find((b) => b.id === f.bloco)?.entrega).length;
+const anteriores = todosOsFluxos().filter((f) => {
+  const b = BLOCOS.find((x) => x.id === f.bloco);
+  return !b?.entrega && !b?.simulador;
+}).length;
 const textoDasJornadas = (n: number) => (n === 1 ? '1 jornada' : `${n} jornadas`);
+const totalDeMudancas = (e: (typeof ENTREGAS)[number]) => e.mudancas?.reduce((s, d) => s + d.mudancas.length, 0) ?? 0;
+/** O que o card conta: as mudanças, na entrega que já foi para o simulador; as jornadas, nas outras. */
+const metaDoCard = (e: (typeof ENTREGAS)[number]) => {
+  if (!e.simulador) return textoDasJornadas(e.itens.length);
+  const n = totalDeMudancas(e);
+  return n === 1 ? '1 mudança' : `${n} mudanças`;
+};
 </script>
 
 <template>
@@ -23,12 +34,13 @@ const textoDasJornadas = (n: number) => (n === 1 ? '1 jornada' : `${n} jornadas`
     <main class="px-entregas__conteudo">
       <header class="px-entregas__header">
         <p class="px-entregas__eyebrow">Protótipo · fora do desenho</p>
-        <h1 class="px-entregas__title">Jornadas do protótipo</h1>
+        <h1 class="px-entregas__title">Entregas do protótipo</h1>
         <p class="px-entregas__lead">
-          Percursos guiados pelas telas do protótipo do Recicla Goiás, organizados por entrega. Abra uma entrega para
-          ver as jornadas dela e escolher como acompanhar: passo a passo ou executando direto.
+          O registro de cada entrega do Recicla Goiás: o que mudou, com a tela de antes e a de agora. Para fazer as
+          tarefas do dia a dia de cada pessoa, use o simulador.
         </p>
         <div class="px-entregas__actions">
+          <BotaoDoFluxo rotulo="Abrir o simulador" icone="mdi-cursor-default-click-outline" @click="router.push('/simulador')" />
           <BotaoDoFluxo
             rotulo="Voltar ao protótipo"
             variante="contorno"
@@ -42,10 +54,16 @@ const textoDasJornadas = (n: number) => (n === 1 ? '1 jornada' : `${n} jornadas`
       <ul class="px-entregas__lista" aria-label="Entregas">
         <li v-for="e in ENTREGAS" :key="e.id">
           <RouterLink class="px-entregas__card" :to="`/fluxos/${e.id}`">
-            <span class="px-entregas__card-meta">{{ textoDasJornadas(e.itens.length) }}</span>
+            <span class="px-entregas__card-meta">{{ metaDoCard(e) }}</span>
             <h2 class="px-entregas__card-titulo">{{ e.titulo }}</h2>
             <p class="px-entregas__card-texto">{{ e.resumo }}</p>
-            <ul class="px-entregas__codigos" aria-label="Jornadas desta entrega">
+            <ul v-if="e.simulador" class="px-entregas__codigos" aria-label="Dias de mudança desta entrega">
+              <li v-for="d in e.mudancas" :key="d.data">
+                <span class="px-entregas__codigo px-entregas__codigo--data">{{ d.data.slice(0, 5) }}</span>
+                <span>{{ d.titulo }}</span>
+              </li>
+            </ul>
+            <ul v-else class="px-entregas__codigos" aria-label="Jornadas desta entrega">
               <li v-for="i in e.itens" :key="i.codigo">
                 <span class="px-entregas__codigo">{{ i.codigo }}</span>
                 <span>{{ i.titulo }}</span>
@@ -111,6 +129,9 @@ const textoDasJornadas = (n: number) => (n === 1 ? '1 jornada' : `${n} jornadas`
 }
 
 .px-entregas__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rg-space-2);
   margin-top: var(--rg-space-4);
 }
 
@@ -191,6 +212,11 @@ const textoDasJornadas = (n: number) => (n === 1 ? '1 jornada' : `${n} jornadas`
   width: 24px;
   font-weight: var(--rg-font-weight-semibold);
   color: var(--rg-color-text-brand);
+}
+
+.px-entregas__codigo--data {
+  width: 40px;
+  font-variant-numeric: tabular-nums;
 }
 
 .px-entregas__abrir {

@@ -345,6 +345,7 @@ function cancelar() {
       </footer>
     </template>
 
+    <Transition name="rg-janela">
     <div v-if="janela" class="ox-veu" @click.self="fecharJanela" @keydown.esc="fecharJanela">
       <div
         ref="janelaEl"
@@ -401,6 +402,7 @@ function cancelar() {
         </template>
       </div>
     </div>
+    </Transition>
   </GestoraShell>
 </template>
 

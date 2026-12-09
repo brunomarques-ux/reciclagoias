@@ -9,6 +9,7 @@
  * tela cheia parecer que não foi feita sob medida — e num 4K ficaria pior ainda.
  * O que cresce com a tela é o recuo lateral, de 40px (o do frame de 1440) até 80px.
  */
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import type { ItemMenu } from '@/data/mocks/sessao';
@@ -32,6 +33,15 @@ function sair() {
   sessao.sair();
   void router.push({ name: 'entrar' });
 }
+
+/* A tela abre com os blocos subindo em sequência (styles/movimento.css). A marca fica só o tempo da entrada: o que
+   aparece depois (uma janela, um recado) tem a passagem dele. O menu e a barra do topo ficam parados. */
+const entrando = ref(true);
+let fimDaEntrada: number | undefined;
+onMounted(() => {
+  fimDaEntrada = window.setTimeout(() => (entrando.value = false), 900);
+});
+onBeforeUnmount(() => window.clearTimeout(fimDaEntrada));
 </script>
 
 <template>
@@ -46,7 +56,7 @@ function sair() {
       <SideMenuRecicla :ativo="secaoAtiva" :explorador="explorador" :itens="itensDoMenu" />
 
       <main id="gx-conteudo" class="gx-shell__area" tabindex="-1">
-        <div class="gx-shell__content">
+        <div class="gx-shell__content" :data-entrando="entrando || undefined">
           <slot />
         </div>
       </main>

@@ -4,12 +4,15 @@
 //                      passos em modo rápido e devolve { ok, passo, acao, erro }: serve para conferir os dados de um
 //                      fluxo pelo console, sem animação
 //   registrar(fluxo)   um fluxo fora dos dados, na sessão da aba (para ensaiar um fluxo sem mexer em dados/)
+//   tarefas()          as tarefas do simulador, na ordem da página (o robô das jornadas testa todas)
+//   prepararTeste(id)  limpa o que o fluxo (e a cadeia) pede e devolve o endereço de partida, sem o painel: o robô
+//                      das jornadas (scripts/robo-jornadas.js) abre esse endereço num quadro e chama testar lá dentro
 import type { Fluxo } from './tipos';
 import { Controle, esperarTelaPronta, refazerRapido, type ResultadoDoTeste } from './motor';
-import { capitulosDe, fluxoPorId, registrarFluxo, type Capitulo } from './registro';
+import { cadeiaDe, capitulosDe, enderecoDoFluxo, fluxoPorId, pessoaDoFluxo, registrarFluxo, todosOsFluxos, type Capitulo } from './registro';
 import * as execucao from './execucao';
 import { fluxoAtivo } from './sessao';
-import { iniciarFluxo, recarregarNoPasso } from './iniciar';
+import { iniciarFluxo, limparChaves, recarregarNoPasso } from './iniciar';
 import type { ModoDoFluxo } from './sessao';
 
 export function iniciar(id: string, modo: ModoDoFluxo = 'auto'): boolean {
@@ -25,6 +28,26 @@ export async function testar(id: string): Promise<ResultadoDoTeste> {
   const c = new Controle();
   await esperarTelaPronta(c);
   return refazerRapido(f, f.passos.length, c);
+}
+
+export function tarefas(): { fluxo: string; perfil: string; titulo: string }[] {
+  return todosOsFluxos().flatMap((f) => {
+    const p = pessoaDoFluxo(f);
+    return p ? [{ fluxo: f.id, perfil: p.perfil, titulo: f.titulo }] : [];
+  });
+}
+
+export function prepararTeste(id: string): string | null {
+  const f = fluxoPorId(id);
+  if (!f) return null;
+  let cadeia: Fluxo[] = [f];
+  try {
+    cadeia = cadeiaDe(f);
+  } catch {
+    /* cadeia quebrada: o testar devolve o erro */
+  }
+  limparChaves(cadeia.flatMap((c) => c.inicio.limpar ?? []));
+  return enderecoDoFluxo(f, 'auto').replace(/&fluxo=[^&]*&modo=[^&]*$/, '');
 }
 
 export function registrar(f: Fluxo): void {

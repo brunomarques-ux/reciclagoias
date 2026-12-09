@@ -11,6 +11,9 @@
  * Com `mudancas` no catálogo, a página ganha a aba "O que mudou" (?aba=mudancas): por dia, cada registro mostra como
  * era (a imagem com os pontos marcados) e o "Ver na tela" abre a tela codada com só aquele ponto destacado
  * (?mudanca=<id>, RealceDaMudanca.vue).
+ *
+ * Com `simulador` no catálogo (08/12/2026), a página é só documentação: o que mudou, sem as abas e sem jornadas. As
+ * tarefas daquela pessoa ficam no simulador, e um atalho leva até lá.
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -19,6 +22,8 @@ import BotaoDoFluxo from '../fluxos/BotaoDoFluxo.vue';
 import { iniciarFluxo } from '../fluxos/iniciar';
 import { capitulosDe, fluxoPorId } from '../fluxos/registro';
 import { definirVelocidadePreferida, preferenciasDoFluxo, type ModoDoFluxo, type VelocidadeDoFluxo } from '../fluxos/sessao';
+import { PERFIS } from '@/data/mocks/sessao';
+
 import { entregaPorId, type ItemDaEntrega, type MudancaDaEntrega } from './catalogo';
 
 const route = useRoute();
@@ -54,7 +59,13 @@ function apresentar() {
 // ── a aba O que mudou ──────────────────────────────────────────────────────────────────────────────
 type Aba = 'jornadas' | 'mudancas';
 const temMudancas = computed(() => (entrega.value?.mudancas?.length ?? 0) > 0);
-const aba = computed<Aba>(() => (temMudancas.value && route.query.aba === 'mudancas' ? 'mudancas' : 'jornadas'));
+/** A entrega só de documentação: as tarefas dela estão no simulador. */
+const soMudancas = computed(() => temMudancas.value && !!entrega.value?.simulador);
+const aba = computed<Aba>(() => (temMudancas.value && (soMudancas.value || route.query.aba === 'mudancas') ? 'mudancas' : 'jornadas'));
+const pessoaDoSimulador = computed(() => {
+  const p = entrega.value?.simulador;
+  return p ? PERFIS.find((x) => x.id === p)?.nome : undefined;
+});
 const totalDeMudancas = computed(() => entrega.value?.mudancas?.reduce((s, d) => s + d.mudancas.length, 0) ?? 0);
 
 function escolherAba(a: Aba) {
@@ -136,7 +147,7 @@ onMounted(() => {
               icone="mdi-arrow-left"
               @click="router.push('/fluxos')"
             />
-            <div class="px-entrega__velocidade" role="group" aria-label="Velocidade do executar direto">
+            <div v-if="!soMudancas" class="px-entrega__velocidade" role="group" aria-label="Velocidade do executar direto">
               <span class="px-entrega__velocidade-rotulo" aria-hidden="true">Velocidade</span>
               <button type="button" :aria-pressed="velocidade === 'normal'" @click="escolherVelocidade('normal')">Normal</button>
               <button type="button" :aria-pressed="velocidade === 'lenta'" @click="escolherVelocidade('lenta')">Lenta</button>
@@ -144,7 +155,7 @@ onMounted(() => {
           </div>
         </header>
 
-        <div v-if="temMudancas" class="px-abas" role="tablist" aria-label="O que ver nesta entrega" @keydown="teclasDasAbas">
+        <div v-if="temMudancas && !soMudancas" class="px-abas" role="tablist" aria-label="O que ver nesta entrega" @keydown="teclasDasAbas">
           <button
             id="px-aba-jornadas"
             type="button"
@@ -174,6 +185,7 @@ onMounted(() => {
         </div>
 
         <div
+          v-if="!soMudancas"
           v-show="aba === 'jornadas'"
           id="px-painel-jornadas"
           :role="temMudancas ? 'tabpanel' : undefined"
@@ -247,7 +259,21 @@ onMounted(() => {
         </p>
         </div>
 
-        <div v-if="temMudancas" v-show="aba === 'mudancas'" id="px-painel-mudancas" role="tabpanel" aria-labelledby="px-aba-mudancas">
+        <div
+          v-if="temMudancas"
+          v-show="aba === 'mudancas'"
+          id="px-painel-mudancas"
+          :role="soMudancas ? undefined : 'tabpanel'"
+          :aria-labelledby="soMudancas ? undefined : 'px-aba-mudancas'"
+        >
+          <RouterLink v-if="soMudancas" class="px-simulador" :to="`/simulador/${entrega.simulador}`">
+            <span class="px-simulador__icone" aria-hidden="true"><v-icon icon="mdi-cursor-default-click-outline" size="22" /></span>
+            <span class="px-simulador__texto">
+              <strong>Fazer as tarefas no simulador</strong>
+              <span>As telas desta entrega, no dia a dia de quem usa: {{ pessoaDoSimulador }}.</span>
+            </span>
+            <v-icon class="px-simulador__seta" icon="mdi-arrow-right" size="20" aria-hidden="true" />
+          </RouterLink>
           <p class="px-mudancas__intro">
             Cada registro mostra como era, com os pontos de mudança marcados. <strong>Ver na tela</strong> abre a tela
             codada, já no estado certo, com só aquele ponto destacado.
@@ -334,6 +360,59 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.px-simulador {
+  display: flex;
+  align-items: center;
+  gap: var(--rg-space-4);
+  margin-bottom: var(--rg-space-6);
+  padding: var(--rg-space-4) var(--rg-space-5);
+  border: 1px solid var(--rg-color-border-brand);
+  border-radius: var(--rg-radius-lg);
+  background: var(--rg-color-surface-brand);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    box-shadow var(--rg-motion-duration-base) var(--rg-motion-ease-standard),
+    transform var(--rg-motion-duration-base) var(--rg-motion-ease-emphasized);
+}
+.px-simulador:hover {
+  box-shadow: var(--rg-elevation-2);
+  transform: translateY(-1px);
+}
+.px-simulador:focus-visible {
+  outline: 2px solid var(--rg-color-action-primary);
+  outline-offset: 2px;
+}
+.px-simulador__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rg-radius-md);
+  background: var(--rg-color-action-primary);
+  color: var(--rg-color-text-on-brand);
+}
+.px-simulador__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--rg-font-size-sm);
+  line-height: 20px;
+  color: var(--rg-color-text-secondary);
+}
+.px-simulador__texto strong {
+  color: var(--rg-color-text-primary);
+  font-size: var(--rg-font-size-md);
+  line-height: 24px;
+}
+.px-simulador__seta {
+  color: var(--rg-color-text-brand);
+  transition: transform var(--rg-motion-duration-base) var(--rg-motion-ease-emphasized);
+}
+.px-simulador:hover .px-simulador__seta { transform: translateX(4px); }
+
 .px-entrega {
   min-height: 100vh;
   background-color: var(--rg-color-surface-muted);

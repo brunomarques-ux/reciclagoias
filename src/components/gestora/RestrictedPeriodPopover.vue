@@ -56,6 +56,7 @@ const eyebrow = computed(
 <style scoped>
 .gx-popover {
   position: absolute;
+  transform-origin: top left; /* abre a partir do gatilho (rg-menu) */
   top: calc(100% + 10px);
   left: -12px;
   z-index: 20;
