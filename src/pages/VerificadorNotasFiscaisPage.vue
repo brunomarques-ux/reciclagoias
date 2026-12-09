@@ -7,9 +7,10 @@
  *   04/12  demanda 1: selo abaixo da chave (o selo todo abre a janela) e linha rosada com a barra vermelha;
  *          demanda 2: campo "Nota já cadastrada" no filtro e faixa com a contagem ("Mostrar só essas");
  *          demanda 3: aviso dentro da janela Vincular;
- *   07/12  retorno da Sarah: o menu da nota vinculada troca "Desvincular do relatório" por "Ver relatório", e a janela
- *          deixa de mandar excluir nota vinculada;
- *   08/12  janela Adicionar nota fiscal nova (duas colunas), com a chave repetida barrada no campo.
+ *   07/12  retorno da Sarah: o menu da nota vinculada troca "Desvincular do relatório" por "Ver relatório";
+ *   08/12  janela Adicionar nota fiscal nova (duas colunas), com a chave repetida barrada no campo. Na revisão da
+ *          noite, a Sarah preferiu o texto de 04/12 na janela do aviso ("exclua ou desvincule do relatório"), que já diz
+ *          o que fazer para evitar a colidência; a troca por "use Ver relatório" foi desfeita.
  *
  * Figma: `Recicla Goiás - Figma`, página `06 · Telas · Verificador de Resultados` (6605:1169).
  */
@@ -508,14 +509,11 @@ function fecharAdicionar() {
       </p>
     </Transition>
 
-    <!-- Nota fiscal já cadastrada (04/12, com a orientação de 07/12) -->
+    <!-- Nota fiscal já cadastrada (texto de 04/12, mantido pela Sarah em 08/12) -->
     <VxJanelaAviso v-if="avisoDe" titulo="Nota fiscal já cadastrada" @fechar="avisoDe = null">
       <p>{{ ORIGEM_NA_JANELA[avisoDe.aviso!] }} O sistema não informa quem cadastrou.</p>
       <p>Se vincular, o relatório pode ficar não conforme por colidência.</p>
-      <p>
-        Em caso de disputa, a preferência é do operador logístico. Se a nota não for sua, exclua. Se ela já estiver em
-        um relatório, use Ver relatório, no menu da nota.
-      </p>
+      <p>Em caso de disputa, a preferência é do operador logístico. Se a nota não for sua, exclua ou desvincule do relatório.</p>
     </VxJanelaAviso>
 
     <VxJanelaAviso v-if="motivoDe" titulo="Nota fiscal inconsistente" @fechar="motivoDe = null">
