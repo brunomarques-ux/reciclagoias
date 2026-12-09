@@ -20,7 +20,9 @@ const anteriores = todosOsFluxos().filter((f) => {
   return !b?.entrega && !b?.simulador;
 }).length;
 const textoDasJornadas = (n: number) => (n === 1 ? '1 jornada' : `${n} jornadas`);
-const totalDeMudancas = (e: (typeof ENTREGAS)[number]) => e.mudancas?.reduce((s, d) => s + d.mudancas.length, 0) ?? 0;
+/** Só o que muda no sistema: o registro marcado "já existe" não conta. */
+const totalDeMudancas = (e: (typeof ENTREGAS)[number]) =>
+  e.mudancas?.reduce((s, d) => s + d.mudancas.filter((m) => !m.jaExiste).length, 0) ?? 0;
 /** O que o card conta: as mudanças, na entrega que já foi para o simulador; as jornadas, nas outras. */
 const metaDoCard = (e: (typeof ENTREGAS)[number]) => {
   if (!e.simulador) return textoDasJornadas(e.itens.length);
