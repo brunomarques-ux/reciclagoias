@@ -50,6 +50,11 @@ export interface EntregaDoPrototipo {
   };
   itens: ItemDaEntrega[];
   /**
+   * A pessoa do simulador que faz as tarefas desta entrega (08/12/2026). Com ela, a página da entrega mostra só o que
+   * mudou e um atalho para as tarefas no simulador: documentação e simulação não se misturam.
+   */
+  simulador?: PerfilId;
+  /**
    * O que mudou (opcional), por dia: abre a aba "O que mudou" na página da entrega. Cada registro mostra como era e
    * leva à tela codada com só aquele ponto destacado.
    */
@@ -111,71 +116,9 @@ export const ENTREGAS: readonly EntregaDoPrototipo[] = [
     resumo:
       'A nota fiscal que o verificador de resultados cadastra e que um operador ou outro verificador já tinha cadastrado: entra com aviso, aparece marcada na listagem, avisa antes de vincular e, no relatório, diz o que fazer. Inclui a janela Adicionar nota redesenhada.',
     figma: 'Recicla Goiás - Figma · página 06 · Verificador de Resultados',
-    itens: [
-      {
-        codigo: 'J1',
-        minuto: '08/12',
-        natureza: 'Fluxo novo',
-        titulo: 'Adicionar as notas que auditei',
-        muda: 'A janela nova: cada nota já fica salva ao entrar, e a que um operador já cadastrou entra com o aviso vermelho.',
-        perfil: 'Verificador de resultados',
-        fluxo: 'verificador-dez-adicionar',
-      },
-      {
-        codigo: 'J2',
-        minuto: '08/12',
-        natureza: 'Fluxo novo',
-        titulo: 'Corrigir uma nota que acabei de adicionar',
-        muda: 'O lápis leva a nota de volta ao formulário, em modo de edição, sem sair da janela.',
-        perfil: 'Verificador de resultados',
-        fluxo: 'verificador-dez-editar',
-      },
-      {
-        codigo: 'J3',
-        minuto: 'Sarah, 07/12',
-        natureza: 'Ajuste',
-        titulo: 'Tentar cadastrar uma nota que já está na minha lista',
-        muda: 'A chave que já está na listagem do verificador mostra o erro no campo e não entra.',
-        perfil: 'Verificador de resultados',
-        fluxo: 'verificador-dez-chave-repetida',
-      },
-      {
-        codigo: 'J4',
-        minuto: '04/12',
-        natureza: 'Fluxo novo',
-        titulo: 'Achar as notas com aviso e entender o aviso',
-        muda: 'A faixa conta as notas com aviso, Mostrar só essas filtra, e o selo abre a explicação com o que fazer.',
-        perfil: 'Verificador de resultados',
-        fluxo: 'verificador-dez-aviso-na-lista',
-      },
-      {
-        codigo: 'J5',
-        minuto: 'Sarah, 07/12',
-        natureza: 'Ajuste',
-        titulo: 'Ver o relatório de uma nota vinculada',
-        muda: 'Ver relatório no menu da nota abre o resumo; no relatório enviado, o selo e a janela afirmam a colidência.',
-        perfil: 'Verificador de resultados',
-        fluxo: 'verificador-dez-ver-relatorio',
-      },
-      {
-        codigo: 'J6',
-        minuto: 'Sarah, 07/12',
-        natureza: 'Ajuste',
-        titulo: 'Conferir um relatório que ainda não foi enviado',
-        muda: 'Antes do envio o selo diz "Nota usada em outro relatório" e a janela diz para desvincular a nota.',
-        perfil: 'Verificador de resultados',
-        fluxo: 'verificador-dez-relatorio-nao-enviado',
-      },
-      {
-        codigo: 'J7',
-        minuto: '04/12',
-        natureza: 'Ajuste',
-        titulo: 'Vincular notas a um relatório sabendo do risco',
-        muda: 'A janela de vincular lista as notas já cadastradas em outro lugar e avisa do risco antes de vincular.',
-        perfil: 'Verificador de resultados',
-        fluxo: 'verificador-dez-vincular',
-      },
-    ],
+    // As jornadas J1 a J7 viraram tarefas do simulador em 08/12 (fluxos/dados/simulador.ts). Aqui fica só o que mudou.
+    itens: [],
+    simulador: 'verificador',
     mudancas: MUDANCAS_VERIFICADOR,
   },
   {
