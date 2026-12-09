@@ -96,6 +96,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', cliqueFora));
     >
       <v-icon icon="mdi-dots-vertical" size="20" aria-hidden="true" />
     </button>
+    <Transition name="rg-menu">
     <ul v-if="aberto" :id="idMenu" ref="lista" class="ax-menu__lista" role="menu" :aria-label="rotulo" @keydown="teclas">
       <li v-for="item in itens" :key="item.id" role="none">
         <button
@@ -111,6 +112,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', cliqueFora));
         </button>
       </li>
     </ul>
+    </Transition>
   </div>
 </template>
 
@@ -145,6 +147,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', cliqueFora));
 
 .ax-menu__lista {
   position: absolute;
+  transform-origin: top right; /* abre a partir do botão (rg-menu) */
   top: calc(100% + var(--rg-space-1));
   right: 0;
   z-index: 10;

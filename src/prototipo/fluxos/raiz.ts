@@ -11,6 +11,8 @@ declare global {
       iniciar(id: string, modo?: ModoDoFluxo): Promise<boolean>;
       testar(id: string): Promise<{ ok: boolean; passo?: number; acao?: number; erro?: string }>;
       registrar(f: Fluxo): Promise<void>;
+      /** Limpa o que o fluxo pede e devolve o endereço de partida, sem o painel (robô das jornadas). */
+      prepararTeste(id: string): Promise<string | null>;
       /** O estado do fluxo ativo, para quem comanda de fora (a apresentação em slides, que embute o protótipo). */
       estado(): Promise<EstadoParaFora>;
       /** Reproduz o capítulo atual (ou o seguinte, se o atual terminou) e para no fim dele. */
@@ -33,6 +35,7 @@ export function instalarApiDosFluxos(): void {
     iniciar: async (id, modo) => (await import('./api')).iniciar(id, modo),
     testar: async (id) => (await import('./api')).testar(id),
     registrar: async (f) => (await import('./api')).registrar(f),
+    prepararTeste: async (id) => (await import('./api')).prepararTeste(id),
     estado: async () => (await import('./api')).estado(),
     reproduzirCapitulo: async () => (await import('./api')).reproduzirCapitulo(),
     irPara: async (n) => (await import('./api')).irPara(n),

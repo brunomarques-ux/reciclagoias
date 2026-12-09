@@ -32,7 +32,14 @@ export function ocultoParaLeitor(el: Element): boolean {
 
 /** Visível na tela: com caixa (largura e altura), sem display none nem visibility hidden. É o que o getByText e o css
     exigem (um texto aria-hidden, como uma legenda de gráfico, continua valendo). */
+/**
+ * O que está saindo da tela (a janela que fecha, o menu que recolhe, styles/movimento.css) ainda tem caixa por um
+ * instante, mas já não vale: a pessoa não clicaria nele.
+ */
+const SAINDO = '.rg-janela-leave-active, .rg-menu-leave-active, .rg-troca-leave-active';
+
 export function visivelNaTela(el: Element): boolean {
+  if (el.closest(SAINDO)) return false;
   const r = el.getBoundingClientRect();
   if (!(r.width > 0 && r.height > 0)) return false;
   const ver = (el as Element & { checkVisibility?: (o?: object) => boolean }).checkVisibility;

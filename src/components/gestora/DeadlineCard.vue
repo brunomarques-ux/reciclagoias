@@ -109,13 +109,15 @@ onBeforeUnmount(() => {
           <span class="gx-deadline__gatilho-rotulo">{{ rotuloGatilho }}</span>
         </button>
 
-        <RestrictedPeriodPopover
-          v-if="aberto"
-          :id="idPopover"
-          :acoes="acoes"
-          :ate="prazo.restritivo.ate"
-          @fechar="fechar()"
-        />
+        <Transition name="rg-menu">
+          <RestrictedPeriodPopover
+            v-if="aberto"
+            :id="idPopover"
+            :acoes="acoes"
+            :ate="prazo.restritivo.ate"
+            @fechar="fechar()"
+          />
+        </Transition>
       </div>
     </div>
 

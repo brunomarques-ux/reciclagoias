@@ -335,6 +335,7 @@ function aprovar() {
       <AxHistorico v-if="c.historico.length" :eventos="c.historico" />
     </template>
 
+    <Transition name="rg-janela" mode="out-in">
     <AxJanela
       v-if="docVisto"
       :titulo="arquivoVisto"
@@ -382,6 +383,7 @@ function aprovar() {
         <RgButton variant="primary" @click="aprovar">Aprovar cadastro</RgButton>
       </template>
     </AxJanela>
+    </Transition>
   </GestoraShell>
 </template>
 

@@ -1,0 +1,119 @@
+/*
+ * Movimento das telas do sistema (08/12/2026). Pedido do Bruno: "as animações do protótipo estão muito secas".
+ *
+ * Regra: nada entra nem sai seco. Só tokens --rg-motion-* (design-system/tokens/motion.css). Quem pede menos
+ * movimento não vê nada disto: o globals.css zera as durações com prefers-reduced-motion.
+ *
+ * Cinco passagens, cada uma com nome próprio para a tela usar:
+ *   1. controles   cor, borda e sombra mudam com passagem (passar o mouse, foco, ligado e desligado);
+ *   2. conteúdo    ao abrir uma tela logada, os blocos sobem em sequência (GestoraShell marca data-entrando);
+ *   3. rg-janela   <Transition name="rg-janela"> em volta da janela: o véu esmaece e a janela sobe e cresce um pouco;
+ *                  sai mais rápido do que entra, e o véu que sai não segura clique;
+ *   4. rg-menu     <Transition name="rg-menu"> em volta de menu e popover: abre a partir do botão que o chamou;
+ *   5. rg-troca    <Transition name="rg-troca" mode="out-in"> para trocar um bloco inteiro (lista filtrada, página).
+ *
+ * A janela é o primeiro filho do véu (`> *`): é o padrão de todas as janelas do sistema (véu fixo, janela dentro).
+ */
+
+/* 1. controles ─────────────────────────────────────────────────────────────────────────────────────────────── */
+/* :where = especificidade zero: o componente que declara a própria transição continua mandando */
+:where(button, a, input, select, textarea, label, [role='tab'], [role='menuitem'], [role='option']) {
+  transition-property: background-color, border-color, color, box-shadow, opacity;
+  transition-duration: var(--rg-motion-duration-fast);
+  transition-timing-function: var(--rg-motion-ease-standard);
+}
+
+/* 2. conteúdo da tela ────────────────────────────────────────────────────────────────────────────────────────── */
+@keyframes rg-subir {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.gx-shell__content[data-entrando] > * {
+  /* backwards: o bloco fica no começo durante o atraso e, no fim, volta ao estilo dele (sem prender transform) */
+  animation: rg-subir var(--rg-motion-duration-slower) var(--rg-motion-ease-decelerate) backwards;
+}
+.gx-shell__content[data-entrando] > :nth-child(2) { animation-delay: 40ms; }
+.gx-shell__content[data-entrando] > :nth-child(3) { animation-delay: 80ms; }
+.gx-shell__content[data-entrando] > :nth-child(4) { animation-delay: 120ms; }
+.gx-shell__content[data-entrando] > :nth-child(5) { animation-delay: 160ms; }
+.gx-shell__content[data-entrando] > :nth-child(6) { animation-delay: 200ms; }
+.gx-shell__content[data-entrando] > :nth-child(n + 7) { animation-delay: 240ms; }
+
+/* 3. janela ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+.rg-janela-enter-active {
+  transition: opacity var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate);
+}
+.rg-janela-enter-active > * {
+  transition:
+    transform var(--rg-motion-duration-slow) var(--rg-motion-ease-emphasized),
+    opacity var(--rg-motion-duration-base) var(--rg-motion-ease-decelerate);
+}
+.rg-janela-leave-active {
+  transition: opacity var(--rg-motion-duration-base) var(--rg-motion-ease-accelerate);
+  pointer-events: none;
+}
+.rg-janela-leave-active > * {
+  transition:
+    transform var(--rg-motion-duration-base) var(--rg-motion-ease-accelerate),
+    opacity var(--rg-motion-duration-fast) var(--rg-motion-ease-accelerate);
+}
+.rg-janela-enter-from,
+.rg-janela-leave-to {
+  opacity: 0;
+}
+.rg-janela-enter-from > * {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+}
+.rg-janela-leave-to > * {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+}
+
+/* 4. menu e popover ──────────────────────────────────────────────────────────────────────────────────────────── */
+.rg-menu-enter-active {
+  transition:
+    opacity var(--rg-motion-duration-base) var(--rg-motion-ease-decelerate),
+    transform var(--rg-motion-duration-base) var(--rg-motion-ease-emphasized);
+}
+.rg-menu-leave-active {
+  transition:
+    opacity var(--rg-motion-duration-fast) var(--rg-motion-ease-accelerate),
+    transform var(--rg-motion-duration-fast) var(--rg-motion-ease-accelerate);
+  pointer-events: none;
+}
+.rg-menu-enter-from,
+.rg-menu-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+/* 5. troca de bloco ─────────────────────────────────────────────────────────────────────────────────────────── */
+.rg-troca-enter-active {
+  transition:
+    opacity var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate),
+    transform var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate);
+}
+.rg-troca-leave-active {
+  transition: opacity var(--rg-motion-duration-fast) var(--rg-motion-ease-accelerate);
+}
+.rg-troca-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.rg-troca-leave-to {
+  opacity: 0;
+}
+
+/* linha nova de tabela ou lista (uma nota adicionada, o detalhe aberto): aparece, sem empurrar seco */
+@keyframes rg-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+.rg-aparece {
+  animation: rg-aparecer var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate) backwards;
+}
