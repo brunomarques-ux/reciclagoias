@@ -171,7 +171,7 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
     regras: [
       { ref: 'Decisão de 04/12, demanda 2', texto: 'A faixa conta as notas com aviso e diz em quantas páginas estão. Mostrar só essas preenche o filtro.' },
       { ref: 'Decisão de 04/12, demanda 1', texto: 'Selo abaixo da chave, com a origem por extenso. O selo inteiro abre a explicação.' },
-      { ref: 'Sarah, 07/12, ponto 1', texto: 'A janela não manda excluir nota vinculada: aponta o Ver relatório.' },
+      { ref: 'Sarah, 08/12', texto: 'A janela diz o que fazer para evitar a colidência: excluir a nota ou desvinculá-la do relatório.' },
     ],
     inicio: { rota: NOTAS, perfil: 'verificador', limpar: LIMPAR },
     passos: [
@@ -189,7 +189,7 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
         observar: 'A janela explica o aviso em três frases e diz o que fazer.',
         acoes: [
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Já cadastrada no operador' }, rotulo: 'Clique no selo' },
-          { tipo: 'olhar', alvo: { texto: 'use Ver relatório' }, rotulo: 'O que fazer com a nota' },
+          { tipo: 'olhar', alvo: { texto: 'exclua ou desvincule do relatório' }, rotulo: 'O que fazer com a nota' },
         ],
       },
       {

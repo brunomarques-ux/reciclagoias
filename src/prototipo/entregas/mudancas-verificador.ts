@@ -42,7 +42,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
     data: '08/12/2026',
     titulo: 'Retorno da Sarah e janela Adicionar nota',
     resumo:
-      'Os quatro pontos que a Sarah levantou em 07/12 sobre o desenho de 04/12, em sete telas, e a janela de adicionar nota redesenhada e escolhida em 08/12.',
+      'Os quatro pontos que a Sarah levantou em 07/12 sobre o desenho de 04/12 e a janela de adicionar nota redesenhada e escolhida em 08/12. O L2 saiu: a Sarah preferiu manter o texto de 04/12 na janela do aviso, que já manda desvincular a nota do relatório.',
     mudancas: [
       {
         id: 'l1-ver-relatorio',
@@ -64,26 +64,9 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
           destaques: [{ alvo: { papel: 'menuitem', nome: 'Ver relatório' }, rotulo: 'Novo: Ver relatório' }],
         },
       },
-      {
-        id: 'l2-janela-aviso',
-        codigo: 'L2',
-        titulo: 'A janela do aviso diz o que fazer',
-        pedido: 'Sarah, 07/12, ponto 1 (achado nosso)',
-        antes: 'A janela mandava excluir ou desvincular a nota, e a nota vinculada não pode ser excluída.',
-        depois: 'A janela diz que, em disputa, a preferência é do operador; a nota que não é sua se exclui; a que já está num relatório se resolve pelo Ver relatório.',
-        imagem: {
-          src: `${IMG}/l2-janela-aviso-antes.png`,
-          alt: 'Janela Nota fiscal já cadastrada do desenho de 04/12, com a última frase marcada',
-          zoom: { x: 50, y: 48, escala: 2.6 },
-        },
-        tela: {
-          rota: NOTAS,
-          perfil: 'verificador',
-          limpar: LIMPAR,
-          preparo: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Já cadastrada no operador' } }],
-          destaques: [{ alvo: { texto: 'Em caso de disputa' }, rotulo: 'Novo: o que fazer com a nota' }],
-        },
-      },
+      // L2 (a janela do aviso trocava "exclua ou desvincule do relatório" por "use Ver relatório") foi desfeito em
+      // 08/12, a pedido da Sarah: o texto de 04/12 já diz o que fazer. A imagem l2-janela-aviso-antes.png fica no
+      // public como registro. O código L2 não é reaproveitado, para seguir batendo com as linhas do Figma.
       {
         id: 'l3-selo-enviado',
         codigo: 'L3',
