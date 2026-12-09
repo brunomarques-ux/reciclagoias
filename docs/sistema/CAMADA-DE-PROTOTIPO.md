@@ -20,9 +20,10 @@ As telas (`src/pages`, `src/components`, `src/stores`, `src/router`, `src/data`)
 |---|---|
 | `src/prototipo/index.ts` | O ponto de entrada. Registra as rotas da camada, trata `?perfil=`, `?demo=`, `?simular=` e `?mudanca=` e monta a raiz das jornadas fora da árvore do `App.vue` |
 | `src/prototipo/fluxos/` | O motor das jornadas guiadas: painel sobreposto, cursor, destaque da ação, passo a passo, executar direto, velocidade. Os dados das jornadas ficam em `fluxos/dados/` |
+| `src/prototipo/simulador/` | A página `/simulador` (quem você vai ser) e `/simulador/<perfil>` (a pessoa e as tarefas do dia a dia dela, com Fazer, Assistir e Explorar livre). Desde 08/12/2026 é a entrada das jornadas: cada tarefa é uma intenção da pessoa, sem documentação. As tarefas ficam em `fluxos/dados/simulador.ts` e reaproveitam os cliques das jornadas de cada entrega |
 | `src/prototipo/entregas/` | O catálogo das entregas (`catalogo.ts`) e as páginas `/fluxos` (cards por entrega) e `/fluxos/<entrega>` (as jornadas da entrega, com o minuto da reunião e o que muda). Com `mudancas` no catálogo, a página ganha a aba **O que mudou** (o changelog por dia, `mudancas-verificador.ts`) e o realce na tela codada (`RealceDaMudanca.vue`) |
 | `src/prototipo/cenarios/` | Os pontos de partida do complemento do operador (`?demo=`) e a simulação da análise que começa durante a edição (`?simular=analise-comecou`). A faixa "Protótipo · Reiniciar demonstração" saiu da tela em 16/11 |
-| `src/prototipo/fluxos/AtalhoDasJornadas.vue` | O atalho "Jornadas do protótipo" no pé do menu lateral, em todas as telas logadas, que leva a `/fluxos`. Substitui o rodapé do explorador de cenários (16/11) |
+| `src/prototipo/fluxos/AtalhoDasJornadas.vue` | O atalho "Simular o dia a dia" no pé do menu lateral, em todas as telas logadas, que leva a `/simulador/<perfil aberto>` (até 08/12 era "Jornadas do protótipo" e levava a `/fluxos`). Substitui o rodapé do explorador de cenários (16/11) |
 
 A camada acha os elementos da tela por papel e nome acessível, como um leitor de tela. Por isso as telas não
 levam nenhuma marcação de jornada.
@@ -45,7 +46,8 @@ depois, com calma:
 | `/fluxos` | Cards por entrega |
 | `/fluxos/validade-19nov` | As quatro jornadas das regras de validade da Claudia, de 19/11, e a jornada de apresentação em capítulos |
 | `/apresentacao-validade` | A apresentação em slides da validade (26/11): capa, o caso, o quadro dos seis ajustes que vai sendo riscado e a tela ao vivo, com o protótipo embutido. `?cena=N` abre direto num slide. Código em `src/prototipo/apresentacao` |
-| `/fluxos/verificador-nota-ja-cadastrada` | As sete jornadas do Verificador de Resultados (nota já cadastrada, dezembro). `?aba=mudancas` abre a aba O que mudou: por dia, cada registro com a imagem de como era e o Ver na tela |
+| `/simulador` · `/simulador/<perfil>` | O simulador do dia a dia: verificador, operador, Administração e entidade gestora, 22 tarefas |
+| `/fluxos/verificador-nota-ja-cadastrada` | Só o que mudou na entrega do Verificador de Resultados (nota já cadastrada, dezembro): por dia, cada registro com a imagem de como era e o Ver na tela, e um atalho para as tarefas no simulador. As sete jornadas viraram tarefas do simulador em 08/12. `?aba=mudancas` segue funcionando |
 | `/fluxos/ajustes-13nov` | As jornadas L1 a L5 da reunião de 13/11 |
 | `/fluxos/anteriores` | Os nove fluxos de antes das entregas |
 | `?perfil=<gestora\|verificador\|admin\|operador>` | Entra no perfil sem passar pelo login |
