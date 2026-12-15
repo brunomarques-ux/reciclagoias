@@ -52,6 +52,18 @@ const VERIFICADOR = [
   ['Cidade', VERIFICADOR_CADASTRO.cidade],
 ];
 
+/* Relatório enviado mostra o que foi na entrega; em preenchimento, o que já foi anexado na etapa 2 de Incluir Relatório. */
+const documentos = computed(() => {
+  const r = relatorio.value;
+  const anexados = r ? store.documentosDo(r.id) : {};
+  const falta = 'Arquivo não disponível';
+  return [
+    { rotulo: 'Declaração do Verificador de Resultados', arquivo: r?.enviado ? 'declaracao-verificador-2026.pdf' : anexados.declaracao, sem: falta },
+    { rotulo: 'Declaração de Auditoria de Terceira Parte', arquivo: anexados.auditoria, sem: r?.enviado ? 'Documento já enviado pela Entidade Gestora' : falta },
+    { rotulo: 'Certificado de Destinação Final', arquivo: anexados.cdf, sem: falta },
+  ];
+});
+
 const massas = computed(() => {
   const soma = (k: (typeof MATERIAIS)[number]['id']) => notas.value.reduce((t, n) => t + n.massas[k], 0);
   return [
@@ -96,9 +108,10 @@ const alternar = (id: string) =>
           <table class="rr-tabela">
             <thead><tr><th scope="col">Documento</th><th scope="col">Arquivo</th></tr></thead>
             <tbody>
-              <tr><td>Declaração do Verificador de Resultados</td><td><a href="#" class="rr-link" @click.prevent>declaracao-verificador-2026.pdf</a></td></tr>
-              <tr><td>Declaração de Auditoria de Terceira Parte</td><td>Documento já enviado pela Entidade Gestora</td></tr>
-              <tr><td>Certificado de Destinação Final</td><td>Arquivo não disponível</td></tr>
+              <tr v-for="d in documentos" :key="d.rotulo">
+                <td>{{ d.rotulo }}</td>
+                <td><a v-if="d.arquivo" href="#" class="rr-link" @click.prevent>{{ d.arquivo }}</a><template v-else>{{ d.sem }}</template></td>
+              </tr>
             </tbody>
           </table>
         </div>

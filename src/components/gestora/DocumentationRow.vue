@@ -193,6 +193,10 @@ function rotulo(quantidade: number, singular: string, plural: string) {
     flex-wrap: wrap;
   }
 
+  .gx-doc-row__texto {
+    flex: 1 1 calc(100% - 52px);
+  }
+
   .gx-doc-row__link {
     margin-left: 52px;
   }

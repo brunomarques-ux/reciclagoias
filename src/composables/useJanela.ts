@@ -30,14 +30,23 @@ export function useJanela(fechar: () => void, primeiroFoco?: string) {
     }
   }
 
+  /** Um botão que some ao ser clicado leva o foco para fora da janela: o Esc continua fechando mesmo assim. */
+  const escDeFora = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape' && !ev.defaultPrevented && document.activeElement === document.body) fechar();
+  };
+
   onMounted(() => {
+    document.addEventListener('keydown', escDeFora);
     quemAbriu = document.activeElement as HTMLElement | null;
     void nextTick(() => {
       const alvo = primeiroFoco ? janela.value?.querySelector<HTMLElement>(primeiroFoco) : null;
       (alvo ?? janela.value)?.focus({ preventScroll: true });
     });
   });
-  onBeforeUnmount(() => quemAbriu?.focus?.({ preventScroll: true }));
+  onBeforeUnmount(() => {
+    document.removeEventListener('keydown', escDeFora);
+    quemAbriu?.focus?.({ preventScroll: true });
+  });
 
   return { janela, teclas };
 }

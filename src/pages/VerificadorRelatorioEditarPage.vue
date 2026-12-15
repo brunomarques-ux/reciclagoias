@@ -9,7 +9,7 @@
  *   3. Revisar e Finalizar    ILUSTRATIVA: não vimos esta tela no sistema. Do manual vem só o botão "Finalizar e
  *                             Notificar Entidade". Serve para o caminho ter fim, não para o desenvolvimento copiar.
  */
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import GestoraShell from '@/components/gestora/GestoraShell.vue';
@@ -44,13 +44,18 @@ const digitada = ref('');
 const buscada = ref('');
 /* O X da tabela é o mesmo da janela: desvincula na hora e a própria linha oferece desfazer. */
 const { retiradas, retirar: contar, desfazer, pausar, total } = useRetiradas(() => undefined);
-function desvincular(nota: string) {
+/** O foco segue na linha: do X para o Desfazer (pelo teclado) e de volta para o X. */
+const focar = (nota: string, botao: string) => void nextTick(() => document.querySelector<HTMLElement>(`[data-nota="${nota}"] ${botao}`)?.focus({ preventScroll: true }));
+function desvincular(nota: string, ev: MouseEvent) {
+  const peloTeclado = (ev.currentTarget as HTMLElement).matches(':focus-visible');
   store.desvincular(nota);
   contar(nota);
+  if (peloTeclado) focar(nota, '.vx-desfazer__botao');
 }
 function voltarAtras(nota: string) {
   store.vincular([nota], id.value);
   desfazer(nota);
+  focar(nota, '.sx-redondo');
 }
 
 /** As com aviso primeiro: é o que a pessoa precisa resolver antes de enviar. A retirada guarda o lugar enquanto conta. */
@@ -151,11 +156,14 @@ const ordemDaLinha = (aviso: boolean, i: number) => ({ '--ordem': (aviso ? 1.5 :
                   <tr
                     v-for="(n, i) in visiveis"
                     :key="n.id"
+                    :data-nota="n.id"
                     class="rg-entra"
                     :class="{ 'ir-linha--aviso': n.aviso && !retiradas[n.id], 'ir-linha--fora': retiradas[n.id] }"
                     :style="ordemDaLinha(!!n.aviso, i)"
                     @mouseenter="pausar(n.id, true)"
                     @mouseleave="pausar(n.id, false)"
+                    @focusin="pausar(n.id, true)"
+                    @focusout="pausar(n.id, false)"
                   >
                     <td class="sx-esq ir-chave">
                       <span v-if="n.aviso && !retiradas[n.id]" class="ir-linha__barra rg-barra" aria-hidden="true" />
@@ -178,7 +186,7 @@ const ordemDaLinha = (aviso: boolean, i: number) => ({ '--ordem': (aviso ? 1.5 :
                       <template v-else>-</template>
                     </td>
                     <td>
-                      <button type="button" class="sx-redondo" title="Desvincular" :aria-label="`Desvincular a nota ${chaveEmGrupos(n.chave)}`" @click="desvincular(n.id)">
+                      <button type="button" class="sx-redondo" title="Desvincular" :aria-label="`Desvincular a nota ${chaveEmGrupos(n.chave)}`" @click="desvincular(n.id, $event)">
                         <v-icon icon="mdi-close" size="20" aria-hidden="true" />
                       </button>
                     </td>
@@ -248,9 +256,12 @@ const ordemDaLinha = (aviso: boolean, i: number) => ({ '--ordem': (aviso ? 1.5 :
               <div v-for="m in MATERIAIS" :key="m.id"><dt>Massa ({{ m.rotulo }})</dt><dd>{{ somaDe(m.id) }}</dd></div>
               <div v-for="d in DOCUMENTOS" :key="d.id"><dt>{{ d.rotulo }}</dt><dd>{{ anexados[d.id] ?? 'Não anexado' }}</dd></div>
             </dl>
+            <p v-if="faltam.length || !notas.length" id="ir-falta" class="ir-falta rg-entra" style="--ordem: 3">
+              Para finalizar, falta {{ notas.length ? 'anexar: ' + faltam.map((d) => d.rotulo).join(' e ') : 'vincular pelo menos uma nota' }}.
+            </p>
             <div class="ir-acoes ir-acoes--pontas rg-entra" style="--ordem: 4">
               <button type="button" class="sx-botao sx-botao--contorno" @click="irPara(1)"><v-icon icon="mdi-arrow-left" size="18" aria-hidden="true" />Voltar</button>
-              <button type="button" class="sx-botao sx-botao--cheio" :disabled="!notas.length || !!faltam.length" @click="finalizar">
+              <button type="button" class="sx-botao sx-botao--cheio" :disabled="!notas.length || !!faltam.length" :aria-describedby="faltam.length || !notas.length ? 'ir-falta' : undefined" @click="finalizar">
                 <v-icon icon="mdi-check-circle-outline" size="18" aria-hidden="true" />Finalizar e Notificar Entidade
               </button>
             </div>
@@ -307,7 +318,7 @@ const ordemDaLinha = (aviso: boolean, i: number) => ({ '--ordem': (aviso ? 1.5 :
   transition: background-size var(--rg-motion-duration-slower) var(--rg-motion-ease-emphasized);
 }
 
-.ir-etapas .ir-etapa--feita::after {
+.ir-etapas li.ir-etapa--feita:not(:last-child)::after {
   background-size: 100% 100%, auto;
 }
 
@@ -529,6 +540,13 @@ const ordemDaLinha = (aviso: boolean, i: number) => ({ '--ordem': (aviso ? 1.5 :
   overflow-wrap: anywhere;
 }
 
+.ir-falta {
+  margin: 20px 0 0;
+  font-size: 14px;
+  text-align: right;
+  color: var(--rg-primitive-red-700);
+}
+
 /* ---------- nota retirada: riscada, no mesmo lugar, com o desfazer ---------- */
 
 .ir-linha--fora td {
@@ -564,6 +582,27 @@ const ordemDaLinha = (aviso: boolean, i: number) => ({ '--ordem': (aviso ? 1.5 :
 }
 
 @media (max-width: 720px) {
+  .ir-etapas {
+    gap: 8px;
+    margin: 0 8px;
+    padding: 16px 8px;
+  }
+
+  .ir-etapas li {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ir-etapas .ir-etapa {
+    font-size: 13px;
+    line-height: 16px;
+    white-space: normal;
+  }
+
+  .ir-etapa__numero {
+    flex: none;
+  }
+
   .ir-busca > .sx-botao {
     flex: 1 1 auto;
   }

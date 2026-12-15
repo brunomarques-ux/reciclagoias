@@ -35,6 +35,11 @@ function retirar(ev: MouseEvent) {
   emit('retirar');
   if (peloTeclado) void nextTick(() => linha.value?.querySelector<HTMLElement>('.vx-desfazer__botao')?.focus());
 }
+/** O Desfazer some ao ser usado: o foco volta para o X da mesma nota, para ninguém se perder na janela. */
+function desfazer() {
+  emit('desfazer');
+  void nextTick(() => linha.value?.querySelector<HTMLElement>('.vx-nota__x')?.focus({ preventScroll: true }));
+}
 </script>
 
 <template>
@@ -54,7 +59,7 @@ function retirar(ev: MouseEvent) {
       <VxSelo v-else-if="nota.aviso" key="aviso" class="vx-nota__troca" :texto="SELO_DA_LISTAGEM[nota.aviso]" />
     </span>
     <span class="vx-nota__fim">
-      <VxDesfazer v-if="fora" class="vx-nota__troca" :falta="falta!" :total="total" :nota="`de final ${fim}`" @desfazer="$emit('desfazer')" />
+      <VxDesfazer v-if="fora" class="vx-nota__troca" :falta="falta!" :total="total" :nota="`de final ${fim}`" @desfazer="desfazer" />
       <button v-else type="button" class="vx-nota__x" :title="acao" :aria-label="`${acao}: nota de final ${fim}`" @click="retirar">
         <v-icon icon="mdi-close" size="18" aria-hidden="true" />
       </button>

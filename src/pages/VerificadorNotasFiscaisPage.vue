@@ -529,12 +529,14 @@ function fecharAdicionar() {
 </template>
 
 <style scoped>
-.vx-campo-chave {
-  flex: 1.35 1 240px;
-}
+@media (min-width: 721px) {
+  .vx-campo-chave {
+    flex: 1.35 1 240px;
+  }
 
-.vx-campo-aviso {
-  flex: 1.6 1 300px;
+  .vx-campo-aviso {
+    flex: 1.6 1 300px;
+  }
 }
 
 /* ---------- faixa ---------- */
