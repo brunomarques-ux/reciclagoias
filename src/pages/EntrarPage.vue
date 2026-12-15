@@ -65,7 +65,7 @@ function entrar() {
         <h1 class="gx-entrar__title">Entrar no sistema</h1>
         <p class="gx-entrar__subtitle">
           Protótipo de navegação do Recicla Goiás. Escolha o perfil para conhecer as telas: não há senha e nenhum
-          dado é enviado.
+          dado é enviado. O login do sistema continua como está.
         </p>
       </div>
 

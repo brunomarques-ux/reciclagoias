@@ -4,6 +4,7 @@
 //   fluxos/     o motor das jornadas guiadas, o painel sobreposto, o cursor e o destaque
 //   simulador/  a página /simulador: quem você vai ser e as tarefas do dia a dia dessa pessoa
 //   entregas/   o catálogo das entregas e as páginas /fluxos e /fluxos/<entrega> (o que mudou)
+//   provisorias/ a etiqueta "Tela provisória" nas telas sem print do sistema, com o que é dele e o que é nosso
 //   cenarios/   os pontos de partida (?demo=), as simulações (?simular=) e as ferramentas da tela do operador
 //
 // As telas não importam nada daqui. Para levar o código ao desenvolvimento sem a camada: apagar esta pasta e as duas
@@ -23,6 +24,7 @@ import { telaDoFigma, type TelaDoFigma } from './entregas/telas-do-figma';
 import RaizDosFluxos from './fluxos/RaizDosFluxos.vue';
 import { limparChaves } from './fluxos/iniciar';
 import { Controle, esperarTelaPronta, executarAcao } from './fluxos/motor';
+import AvisoDeProvisoria from './provisorias/AvisoDeProvisoria.vue';
 
 /**
  * ?mudanca=<id> (o "Ver na tela" da aba O que mudou): limpa o estado que o registro pede ANTES de qualquer store
@@ -166,6 +168,16 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
     const raiz = h(RaizDosFluxos);
     raiz.appContext = app._context;
     render(raiz, no);
+
+    // 3a. a etiqueta das telas provisórias (no quadro da apresentação, não: lá quem explica é o slide)
+    if (window.self === window.top) {
+      const noDoAviso = document.createElement('div');
+      noDoAviso.setAttribute('data-prototipo', 'provisoria');
+      document.body.appendChild(noDoAviso);
+      const aviso = h(AvisoDeProvisoria);
+      aviso.appContext = app._context;
+      render(aviso, noDoAviso);
+    }
 
     // 3b. a tela do Figma: os gestos que a deixam igual ao desenho
     if (tela) void prepararTela(tela);
