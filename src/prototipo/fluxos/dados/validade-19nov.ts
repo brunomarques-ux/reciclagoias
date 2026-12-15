@@ -107,10 +107,10 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
       },
       {
         fazer: 'Veja a inclusão suspensa e abra Saldo no menu.',
-        observar: 'Incluir nota fiscal fica desativado, com o motivo e o prazo ao lado.',
+        observar: 'Cadastrar Nota fica desativado, com o motivo e o prazo ao lado.',
         acoes: [
           { tipo: 'olhar', alvo: { texto: 'Inclusão de notas fiscais suspensa' }, rotulo: 'Inclusão suspensa' },
-          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Incluir nota fiscal' }, rotulo: 'Botão desativado' },
+          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Cadastrar Nota' }, rotulo: 'Botão desativado' },
           { tipo: 'clicar', alvo: { papel: 'link', nome: 'Saldo' }, rotulo: 'Clique em Saldo' },
         ],
       },
@@ -312,7 +312,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         acoes: [
           { tipo: 'clicar', alvo: { papel: 'link', nome: 'Notas Fiscais' }, rotulo: 'Clique em Notas Fiscais' },
           { tipo: 'olhar', alvo: { texto: 'Inclusão de notas fiscais suspensa' }, rotulo: 'Inclusão suspensa' },
-          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Incluir nota fiscal' }, rotulo: 'Botão desativado' },
+          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Cadastrar Nota' }, rotulo: 'Botão desativado' },
         ],
       },
       {
@@ -410,7 +410,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         observar: 'O cadastro está aprovado, sem aviso e sem restrição.',
         acoes: [
           { tipo: 'ir', rota: '/operador/notas-fiscais?perfil=operador', rotulo: 'O operador de novo' },
-          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Incluir nota fiscal' }, rotulo: 'Inclusão liberada' },
+          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Cadastrar Nota' }, rotulo: 'Inclusão liberada' },
         ],
       },
     ],

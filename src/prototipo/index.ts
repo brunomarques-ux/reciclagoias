@@ -19,8 +19,10 @@ import { useSessaoStore } from '@/stores/sessao';
 import { aplicarCenario, ehCenario, ligarGanchoDaSimulacao, semearExemplo, simulandoAnalise } from './cenarios/complemento';
 import { mudancaPorId } from './entregas/catalogo';
 import RealceDaMudanca from './entregas/RealceDaMudanca.vue';
+import { telaDoFigma, type TelaDoFigma } from './entregas/telas-do-figma';
 import RaizDosFluxos from './fluxos/RaizDosFluxos.vue';
 import { limparChaves } from './fluxos/iniciar';
+import { Controle, esperarTelaPronta, executarAcao } from './fluxos/motor';
 
 /**
  * ?mudanca=<id> (o "Ver na tela" da aba O que mudou): limpa o estado que o registro pede ANTES de qualquer store
@@ -39,12 +41,42 @@ function lerMudancaDoEndereco(): string | null {
 }
 
 /**
+ * ?tela=<id> (a pílula "Ver no protótipo" do Figma): limpa o estado que a tela pede antes de qualquer store nascer e
+ * devolve os gestos que a deixam igual ao desenho. Id desconhecido só abre a rota.
+ */
+function lerTelaDoEndereco(): TelaDoFigma | null {
+  const url = new URL(window.location.href);
+  const id = url.searchParams.get('tela');
+  if (id === null) return null;
+  const achada = telaDoFigma(id) ?? null;
+  url.searchParams.delete('tela');
+  if (achada && !url.searchParams.has('perfil')) url.searchParams.set('perfil', achada.perfil);
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  if (achada) limparChaves(achada.limpar);
+  return achada;
+}
+
+/** Refaz os gestos rápido, sem cursor. Se um deles não achar o alvo, a tela fica onde parou, ainda utilizável. */
+async function prepararTela(tela: TelaDoFigma): Promise<void> {
+  const controle = new Controle();
+  try {
+    await esperarTelaPronta(controle);
+    for (const acao of tela.preparo) await executarAcao(acao, { controle, ritmo: () => ({ rapido: true, fator: 1 }) });
+    document.documentElement.setAttribute('data-tela-pronta', 'ok');
+  } catch (e) {
+    console.warn('[protótipo] a tela do Figma não ficou igual ao desenho:', e);
+    document.documentElement.setAttribute('data-tela-pronta', 'falhou');
+  }
+}
+
+/**
  * Chamar depois do `app.use(pinia)` e ANTES do `app.use(router)`: a primeira navegação começa quando o roteador
  * entra no app, e as rotas da camada e o perfil do endereço precisam estar lá.
  */
 export function instalarPrototipo({ app, router, pinia }: { app: App; router: Router; pinia: Pinia }): void {
   // 00. o realce de uma mudança: o estado sai antes de as stores lerem o armazenamento
   const mudanca = lerMudancaDoEndereco();
+  const tela = lerTelaDoEndereco();
 
   // 0. ?perfil=<id> entra na sessão antes do guard de perfil do roteador (um link de jornada abre direto na tela)
   const perfil = new URLSearchParams(window.location.search).get('perfil');
@@ -102,9 +134,9 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
 
   // 2. os cenários e as simulações pelo endereço: aplica, tira o parâmetro e segue para a tela
   router.beforeEach(async (to, from) => {
-    const { demo, simular, mudanca: _mudanca, ...resto } = to.query;
-    // o ?mudanca= já foi lido na instalação: o roteador guardou o endereço antes, então sai daqui também
-    if (_mudanca !== undefined && demo === undefined && simular === undefined) {
+    const { demo, simular, mudanca: _mudanca, tela: _tela, ...resto } = to.query;
+    // o ?mudanca= e o ?tela= já foram lidos na instalação: o roteador guardou o endereço antes, então saem daqui também
+    if ((_mudanca !== undefined || _tela !== undefined) && demo === undefined && simular === undefined) {
       return { path: to.path, query: resto, hash: to.hash, replace: true };
     }
     if (demo === undefined && simular === undefined) return true;
@@ -132,6 +164,9 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
     const raiz = h(RaizDosFluxos);
     raiz.appContext = app._context;
     render(raiz, no);
+
+    // 3b. a tela do Figma: os gestos que a deixam igual ao desenho
+    if (tela) void prepararTela(tela);
 
     // 4. o realce da mudança, por cima da tela, até fechar
     if (mudanca) {

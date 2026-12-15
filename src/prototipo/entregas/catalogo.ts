@@ -117,10 +117,10 @@ export const ENTREGAS: readonly EntregaDoPrototipo[] = [
   {
     id: 'verificador-nota-ja-cadastrada',
     titulo: 'Verificador: nota já cadastrada',
-    origem: 'Reunião de 02/12/2026, decisões de 04/12, retorno da Sarah de 07/12 e janela aprovada em 08/12',
+    origem: 'Reunião de 02/12/2026, decisões de 04/12, retorno da Sarah de 07/12, janela aprovada em 08/12 e reunião de 14/12',
     resumo:
-      'A nota fiscal que o verificador de resultados cadastra e que um operador ou outro verificador já tinha cadastrado: entra com aviso, aparece marcada na listagem, avisa antes de vincular e, no relatório, diz o que fazer. Inclui a janela Adicionar nota redesenhada.',
-    figma: 'Recicla Goiás - Figma · página 06 · Verificador de Resultados',
+      'A nota fiscal que o verificador de resultados cadastra e que um operador ou outro verificador já tinha cadastrado: entra com aviso, aparece marcada na listagem, avisa antes de vincular e, no relatório, diz o que fazer. Inclui a janela Adicionar nota redesenhada e os ajustes da reunião de 14/12: dica ao passar o mouse, vínculo com desfazer e vínculo por dentro do relatório.',
+    figma: 'Recicla Goiás - Figma · páginas 05 e 06 · Verificador de Resultados',
     // As jornadas J1 a J7 viraram tarefas do simulador em 08/12 (fluxos/dados/simulador.ts). Aqui fica só o que mudou.
     itens: [],
     simulador: 'verificador',
