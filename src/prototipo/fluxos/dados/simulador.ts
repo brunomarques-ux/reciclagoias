@@ -138,7 +138,7 @@ const VERIFICADOR: Fluxo[] = [
     resultado: 'Você filtra só essas notas e sabe o que fazer com cada uma.',
     passos: {
       0: { observar: 'A listagem fica só com as notas com aviso.' },
-      1: { observar: 'A janela explica o aviso e diz o que fazer com a nota.' },
+      1: { observar: 'A dica explica o aviso e diz o que fazer com a nota.' },
     },
   }),
   aPartirDe('verificador-dez-vincular', {
@@ -149,9 +149,17 @@ const VERIFICADOR: Fluxo[] = [
     apresentacao: 'Tenho duas notas sem relatório e quero colocá-las no relatório anual de uma entidade.',
     resultado: 'As notas ficam no relatório, e você vê antes o risco de cada uma.',
     passos: {
-      1: { observar: 'O bloco vermelho mostra qual nota já está cadastrada em outro lugar e o risco de colidência.' },
+      1: { observar: 'A nota que outro usuário também cadastrou fica em vermelho, no alto da lista, com o risco ao lado.' },
       2: { observar: 'As duas notas ganham o vínculo.' },
     },
+  }),
+  aPartirDe('verificador-dez-vincular-no-relatorio', {
+    id: 'sim-verificador-montar-relatorio',
+    bloco: 'sim-verificador',
+    momento: 'dia-a-dia',
+    titulo: 'Quero montar o relatório e finalizar',
+    apresentacao: 'Estou preenchendo o relatório de uma entidade: faltam duas notas e os documentos.',
+    resultado: 'As notas entram pela chave, os documentos ficam anexados e a entidade é avisada.',
   }),
   aPartirDe('verificador-dez-relatorio-nao-enviado', {
     id: 'sim-verificador-conferir-relatorio',
@@ -171,6 +179,14 @@ const VERIFICADOR: Fluxo[] = [
     passos: {
       1: { observar: 'O relatório já foi enviado, e a nota está marcada: usada em outro relatório.' },
     },
+  }),
+  aPartirDe('verificador-dez-tirar-e-desfazer', {
+    id: 'sim-verificador-tirar-nota',
+    bloco: 'sim-verificador',
+    momento: 'imprevisto',
+    titulo: 'Marquei uma nota a mais e quero tirar',
+    apresentacao: 'Marquei notas demais e só percebi na hora de vincular.',
+    resultado: 'Você tira a nota na própria janela e tem 5 segundos para voltar atrás.',
   }),
   aPartirDe('verificador-dez-editar', {
     id: 'sim-verificador-corrigir-nota',

@@ -1,124 +1,167 @@
 <script setup lang="ts">
 /**
- * Saldo do operador logístico, só no que as regras de validade de 19/11/2026 mexem.
+ * Visualizar Saldo do operador, igual à tela do sistema (homologação, 04/12/2026, print op-saldo-2025).
  *
- * Regras de 19/11 (Figma: página `Novembro 2026 · Validade e bloqueio · Regras de 19/11`, seção `6558:1924`): nos
- * 10 dias de regularização a transferência de créditos continua liberada. A tela mostra o botão ativo e um aviso
- * curto, para o contraste com Notas Fiscais. Com o cadastro bloqueado, a tela não abre: volta para a Minha Conta.
- *
- * Nasceu em código, sem frame. A transferência em si usa a tela que já existe no sistema.
+ * Por cima do sistema, o botão Transferir créditos: nas regras de validade de 19/11/2026 (Figma, seção 6558:1924) a
+ * transferência continua liberada nos 10 dias de regularização, e a tela mostra o contraste com Notas Fiscais. A
+ * transferência em si usa a tela que já existe no sistema. Com o cadastro bloqueado, a tela não abre.
  */
-import { ref, watchEffect } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, reactive, ref } from 'vue';
 
 import GestoraShell from '@/components/gestora/GestoraShell.vue';
 import OxAvisoDaValidade from '@/components/operador/OxAvisoDaValidade.vue';
-import RgButton from '@/components/RgButton.vue';
+import SxCabecalhoComAno from '@/components/sistema/SxCabecalhoComAno.vue';
+import SxCardsDeMaterial from '@/components/sistema/SxCardsDeMaterial.vue';
+import { useAcessoDoOperador } from '@/composables/useAcessoDoOperador';
+import {
+  ANOS_DO_OPERADOR,
+  ANO_ATUAL_DO_OPERADOR,
+  MATERIAIS_DO_SALDO,
+  SEM_MASSA,
+  somaDaMassa,
+  type MassaPorMaterial,
+  type NotaDoOperador,
+} from '@/data/mocks/operador-massas';
 import { menuDoOperadorAprovado } from '@/data/mocks/sessao';
-import { useComplementoStore } from '@/stores/complemento';
+import { chaveEmGrupos } from '@/data/mocks/verificador';
+import { useMassasDoOperador } from '@/stores/massasDoOperador';
 
-const router = useRouter();
-const complemento = useComplementoStore();
+useAcessoDoOperador();
+const store = useMassasDoOperador();
+const ano = ref(ANO_ATUAL_DO_OPERADOR);
+const atual = computed(() => ano.value === ANO_ATUAL_DO_OPERADOR);
 
-watchEffect(() => {
-  if (complemento.acesso === null || complemento.acesso === 'bloqueado') void router.replace('/operador');
+const rascunho = reactive<{ chave: string; material: '' | keyof MassaPorMaterial }>({ chave: '', material: '' });
+const filtro = ref({ ...rascunho });
+const lista = computed(() => {
+  const { chave, material } = filtro.value;
+  return atual.value
+    ? store.aprovadas.filter((n) => n.chave.includes(chave.replace(/\D/g, '')) && (!material || n.disponivel[material] > 0))
+    : [];
 });
+function filtrar() {
+  filtro.value = { ...rascunho };
+}
+function limpar() {
+  rascunho.chave = rascunho.material = '';
+  filtrar();
+}
 
-const pedida = ref(false);
-
-// Exemplo inventado, no formato real.
-const SALDOS = [
-  { material: 'Papel e papelão', massa: '18,4 t' },
-  { material: 'Plástico', massa: '9,7 t' },
-  { material: 'Vidro', massa: '6,2 t' },
-  { material: 'Metal', massa: '3,1 t' },
-];
+const toneladas = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const materiaisDe = (n: NotaDoOperador) => MATERIAIS_DO_SALDO.filter((m) => n.disponivel[m.id] > 0);
+const abertas = ref<string[]>([]);
+const alternar = (id: string) =>
+  (abertas.value = abertas.value.includes(id) ? abertas.value.filter((x) => x !== id) : [...abertas.value, id]);
+const recado = ref('');
+const TRANSFERENCIA = 'A transferência usa a tela que já existe no sistema e não faz parte deste protótipo.';
 </script>
 
 <template>
   <GestoraShell secao-ativa="Saldo" :itens-do-menu="menuDoOperadorAprovado(false)" :explorador="false">
-    <header class="sd__cabecalho">
-      <div>
-        <h1 class="sd__titulo">Saldo</h1>
-        <p class="sd__subtitulo">Créditos de massa disponíveis para transferência, por material.</p>
+    <SxCabecalhoComAno v-model="ano" titulo="Visualizar Saldo" :anos="ANOS_DO_OPERADOR" />
+    <OxAvisoDaValidade onde="saldo" class="rg-entra" style="--ordem: 0.5" />
+    <SxCardsDeMaterial class="rg-entra" style="--ordem: 1" :massa="atual ? store.saldo : SEM_MASSA" />
+
+    <section class="sx-painel rg-sem-entrada" aria-label="Saldo por nota">
+      <form class="sx-filtro rg-entra" style="--ordem: 4" aria-label="Filtrar saldo" @submit.prevent="filtrar">
+        <p class="sx-filtro__titulo">Filtrar por:</p>
+        <div class="sx-filtro__campos">
+          <label class="sx-campo">
+            <input v-model="rascunho.chave" type="text" inputmode="numeric" autocomplete="off" placeholder=" " />
+            <span class="sx-campo__rotulo">Chave de acesso</span>
+          </label>
+          <label class="sx-campo">
+            <select v-model="rascunho.material">
+              <option value="">Todos</option>
+              <option v-for="m in MATERIAIS_DO_SALDO" :key="m.id" :value="m.id">{{ m.rotulo }}</option>
+            </select>
+            <span class="sx-campo__rotulo">Tipo de Material</span>
+          </label>
+          <div class="sx-filtro__botoes">
+            <button type="submit" class="sx-botao sx-botao--contorno"><v-icon icon="mdi-magnify" size="18" aria-hidden="true" />Filtrar Notas</button>
+            <button type="button" class="sx-botao sx-botao--contorno" @click="limpar"><v-icon icon="mdi-broom" size="18" aria-hidden="true" />Limpar</button>
+            <button type="button" class="sx-botao sx-botao--contorno" @click="recado = TRANSFERENCIA">Transferir créditos</button>
+            <button type="button" class="sx-botao sx-botao--cheio" @click="recado = 'No protótipo o extrato não é gerado.'">
+              <v-icon icon="mdi-tray-arrow-down" size="18" aria-hidden="true" />Emitir Extrato
+            </button>
+          </div>
+        </div>
+        <p v-if="recado" :key="recado" class="sd-recado rg-aparece" role="status">{{ recado }}</p>
+      </form>
+
+      <div class="sx-rolagem rg-entra" style="--ordem: 2">
+        <table class="sx-tabela">
+          <caption class="sx-oculto">Saldo por nota aprovada em {{ ano }}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="sx-esq">Chave de Acesso</th>
+              <th scope="col" class="sx-esq">Materiais</th>
+              <th scope="col">Massa Total Disponível (T)</th>
+              <th scope="col"><span class="sx-oculto">Detalhes</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!lista.length"><td colspan="4" class="sx-tabela__vazia">Não há dados a serem exibidos</td></tr>
+            <template v-for="n in lista" :key="n.id">
+              <tr>
+                <td class="sx-esq sx-chave">{{ chaveEmGrupos(n.chave) }}</td>
+                <td class="sx-esq">{{ materiaisDe(n).map((m) => m.rotulo).join(', ') }}</td>
+                <td>{{ toneladas(somaDaMassa(n.disponivel)) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="sx-redondo sd-abre"
+                    :aria-expanded="abertas.includes(n.id)"
+                    :aria-label="`Massa por material da nota ${chaveEmGrupos(n.chave)}`"
+                    @click="alternar(n.id)"
+                  >
+                    <v-icon icon="mdi-chevron-down" size="22" aria-hidden="true" />
+                  </button>
+                </td>
+              </tr>
+              <tr v-if="abertas.includes(n.id)">
+                <td colspan="4" class="sx-esq">
+                  <span class="sd-pares rg-aparece">
+                    <span v-for="m in materiaisDe(n)" :key="m.id"><b>{{ m.rotulo }}:</b> {{ toneladas(n.disponivel[m.id]) }} T</span>
+                  </span>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
       </div>
-      <RgButton variant="primary" @click="pedida = true">Transferir créditos</RgButton>
-    </header>
-
-    <OxAvisoDaValidade onde="saldo" />
-    <p v-if="pedida" class="sd__nota" role="status">
-      A transferência usa a tela que já existe no sistema e não faz parte deste protótipo.
-    </p>
-
-    <ul class="sd__cards">
-      <li v-for="s in SALDOS" :key="s.material" class="sd__card">
-        <span class="sd__material">{{ s.material }}</span>
-        <span class="sd__massa">{{ s.massa }}</span>
-      </li>
-    </ul>
+      <div class="sx-paginacao rg-entra" style="--ordem: 4">
+        <label>
+          Linhas por página
+          <select>
+            <option>10</option>
+            <option>25</option>
+            <option>50</option>
+          </select>
+        </label>
+      </div>
+    </section>
   </GestoraShell>
 </template>
 
 <style scoped>
-.sd__cabecalho {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--rg-space-6);
-}
-
-.sd__titulo {
-  margin: 0;
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: var(--rg-font-weight-bold);
-  letter-spacing: var(--rg-letter-spacing-tight);
-  color: var(--rg-color-text-primary);
-}
-
-.sd__subtitulo,
-.sd__nota {
-  margin: var(--rg-space-1) 0 0;
+.sd-recado {
+  margin: 16px 0 0;
   font-size: 13px;
-  line-height: 18px;
-  color: var(--rg-color-text-secondary);
+  color: var(--rg-sis-texto-apoio);
 }
 
-.sd__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--rg-space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.sd-abre .v-icon {
+  transition: transform var(--rg-motion-duration-base) var(--rg-motion-ease-standard);
 }
 
-.sd__card {
+.sd-abre[aria-expanded='true'] .v-icon {
+  transform: rotate(180deg);
+}
+
+.sd-pares {
   display: flex;
-  flex-direction: column;
-  gap: var(--rg-space-2);
-  padding: var(--rg-space-6);
-  background: var(--rg-color-surface-raised);
-  border: 1px solid var(--rg-color-border-subtle);
-  border-radius: var(--rg-radius-lg);
-}
-
-.sd__material {
-  font-size: var(--rg-font-size-sm);
-  color: var(--rg-color-text-secondary);
-}
-
-.sd__massa {
-  font-size: 24px;
-  line-height: 30px;
-  font-weight: var(--rg-font-weight-bold);
-  color: var(--rg-color-text-primary);
-}
-
-@media (max-width: 720px) {
-  .sd__cabecalho {
-    flex-direction: column;
-    align-items: stretch;
-  }
+  flex-wrap: wrap;
+  gap: 4px 24px;
 }
 </style>

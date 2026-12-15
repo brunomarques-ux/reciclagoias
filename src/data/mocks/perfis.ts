@@ -74,6 +74,7 @@ export const DOCUMENTACAO_ADMIN: LinhaDocumentacao[] = [
     ],
     fraseVazia: 'Nenhum relatório enviado ainda.',
     linkRotulo: 'Ver relatórios',
+    linkRota: '/admin/relatorios',
   },
   {
     id: 'planos',
@@ -173,49 +174,22 @@ export const PRAZOS_ADMIN: CardPrazo[] = [
 // Verificador de Resultados
 // ============================================================
 
-/**
- * O sistema atual mostra "18 Total" no cabeçalho e 27 dentro da barra da mesma linha.
- * Aqui o total é sempre a soma dos status, então vale o 27 — e os outros dois status
- * da legenda estão zerados, por isso não aparecem.
- */
-export const DOCUMENTACAO_VERIFICADOR: LinhaDocumentacao[] = [
-  {
-    id: 'notas',
-    icone: 'mdi-receipt-text',
-    titulo: 'Notas Fiscais 2025',
-    total: 27,
-    statuses: [
-      { singular: 'aprovada/enviada', plural: 'aprovadas/enviadas', quantidade: 27, tone: 'success' },
-      { singular: 'bloqueada', plural: 'bloqueadas', quantidade: 0, tone: 'danger' },
-      { singular: 'vinculada/pendente', plural: 'vinculadas/pendentes', quantidade: 0, tone: 'warning' },
-    ],
-    fraseVazia: 'Nenhuma nota fiscal recebida até agora.',
-    linkRotulo: 'Ver notas fiscais',
-  },
-  {
-    id: 'relatorios',
-    icone: 'mdi-file-document',
-    titulo: 'Relatórios 2025',
-    total: 0,
-    statuses: [],
-    fraseVazia: 'Nenhum relatório enviado ainda.',
-    linkRotulo: 'Ver relatórios',
-  },
-];
+/** Os anos do seletor do sistema (homologação, 04/12/2026). */
+export const ANOS_VERIFICADOR = [2023, 2024, 2025, 2026, 2027];
+export const ANO_ATUAL_VERIFICADOR = 2026;
 
+/**
+ * O prazo como o sistema mostra hoje: encerrado, sem período restritivo. Os números da documentação não ficam aqui:
+ * saem das notas e dos relatórios da store, para o dashboard, a listagem e os relatórios contarem a mesma história.
+ */
 export const PRAZO_VERIFICACAO: CardPrazo = {
   id: 'verificacao',
   eyebrow: 'PRAZO DE VERIFICAÇÃO',
-  data: '13/08/2026',
+  data: '27/11/2026',
   diasRestantes: 0,
-  contador: 'Finaliza hoje',
-  restritivo: { ate: '13/08', acoes: ['Incluir nota fiscal', 'Excluir nota fiscal'] },
+  contador: 'Prazo encerrado há 18 dias',
+  restritivo: null,
 };
-
-export const ACESSO_RAPIDO_VERIFICADOR = [
-  { rotulo: 'Visualizar Notas Fiscais', rota: '/verificador/notas-fiscais' },
-  { rotulo: 'Visualizar Relatórios', primario: true, rota: '/verificador/relatorios' },
-];
 
 export const ACESSO_RAPIDO_GESTORA = [
   { rotulo: 'Visualizar Planos' },

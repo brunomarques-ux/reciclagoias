@@ -19,6 +19,13 @@ const JANELA: Alvo = { papel: 'dialog', nome: 'Adicionar notas fiscais' };
 const NA_JANELA = (nome: string, exato = false): Alvo => ({ papel: 'textbox', nome, exato, dentro: JANELA });
 const BOTAO_NA_JANELA = (nome: string, exato = true): Alvo => ({ papel: 'button', nome, exato, dentro: JANELA });
 
+const NO_RELATORIO = (papel: 'textbox' | 'button', nome: string, exato = false): Alvo => ({
+  papel,
+  nome,
+  exato,
+  dentro: { papel: 'dialog', nome: 'Vincular Nota Fiscal' },
+});
+
 /** Chaves de exemplo (inventadas, formato real). A 0042 7316 5521 é a que um operador já cadastrou. */
 const CHAVE_NOVA = '5226 1108 4512 3700 0141 5500 1000 0188 0057 1190 2287';
 const CHAVE_DO_OPERADOR = '5226 1108 4512 3700 0141 5500 1000 0188 0042 7316 5521';
@@ -170,14 +177,15 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
       'Sou o Renaldo. Quero saber quais notas da minha listagem já foram cadastradas por outra pessoa e o que eu faço com elas.',
     regras: [
       { ref: 'Decisão de 04/12, demanda 2', texto: 'A faixa conta as notas com aviso e diz em quantas páginas estão. Mostrar só essas preenche o filtro.' },
-      { ref: 'Decisão de 04/12, demanda 1', texto: 'Selo abaixo da chave, com a origem por extenso. O selo inteiro abre a explicação.' },
-      { ref: 'Sarah, 08/12', texto: 'A janela diz o que fazer para evitar a colidência: excluir a nota ou desvinculá-la do relatório.' },
+      { ref: 'Decisão de 04/12, demanda 1', texto: 'Selo abaixo da chave, com a origem por extenso.' },
+      { ref: 'Sarah, 14/12', texto: 'A explicação aparece ao passar o mouse no selo, sem abrir janela.' },
+      { ref: 'Sarah, 08/12', texto: 'A explicação diz o que fazer para evitar a colidência: excluir a nota ou desvinculá-la do relatório.' },
     ],
     inicio: { rota: NOTAS, perfil: 'verificador', limpar: LIMPAR },
     passos: [
       {
         fazer: 'Leia a faixa e clique em Mostrar só essas.',
-        observar: 'A listagem fica só com as 6 notas com aviso, e o filtro Nota já cadastrada mostra Com aviso.',
+        observar: 'A listagem fica só com as 6 notas com aviso, e o filtro Nota já cadastrada mostra Por outro usuário.',
         acoes: [
           { tipo: 'olhar', alvo: { texto: '6 notas desta listagem' }, rotulo: 'Quantas e em quantas páginas' },
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Mostrar só essas' } },
@@ -185,17 +193,16 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Clique no selo da segunda nota.',
-        observar: 'A janela explica o aviso em três frases e diz o que fazer.',
+        fazer: 'Passe o mouse no selo da segunda nota.',
+        observar: 'A dica diz onde a nota também está, o risco ao vincular e o que fazer.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Já cadastrada no operador' }, rotulo: 'Clique no selo' },
+          { tipo: 'passar', alvo: { papel: 'button', nome: 'Já cadastrada no operador' }, rotulo: 'Passe o mouse no selo' },
           { tipo: 'olhar', alvo: { texto: 'exclua ou desvincule do relatório' }, rotulo: 'O que fazer com a nota' },
         ],
       },
       {
-        fazer: 'Clique em Fechar e depois em Mostrar todas.',
+        fazer: 'Clique em Mostrar todas.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Fechar', exato: true } },
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Mostrar todas' } },
         ],
       },
@@ -210,7 +217,7 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
       'Sou o Renaldo. Uma nota com aviso já está num relatório. Quero abrir esse relatório para decidir se troco a nota, em vez de desvinculá-la às cegas.',
     regras: [
       { ref: 'Sarah, 07/12, ponto 1', texto: 'Desvincular do relatório saiu do menu da nota. No lugar, Ver relatório, só na nota vinculada.' },
-      { ref: 'Sarah, 07/12, pontos 2 e 3', texto: 'Com o relatório enviado, o selo diz colidência e a janela afirma a não conformidade. A origem fica só na listagem.' },
+      { ref: 'Sarah, 07/12, pontos 2 e 3', texto: 'Com o relatório enviado, o selo diz colidência e a dica afirma a não conformidade. A origem fica só na listagem.' },
     ],
     inicio: { rota: NOTAS, perfil: 'verificador', limpar: LIMPAR },
     passos: [
@@ -231,12 +238,11 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Clique no selo da nota.',
-        observar: 'A janela afirma: este relatório está não conforme por colidência.',
+        fazer: 'Passe o mouse no selo da nota.',
+        observar: 'A dica afirma: este relatório está não conforme por colidência.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Colidência: nota usada em outro relatório' }, rotulo: 'Clique no selo' },
+          { tipo: 'passar', alvo: { papel: 'button', nome: 'Colidência: nota usada em outro relatório' }, rotulo: 'Passe o mouse no selo' },
           { tipo: 'olhar', alvo: { texto: 'este relatório está não conforme por colidência' }, rotulo: 'Texto afirmativo' },
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Fechar', exato: true } },
         ],
       },
     ],
@@ -248,24 +254,24 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
     titulo: 'Conferir um relatório que ainda não foi enviado',
     apresentacao:
       'Sou o Renaldo. O relatório da Retorna Goiás ainda não foi enviado. Quero saber se alguma nota dele pode dar problema e o que fazer antes do envio.',
-    regras: [{ ref: 'Sarah, 07/12, ponto 3', texto: 'Antes do envio ainda não há colidência, só o risco: selo e janela sem a palavra colidência, no condicional.' }],
+    regras: [{ ref: 'Sarah, 07/12, ponto 3', texto: 'Antes do envio ainda não há colidência, só o risco: selo e título sem a palavra colidência, texto no condicional.' }],
     inicio: { rota: '/verificador/relatorios', perfil: 'verificador', limpar: LIMPAR },
     passos: [
       {
-        fazer: 'Na Listagem de Relatórios, clique em Visualizar no relatório da Retorna Goiás.',
+        fazer: 'Na Listagem de Relatórios, abra o menu do relatório da Retorna Goiás e clique em Visualizar.',
         acoes: [
           { tipo: 'olhar', alvo: { texto: 'Em preenchimento', exato: true }, rotulo: 'Ainda não enviado' },
-          { tipo: 'clicar', alvo: { papel: 'link', nome: 'Visualizar o relatório de Retorna Goiás' }, rotulo: 'Clique em Visualizar' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ações do relatório de Retorna Goiás' }, rotulo: 'Abra o menu do relatório' },
+          { tipo: 'clicar', alvo: { papel: 'menuitem', nome: 'Visualizar' } },
         ],
       },
       {
-        fazer: 'Desça até a Listagem de Notas Fiscais e clique no selo da nota.',
+        fazer: 'Desça até a Listagem de Notas Fiscais e passe o mouse no selo da nota.',
         observar: 'O aviso diz o que acontece se os dois relatórios forem enviados e o que fazer antes.',
         acoes: [
           { tipo: 'rolar', alvo: { papel: 'heading', nome: 'Listagem de Notas Fiscais' } },
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Nota usada em outro relatório' }, rotulo: 'Clique no selo' },
+          { tipo: 'passar', alvo: { papel: 'button', nome: 'Nota usada em outro relatório' }, rotulo: 'Passe o mouse no selo' },
           { tipo: 'olhar', alvo: { texto: 'desvincule do relatório antes do envio' }, rotulo: 'O que fazer antes do envio' },
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Fechar', exato: true } },
         ],
       },
     ],
@@ -277,7 +283,10 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
     titulo: 'Vincular notas a um relatório sabendo do risco',
     apresentacao:
       'Sou o Renaldo. Vou vincular duas notas ao relatório da Ciclo Embalagens. Uma delas já está em outro verificador, e eu quero ser avisado antes.',
-    regras: [{ ref: 'Decisão de 04/12, demanda 3', texto: 'A janela Vincular lista cada nota com aviso pela chave e pela origem. Vincular continua liberado.' }],
+    regras: [
+      { ref: 'Decisão de 04/12, demanda 3', texto: 'A janela Vincular mostra cada nota com aviso pela chave e pela origem. Vincular continua liberado.' },
+      { ref: 'Sarah, 14/12', texto: 'Dá para tirar uma nota da lista ali mesmo, com 5 segundos para desfazer na própria linha.' },
+    ],
     inicio: { rota: NOTAS, perfil: 'verificador', limpar: LIMPAR },
     passos: [
       {
@@ -290,17 +299,123 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
       },
       {
         fazer: 'Escolha a Ciclo Embalagens e o Relatório anual 2026.',
-        observar: 'O bloco vermelho mostra qual das notas já está cadastrada em outro lugar e o risco de colidência.',
+        observar: 'A nota que outro usuário também cadastrou fica em vermelho, no alto da lista, com o risco de colidência ao lado.',
         acoes: [
           { tipo: 'escolher', alvo: { papel: 'combobox', nome: 'Entidade Gestora' }, opcao: 'Ciclo Embalagens' },
           { tipo: 'escolher', alvo: { papel: 'combobox', nome: 'Relatório' }, opcao: 'Relatório anual 2026' },
-          { tipo: 'olhar', alvo: { texto: '1 nota já cadastrada em outro lugar' }, rotulo: 'Aviso antes de vincular' },
+          { tipo: 'olhar', alvo: { texto: '1 nota já cadastrada por outro usuário' }, rotulo: 'Aviso antes de vincular' },
         ],
       },
       {
-        fazer: 'Clique em Vincular.',
+        fazer: 'Clique em Vincular 2 notas.',
         observar: 'As duas notas ganham o vínculo. O aviso não impediu.',
-        acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Vincular', exato: true } }],
+        acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Vincular 2 notas' } }],
+      },
+    ],
+  },
+  {
+    id: 'verificador-dez-tirar-e-desfazer',
+    bloco: 'verificador-dez',
+    tipo: 'alternativo',
+    titulo: 'Tirar uma nota antes de vincular, e desfazer',
+    apresentacao:
+      'Sou o Renaldo. Marquei notas demais e só percebo na janela. Quero tirar uma ali mesmo, sem voltar para a listagem, e poder desfazer se tirei a errada.',
+    regras: [
+      { ref: 'Sarah, 14/12', texto: 'As notas selecionadas aparecem na janela e dá para tirar uma sem voltar para a listagem.' },
+      { ref: 'Bruno, 15/12', texto: 'A nota retirada fica no lugar, riscada, com 5 segundos para desfazer. A contagem para com o mouse na linha.' },
+    ],
+    inicio: { rota: NOTAS, perfil: 'verificador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Marque as duas notas e clique em Vincular Notas Selecionadas.',
+        acoes: [
+          { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'Selecionar a nota 5226 1009 7735 1200 0103 5500 1000 0012 8836' }, rotulo: 'Marque a nota' },
+          { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'Selecionar a nota 5226 1008 6618 9900 0122 5500 1000 0188 0107' }, rotulo: 'Marque a outra nota' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Vincular Notas Selecionadas' } },
+        ],
+      },
+      {
+        fazer: 'Clique no X da primeira nota e, antes de 5 segundos, em Desfazer.',
+        observar: 'A nota fica riscada no mesmo lugar, com a contagem. Ao desfazer, ela volta.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Tirar da lista: nota de final 4416' }, rotulo: 'Clique no X' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Desfazer a retirada da nota' }, rotulo: 'Clique em Desfazer' },
+        ],
+      },
+      {
+        fazer: 'Clique de novo no X da primeira nota.',
+        observar: 'A contagem de notas e o botão de vincular acompanham.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Tirar da lista: nota de final 4416' }, rotulo: 'Clique no X' },
+          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Vincular 1 nota' }, rotulo: 'Agora é uma nota só' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'verificador-dez-vincular-no-relatorio',
+    bloco: 'verificador-dez',
+    tipo: 'principal',
+    titulo: 'Montar o relatório e finalizar',
+    apresentacao:
+      'Sou o Renaldo. Estou preenchendo o relatório da Retorna Goiás. Quero pôr mais duas notas pela chave, anexar os documentos e finalizar.',
+    regras: [
+      { ref: 'Sarah, 14/12', texto: 'No relatório, a nota já cadastrada por outro usuário vincula sem bloqueio, com o aviso na própria linha.' },
+      { ref: 'Sarah, 14/12', texto: 'Se a nota ainda não está cadastrada, a janela oferece Cadastrar nota, que cadastra e já vincula.' },
+      { ref: 'Em aberto', texto: 'De onde vêm os pesos da nota cadastrada só com a chave. No protótipo entram zerados.' },
+      { ref: 'Só ilustrativo', texto: 'A etapa Revisar e Finalizar não foi vista no sistema. Do manual vem só o botão Finalizar e Notificar Entidade.' },
+    ],
+    inicio: { rota: '/verificador/relatorios', perfil: 'verificador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Abra o menu do relatório da Retorna Goiás e clique em Editar.',
+        observar: 'A tela Incluir Relatório abre na etapa Notas Fiscais, com as notas que já estão vinculadas.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ações do relatório de Retorna Goiás' }, rotulo: 'Abra o menu do relatório' },
+          { tipo: 'clicar', alvo: { papel: 'menuitem', nome: 'Editar' } },
+        ],
+      },
+      {
+        fazer: 'Clique em Vincular Nota, digite a chave de uma nota sua e clique em Vincular.',
+        observar: 'A nota entra na lista, com o aviso: outro verificador também cadastrou.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Vincular Nota', exato: true } },
+          { tipo: 'digitar', alvo: NO_RELATORIO('textbox', 'Chave de acesso'), texto: '5226 1009 7735 1200 0103 5500 1000 0012 8836 2290 4416', rotulo: 'Digite a chave de acesso' },
+          { tipo: 'clicar', alvo: NO_RELATORIO('button', 'Vincular', true) },
+        ],
+      },
+      {
+        fazer: 'Digite a chave de uma nota que você ainda não cadastrou e clique em Vincular. Depois, em Cadastrar nota.',
+        observar: 'Um operador já cadastrou esta nota. A mensagem diz isso, e Cadastrar nota cadastra e vincula de uma vez.',
+        acoes: [
+          { tipo: 'digitar', alvo: NO_RELATORIO('textbox', 'Chave de acesso'), texto: CHAVE_DO_OPERADOR, rotulo: 'Digite a chave de acesso' },
+          { tipo: 'clicar', alvo: NO_RELATORIO('button', 'Vincular', true) },
+          { tipo: 'clicar', alvo: NO_RELATORIO('button', 'Cadastrar nota') },
+        ],
+      },
+      {
+        fazer: 'Clique em Voltar para notas e em Continuar.',
+        acoes: [
+          { tipo: 'clicar', alvo: NO_RELATORIO('button', 'Voltar para notas') },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Continuar', exato: true } },
+        ],
+      },
+      {
+        fazer: 'Anexe as duas declarações e clique em Salvar e continuar.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Anexar Declaração do Verificador de Resultados' } },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Anexar Declaração de Auditoria de Terceira Parte' } },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Salvar e continuar' } },
+        ],
+      },
+      {
+        fazer: 'Confira o resumo e clique em Finalizar e Notificar Entidade.',
+        observar: 'Na listagem, o relatório passa para Finalizado.',
+        acoes: [
+          { tipo: 'olhar', alvo: { texto: 'notas já cadastradas por outro usuário' }, rotulo: 'O risco, antes de finalizar' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Finalizar e Notificar Entidade' } },
+          { tipo: 'olhar', alvo: { papel: 'heading', nome: 'Listagem de Relatórios' }, rotulo: 'De volta à listagem' },
+        ],
       },
     ],
   },

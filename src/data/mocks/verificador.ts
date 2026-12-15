@@ -2,7 +2,7 @@
  * Notas fiscais e relatórios do Verificador de Resultados (dezembro de 2026).
  *
  * Base: as telas reais da homologação (dossiê do Verificador, 04/12) e as decisões do aviso de nota já cadastrada
- * (reunião de 02/12, decisões de 04/12, retorno da Sarah de 07/12, janela Adicionar nota aprovada em 08/12).
+ * (reunião de 02/12, decisões de 04/12, retorno da Sarah de 07/12, janela Adicionar nota aprovada em 08/12) e os ajustes da reunião de 14/12 (aprovados em 15/12).
  * Figma: `Recicla Goiás - Figma`, página `06 · Telas · Verificador de Resultados` (6605:1169).
  *
  * Dado de exemplo inventado, no formato real: chave de acesso de 44 números, id técnico do relatório.
@@ -41,10 +41,13 @@ export interface RelatorioDoVerificador {
   id: string;
   titulo: string;
   gestora: { nomeFantasia: string; razaoSocial: string; cnpj: string };
+  /** O ano da vigência, como a listagem do sistema mostra. */
   vigencia: string;
   /** Enviado pela entidade gestora. Enquanto não, ainda não há colidência, só o risco. */
   enviado: boolean;
   statusVerificador: 'Finalizado' | 'Não finalizado';
+  /** O plano da entidade, travado na tela Incluir Relatório. */
+  plano: string;
 }
 
 export const PLANO_VINCULADO = 'Nome do plano não informado';
@@ -68,25 +71,28 @@ export const RELATORIOS: RelatorioDoVerificador[] = [
     id: 'a81d5e07-2c3b-4f96-8e1a-0b7c64f2d915',
     titulo: 'Relatório anual 2026',
     gestora: { nomeFantasia: 'Ciclo Embalagens', razaoSocial: 'Ciclo Gestão de Embalagens S.A.', cnpj: '27450318000190' },
-    vigencia: '01/01/2026 a 31/12/2026',
+    vigencia: '2026',
     enviado: true,
     statusVerificador: 'Finalizado',
+    plano: 'Plano de logística reversa 2026',
   },
   {
     id: 'c4b09e72-5f18-4d2a-b631-9e8a07d3c258',
     titulo: 'Relatório anual 2026',
     gestora: { nomeFantasia: 'Retorna Goiás', razaoSocial: 'Retorna Goiás Gestão Ambiental Ltda', cnpj: '33918274000106' },
-    vigencia: '01/01/2026 a 31/12/2026',
+    vigencia: '2026',
     enviado: false,
     statusVerificador: 'Não finalizado',
+    plano: 'Plano de logística reversa 2026',
   },
   {
     id: 'b7d31a58-e46c-4f02-9d7b-28c0a5f1e396',
     titulo: 'Relatório anual 2026',
     gestora: { nomeFantasia: 'Verde Volta', razaoSocial: 'Verde Volta Logística Reversa Ltda', cnpj: '40712563000144' },
-    vigencia: '01/01/2026 a 31/12/2026',
+    vigencia: '2026',
     enviado: true,
     statusVerificador: 'Finalizado',
+    plano: 'Plano de logística reversa 2026',
   },
 ];
 
@@ -185,9 +191,13 @@ const NOTAS_COM_AVISO: NotaDoVerificador[] = [
   },
 ];
 
-/** As outras 32 notas, sem aviso, geradas em ordem fixa (mesmo resultado a cada carga). */
+/**
+ * As outras 32 notas, sem aviso, geradas em ordem fixa (mesmo resultado a cada carga). Nenhuma "Inconsistente": numa
+ * nota sem aviso esse status confundia quem olhava (Bruno, 15/12). Status e aviso são coisas diferentes: o status vem
+ * da validação da nota; o aviso diz que outra pessoa também cadastrou.
+ */
 function notasSemAviso(): NotaDoVerificador[] {
-  const status: StatusDaNota[] = ['Inconsistente', 'Aprovado', 'Enviado', 'Em análise', 'Inconsistente', 'Aprovado'];
+  const status: StatusDaNota[] = ['Aprovado', 'Aprovado', 'Enviado', 'Aprovado', 'Em análise', 'Aprovado'];
   const vinculos = [RELATORIOS[0]!.id, null, RELATORIOS[2]!.id, null, null, RELATORIOS[1]!.id];
   const lista: NotaDoVerificador[] = [];
   for (let i = 0; i < 32; i++) {
@@ -206,7 +216,6 @@ function notasSemAviso(): NotaDoVerificador[] {
       mtr: comDocumento ? `mtr-${fim.slice(-4)}.pdf` : null,
       aviso: null,
       emOutroRelatorio: false,
-      motivo: status[i % status.length] === 'Inconsistente' ? 'Rejeição: Erro não catalogado' : undefined,
     });
   }
   return lista;
@@ -244,9 +253,60 @@ export const SELO_DA_LISTAGEM: Record<OrigemDoAviso, string> = {
   ambos: 'Já cadastrada no operador e em outro verificador',
 };
 
-/** Primeira frase da janela Nota fiscal já cadastrada, por origem. */
-export const ORIGEM_NA_JANELA: Record<OrigemDoAviso, string> = {
-  operador: 'Esta nota também está cadastrada no operador logístico.',
-  verificador: 'Esta nota também está cadastrada em outro verificador de resultados.',
-  ambos: 'Esta nota também está cadastrada no operador logístico e em outro verificador de resultados.',
+/** A mensagem da dica do aviso, em partes: cada uma tem um peso na tela (aprovada em 15/12). */
+export interface MensagemDoAviso {
+  onde: string;
+  quem: string;
+  risco: string;
+  saida: string;
+}
+
+const QUEM = 'O sistema não informa quem cadastrou.';
+const DISPUTA = 'Em caso de disputa, a preferência é do operador logístico.';
+const ONDE: Record<OrigemDoAviso, string> = {
+  operador: 'Esta nota também está cadastrada por um operador logístico.',
+  verificador: 'Esta nota também está cadastrada por um outro verificador de resultados.',
+  ambos: 'Esta nota também está cadastrada por um operador logístico e por um outro verificador de resultados.',
 };
+
+/** Na listagem de notas. */
+export const mensagemNaListagem = (o: OrigemDoAviso): MensagemDoAviso => ({
+  onde: ONDE[o],
+  quem: QUEM,
+  risco: 'Ao vincular, o relatório pode ficar não conforme por colidência.',
+  saida: `${DISPUTA} Se a nota não for sua, exclua ou desvincule do relatório.`,
+});
+
+/** Na tela Incluir Relatório: o vínculo já existe. */
+export const mensagemNoVinculo = (o: OrigemDoAviso): MensagemDoAviso => ({
+  onde: ONDE[o],
+  quem: QUEM,
+  risco: 'Com esta nota, o relatório pode ficar não conforme por colidência.',
+  saida: `${DISPUTA} Se a nota não for sua, desvincule do relatório.`,
+});
+
+/** No Resumo do Relatório: a nota também está em outro relatório. Muda conforme a entidade já enviou este. */
+export const mensagemNoRelatorio = (enviado: boolean): MensagemDoAviso =>
+  enviado
+    ? {
+        onde: 'Esta nota também está em outro relatório enviado.',
+        quem: 'O sistema não informa de quem é.',
+        risco: 'Por isso, este relatório está não conforme por colidência.',
+        saida: DISPUTA,
+      }
+    : {
+        onde: 'Esta nota também está em outro relatório.',
+        quem: 'O sistema não informa de quem é.',
+        risco: 'Se os dois relatórios forem enviados com esta nota, este ficará não conforme por colidência.',
+        saida: `${DISPUTA} Se a nota não for sua, desvincule do relatório antes do envio.`,
+      };
+
+/** "já cadastrada ...", no aviso embaixo da chave digitada. */
+export const ONDE_JA_FOI: Record<OrigemDoAviso, string> = {
+  operador: 'no operador',
+  verificador: 'em outro verificador',
+  ambos: 'no operador e em outro verificador',
+};
+
+/** Segundos para desfazer depois de tirar uma nota da lista (Bruno, 15/12). */
+export const SEGUNDOS_PARA_DESFAZER = 5;

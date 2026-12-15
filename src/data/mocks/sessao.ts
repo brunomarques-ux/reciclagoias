@@ -82,53 +82,97 @@ export const USUARIOS: Record<PerfilId, Usuario> = {
   },
 };
 
-/** Itens do menu lateral por perfil. Só o Dashboard tem tela nesta fatia. */
+/**
+ * Itens do menu lateral por perfil, na ordem e com os ícones do sistema (homologação, 04/12/2026). Item sem tela no
+ * protótipo fica com `rota: null`: aparece, mas não leva a lugar nenhum.
+ */
 export interface ItemMenu {
   rotulo: string;
   icone: string;
   rota: string | null;
+  /** Subitens que abrem no próprio menu (no Admin: Usuários, Documentação e Massas). */
+  filhos?: { rotulo: string; rota: string | null }[];
+  /** Linha separando este item dos seguintes. */
+  separar?: boolean;
 }
+
+const DASHBOARD = 'mdi-view-dashboard-outline';
+const CONTA = 'mdi-cog-outline';
+const NOTAS = 'mdi-receipt-text-outline';
+const RELATORIOS = 'mdi-checkbook';
 
 export const MENUS: Record<PerfilId, ItemMenu[]> = {
   gestora: [
-    { rotulo: 'Dashboard', icone: 'mdi-view-dashboard', rota: '/gestora' },
-    { rotulo: 'Minha Conta', icone: 'mdi-account', rota: null },
-    { rotulo: 'Planos', icone: 'mdi-clipboard-text', rota: null },
-    { rotulo: 'Relatórios', icone: 'mdi-file-document', rota: null },
+    { rotulo: 'Dashboard', icone: DASHBOARD, rota: '/gestora' },
+    { rotulo: 'Minha Conta', icone: CONTA, rota: null, separar: true },
+    { rotulo: 'Planos', icone: 'mdi-map-outline', rota: null },
+    { rotulo: 'Relatórios', icone: RELATORIOS, rota: '/gestora/relatorios' },
+    { rotulo: 'Massas', icone: 'mdi-recycle', rota: null },
   ],
   verificador: [
-    { rotulo: 'Dashboard', icone: 'mdi-view-dashboard', rota: '/verificador' },
-    { rotulo: 'Minha Conta', icone: 'mdi-account', rota: null },
-    { rotulo: 'Notas Fiscais', icone: 'mdi-receipt-text', rota: '/verificador/notas-fiscais' },
-    { rotulo: 'Relatórios', icone: 'mdi-file-document', rota: '/verificador/relatorios' },
+    { rotulo: 'Dashboard', icone: DASHBOARD, rota: '/verificador' },
+    { rotulo: 'Minha Conta', icone: CONTA, rota: null, separar: true },
+    { rotulo: 'Notas Fiscais', icone: NOTAS, rota: '/verificador/notas-fiscais' },
+    { rotulo: 'Relatórios', icone: RELATORIOS, rota: '/verificador/relatorios' },
   ],
   admin: [
-    { rotulo: 'Dashboard', icone: 'mdi-view-dashboard', rota: '/admin' },
-    { rotulo: 'Minha Conta', icone: 'mdi-account', rota: null },
-    { rotulo: 'Planos', icone: 'mdi-clipboard-text', rota: null },
-    { rotulo: 'Relatórios', icone: 'mdi-file-document', rota: null },
-    { rotulo: 'Cadastros de operador', icone: 'mdi-clipboard-account', rota: '/admin/cadastros' },
+    { rotulo: 'Dashboard', icone: DASHBOARD, rota: '/admin', separar: true },
+    { rotulo: 'Relatórios', icone: RELATORIOS, rota: '/admin/relatorios' },
+    { rotulo: 'Planos', icone: 'mdi-map-outline', rota: null },
+    { rotulo: 'Parâmetros', icone: 'mdi-tune', rota: null },
+    {
+      rotulo: 'Usuários',
+      icone: 'mdi-account-multiple-outline',
+      rota: null,
+      filhos: [
+        { rotulo: 'Admin Comitê', rota: null },
+        { rotulo: 'Verificadores de Resultados', rota: null },
+        { rotulo: 'Entidades Gestoras', rota: null },
+        { rotulo: 'Operadores Logísticos', rota: null },
+      ],
+    },
+    {
+      rotulo: 'Documentação',
+      icone: 'mdi-file-document-multiple-outline',
+      rota: null,
+      filhos: [
+        { rotulo: 'FAQs', rota: null },
+        { rotulo: 'Não enquadramento', rota: null },
+        { rotulo: 'Autodeclaratórias', rota: null },
+        { rotulo: 'Empresas bloqueadas', rota: null },
+        { rotulo: 'Empresas aderentes', rota: null },
+      ],
+    },
+    {
+      rotulo: 'Massas',
+      icone: 'mdi-recycle',
+      rota: null,
+      filhos: [
+        { rotulo: 'Certificados de massa', rota: null },
+        { rotulo: 'Operadores com massa', rota: null },
+      ],
+    },
+    { rotulo: 'Cadastros de operador', icone: 'mdi-clipboard-text', rota: '/admin/cadastros' },
   ],
   // Conta em complementação: até a aprovação da análise o operador só enxerga
-  // Minha Conta e o próprio complemento — o Dashboard nasce depois de aprovado.
+  // Minha Conta e o próprio complemento. O Dashboard nasce depois de aprovado.
   operador: [
-    { rotulo: 'Minha Conta', icone: 'mdi-home', rota: null },
-    { rotulo: 'Complemento de cadastro', icone: 'mdi-clipboard-text', rota: '/operador' },
+    { rotulo: 'Minha Conta', icone: CONTA, rota: null, separar: true },
+    { rotulo: 'Complemento de cadastro', icone: 'mdi-clipboard-text-outline', rota: '/operador' },
   ],
 };
 
 /**
  * Menu do operador com o cadastro aprovado (planning de 13/11/2026): o complemento
- * passa a morar dentro de Minha Conta e as funções do operador aparecem. Só a
- * Minha Conta tem tela nesta fatia.
+ * passa a morar dentro de Minha Conta e as funções do operador aparecem.
  */
 export const MENU_OPERADOR_APROVADO: ItemMenu[] = [
-  { rotulo: 'Dashboard', icone: 'mdi-view-dashboard', rota: null },
-  { rotulo: 'Minha Conta', icone: 'mdi-home', rota: '/operador' },
+  { rotulo: 'Dashboard', icone: DASHBOARD, rota: '/operador/dashboard' },
+  { rotulo: 'Minha Conta', icone: CONTA, rota: '/operador', separar: true },
   // Regras de 19/11/2026: Notas Fiscais e Saldo ganham tela para mostrar o que o período parcial suspende e o que segue.
-  { rotulo: 'Notas Fiscais', icone: 'mdi-file-document', rota: '/operador/notas-fiscais' },
-  { rotulo: 'Certificados de Massa', icone: 'mdi-clipboard-text', rota: null },
-  { rotulo: 'Saldo', icone: 'mdi-file-document', rota: '/operador/saldo' },
+  { rotulo: 'Notas Fiscais', icone: NOTAS, rota: '/operador/notas-fiscais' },
+  { rotulo: 'Certificados de Massa', icone: 'mdi-certificate-outline', rota: '/operador/certificados' },
+  { rotulo: 'Saldo', icone: 'mdi-wallet-outline', rota: '/operador/saldo' },
 ];
 
 /** Bloqueio total (regras de 19/11, item 3): o acesso fica só na Minha Conta, onde se troca o documento vencido. */

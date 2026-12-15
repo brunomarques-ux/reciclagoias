@@ -1,50 +1,42 @@
 <script setup lang="ts">
 /**
- * Barra superior da área logada. Instância de `TopBar` com `Platform=recicla` no
- * Figma (seção "Agosto 2026 · Recicla Goiás", frames REC-01…REC-06): 56px de altura,
- * verde de marca, marca à esquerda e notificações + avatar à direita.
+ * Barra superior da área logada, igual à do sistema (homologação, 04/12/2026; réplica no Figma 6606:2).
  *
- * O avatar é o único ponto de saída do protótipo — não existe menu de conta desenhado.
+ * 64px de altura, o verde do topo do sistema, o botão do menu e a marca à esquerda, o avatar à direita. Até 15/12 era
+ * a barra dos frames de agosto (56px, marca escrita e sino); o sistema não tem sino.
+ *
+ * O avatar é o único ponto de saída do protótipo: não existe menu de conta desenhado.
  */
-defineProps<{ iniciais: string }>();
+defineProps<{ iniciais: string; menuAberto: boolean }>();
 
-defineEmits<{ (e: 'sair'): void }>();
+defineEmits<{ (e: 'sair'): void; (e: 'menu'): void }>();
 </script>
 
 <template>
   <header class="gx-topbar">
     <div class="gx-topbar__esquerda">
-      <button type="button" class="gx-topbar__icone" aria-label="Abrir menu" aria-disabled="true">
-        <v-icon icon="mdi-menu" size="22" />
-      </button>
-
-      <div class="gx-topbar__marca">
-        <span class="gx-topbar__nome">RECICLA</span>
-        <span class="gx-topbar__divisor" aria-hidden="true" />
-        <span class="gx-topbar__contexto">Goiás · Logística Reversa</span>
-      </div>
-    </div>
-
-    <div class="gx-topbar__direita">
       <button
         type="button"
         class="gx-topbar__icone"
-        aria-label="Notificações"
-        aria-disabled="true"
+        :aria-label="menuAberto ? 'Recolher menu' : 'Abrir menu'"
+        :aria-expanded="menuAberto"
+        aria-controls="gx-menu"
+        @click="$emit('menu')"
       >
-        <v-icon icon="mdi-bell" size="22" />
+        <v-icon icon="mdi-menu" size="24" aria-hidden="true" />
       </button>
-
-      <button
-        type="button"
-        class="gx-topbar__avatar"
-        :aria-label="`Sair do protótipo (${iniciais})`"
-        title="Sair do protótipo"
-        @click="$emit('sair')"
-      >
-        {{ iniciais }}
-      </button>
+      <img src="/brand/recicla-logo-horizontal-branco.svg" alt="Recicla Goiás" class="gx-topbar__logo" width="109" height="39" />
     </div>
+
+    <button
+      type="button"
+      class="gx-topbar__avatar"
+      :aria-label="`Sair do protótipo (${iniciais})`"
+      title="Sair do protótipo"
+      @click="$emit('sair')"
+    >
+      {{ iniciais }}
+    </button>
   </header>
 </template>
 
@@ -54,36 +46,39 @@ defineEmits<{ (e: 'sair'): void }>();
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
-  height: 56px;
-  padding-left: var(--rg-space-5);
-  padding-right: var(--rg-space-6);
-  background-color: var(--rg-color-action-primary);
+  height: var(--rg-sis-topo-altura);
+  padding: 0 var(--rg-space-4);
+  background-color: var(--rg-sis-topo);
 }
 
 .gx-topbar__esquerda {
   display: flex;
   align-items: center;
-  gap: var(--rg-space-4);
-}
-
-.gx-topbar__direita {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+  gap: var(--rg-space-3);
 }
 
 .gx-topbar__icone {
   display: grid;
   place-items: center;
+  width: 48px;
+  height: 48px;
   padding: 0;
   border: none;
+  border-radius: 50%;
   background: transparent;
   color: var(--rg-color-text-on-brand);
   cursor: pointer;
 }
 
-.gx-topbar__icone[aria-disabled='true'] {
-  cursor: default;
+.gx-topbar__icone:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.gx-topbar__logo {
+  display: block;
+  width: 109px;
+  height: 39px;
+  object-fit: contain;
 }
 
 .gx-topbar__icone:focus-visible,
@@ -92,47 +87,24 @@ defineEmits<{ (e: 'sair'): void }>();
   outline-offset: 2px;
 }
 
-.gx-topbar__marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.gx-topbar__nome {
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: var(--rg-font-weight-bold);
-  letter-spacing: 0.02em;
-  color: var(--rg-color-text-on-brand);
-}
-
-.gx-topbar__divisor {
-  width: 1px;
-  height: 22px;
-  background-color: var(--rg-color-text-on-brand);
-}
-
-.gx-topbar__contexto {
-  font-size: var(--rg-font-size-xs);
-  line-height: 16px;
-  font-weight: var(--rg-font-weight-medium);
-  color: var(--rg-primitive-brand-100);
-}
-
 .gx-topbar__avatar {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
-  border-radius: var(--rg-radius-pill);
-  background-color: var(--rg-color-surface-base);
-  color: var(--rg-color-action-primary);
+  border-radius: 50%;
+  background-color: var(--rg-sis-marca);
+  color: var(--rg-color-text-on-brand);
   font-family: inherit;
-  font-size: var(--rg-font-size-xs);
-  line-height: 16px;
-  font-weight: var(--rg-font-weight-semibold);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 1px;
   cursor: pointer;
+}
+
+.gx-topbar__avatar:hover {
+  background-color: var(--rg-sis-marca-hover);
 }
 </style>

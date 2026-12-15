@@ -117,3 +117,117 @@
 .rg-aparece {
   animation: rg-aparecer var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate) backwards;
 }
+
+/* 6. ordem de leitura ────────────────────────────────────────────────────────────────────────────────────────
+ * Pedido do Bruno, 15/12/2026: a tela mostra primeiro o que é mais importante e depois o resto, para guiar o olho.
+ * `rg-entra` com `--ordem`: 0 chega primeiro. A ordem é de importância, não a da página: na listagem, por exemplo, o
+ * título e o aviso vermelho (0 e 1), as notas com aviso (2), os totais (3), as outras notas (4) e os controles (5).
+ * A tela inteira termina de entrar em menos de um segundo, e nada muda de lugar enquanto isso: só opacidade e 10px. */
+.rg-entra {
+  animation: rg-subir var(--rg-motion-duration-slower) var(--rg-motion-ease-decelerate) backwards;
+  animation-delay: calc(var(--ordem, 0) * 90ms);
+}
+/* filho direto da moldura: vale a ordem dele, não a posição */
+.gx-shell__content[data-entrando] > .rg-entra:nth-child(n) {
+  animation-delay: calc(var(--ordem, 0) * 90ms);
+}
+.gx-shell__content:not([data-entrando]) > .rg-entra {
+  animation: none;
+}
+
+/* o bloco que só agrupa: quem entra são os filhos, cada um na sua ordem */
+.gx-shell__content[data-entrando] > .rg-sem-entrada:nth-child(n) {
+  animation: none;
+}
+
+/* 7. o aviso se desenha: a barra cresce de cima para baixo e o selo chega logo depois */
+@keyframes rg-barra {
+  from {
+    transform: scaleY(0);
+  }
+}
+.rg-barra {
+  transform-origin: top;
+  animation: rg-barra var(--rg-motion-duration-slower) var(--rg-motion-ease-emphasized) backwards;
+  animation-delay: calc(var(--ordem, 0) * 90ms + 120ms);
+}
+@keyframes rg-surgir {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.rg-surge {
+  transform-origin: left center;
+  animation: rg-surgir var(--rg-motion-duration-slow) var(--rg-motion-ease-emphasized) backwards;
+  animation-delay: calc(var(--ordem, 0) * 90ms + 220ms);
+}
+
+/* 8. rg-linha: <TransitionGroup name="rg-linha"> em lista de notas. A que entra desce do topo, a que sai recolhe, e as
+      outras deslizam para o lugar novo em vez de pular */
+.rg-linha-enter-active,
+.rg-linha-leave-active,
+.rg-linha-move {
+  transition:
+    opacity var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate),
+    transform var(--rg-motion-duration-slower) var(--rg-motion-ease-emphasized);
+}
+.rg-linha-enter-from {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+.rg-linha-leave-to {
+  opacity: 0;
+  transform: translateX(24px);
+}
+.rg-linha-leave-active {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+/* 9. rg-abre: um aviso que abre espaço na tela (embaixo do campo, por exemplo) em vez de empurrar tudo de uma vez.
+      O filho direto é o conteúdo */
+.rg-abre-enter-active,
+.rg-abre-leave-active {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--rg-motion-duration-slow) var(--rg-motion-ease-emphasized),
+    opacity var(--rg-motion-duration-slow) var(--rg-motion-ease-decelerate);
+}
+.rg-abre-enter-active > *,
+.rg-abre-leave-active > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.rg-abre-enter-from,
+.rg-abre-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* a linha recém-chegada acende e apaga, para o olho achar onde ela entrou */
+@keyframes rg-acender {
+  0% {
+    box-shadow: inset 0 0 0 100vmax rgb(31 131 68 / 0.16);
+  }
+  100% {
+    box-shadow: inset 0 0 0 100vmax rgb(31 131 68 / 0);
+  }
+}
+.rg-acende {
+  animation: rg-acender 1400ms var(--rg-motion-ease-standard) 200ms backwards;
+}
+
+/* o espaço entre uma entrada e outra também some para quem pede menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .rg-entra,
+  .rg-barra,
+  .rg-surge,
+  .rg-acende,
+  .gx-shell__content[data-entrando] > *,
+  .gx-shell__content[data-entrando] > .rg-entra:nth-child(n) {
+    animation: none;
+  }
+}

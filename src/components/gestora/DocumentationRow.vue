@@ -55,7 +55,11 @@ function rotulo(quantidade: number, singular: string, plural: string) {
       </template>
     </div>
 
-    <button type="button" class="gx-doc-row__link" aria-disabled="true">
+    <RouterLink v-if="linha.linkRota" :to="linha.linkRota" class="gx-doc-row__link gx-doc-row__link--ativo">
+      {{ linha.linkRotulo }}
+      <v-icon icon="mdi-chevron-right" size="14" aria-hidden="true" />
+    </RouterLink>
+    <button v-else type="button" class="gx-doc-row__link" aria-disabled="true">
       {{ linha.linkRotulo }}
       <v-icon icon="mdi-chevron-right" size="14" aria-hidden="true" />
     </button>
@@ -145,6 +149,22 @@ function rotulo(quantidade: number, singular: string, plural: string) {
   border-radius: var(--rg-radius-pill);
 }
 
+.gx-doc-row__link--ativo {
+  text-decoration: none;
+}
+
+.gx-doc-row__link--ativo:hover {
+  text-decoration: underline;
+}
+
+.gx-doc-row__link--ativo .v-icon {
+  transition: transform var(--rg-motion-duration-base) var(--rg-motion-ease-standard);
+}
+
+.gx-doc-row__link--ativo:hover .v-icon {
+  transform: translateX(3px);
+}
+
 .gx-doc-row__link {
   display: flex;
   align-items: center;
@@ -171,6 +191,10 @@ function rotulo(quantidade: number, singular: string, plural: string) {
 @media (max-width: 720px) {
   .gx-doc-row {
     flex-wrap: wrap;
+  }
+
+  .gx-doc-row__texto {
+    flex: 1 1 calc(100% - 52px);
   }
 
   .gx-doc-row__link {

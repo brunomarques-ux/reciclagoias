@@ -354,7 +354,7 @@ async function rolarAte(el: Element, suave: boolean, controle: Controle): Promis
   const r = el.getBoundingClientRect();
   const topo = 64; // abaixo da TopBar da área logada (56) com folga
   if (r.top >= topo && r.bottom <= innerHeight - 16 && r.left >= 0 && r.right <= innerWidth) return;
-  el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: suave ? 'smooth' : 'auto' });
+  el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: suave ? 'smooth' : 'instant' });
   if (!suave) return quadro();
   let anterior = Number.NaN;
   let parado = 0;

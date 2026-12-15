@@ -1,0 +1,72 @@
+/* ============================================================
+ * Recicla Goiás — Design Tokens · Sistema (área logada)
+ *
+ * As cores e medidas do sistema como ele está hoje na homologação
+ * (prints de 04/12/2026 e réplicas do Figma, página 06, 6605:1170).
+ * Só a área logada usa: landing e consulta seguem os tokens de marca.
+ *
+ * Uma troca consciente: o amarelo de "Enviado" no sistema é #A67D00
+ * sobre #F4ECB4 (3,2 para 1). Aqui o texto é mais escuro, para passar
+ * de 4,5 para 1; o fundo é o mesmo.
+ * ============================================================ */
+
+:root {
+  --rg-sis-fonte: 'Roboto Flex Variable', 'Roboto', system-ui, sans-serif;
+
+  /* as janelas novas nascem com a biblioteca Incentiva Goiás, que é Inter */
+  --rg-sis-fonte-janela: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --rg-sis-topo: #2D9252;
+  --rg-sis-topo-altura: 64px;
+  --rg-sis-menu-largura: 256px;
+  --rg-sis-marca: #0C6F3A;
+  --rg-sis-marca-hover: #0A5C30;
+  --rg-sis-marca-suave: #E7F1EC;
+
+  --rg-sis-pagina: #F8F9FB;
+  --rg-sis-superficie: #FFFFFF;
+  --rg-sis-texto: rgb(0 0 0 / 0.87);
+  --rg-sis-texto-tabela: #18181B;
+  --rg-sis-texto-cabecalho: #484848;
+  --rg-sis-texto-menu: #1A1A1A;
+  --rg-sis-texto-apoio: #5F6671;
+  --rg-sis-linha: rgb(0 0 0 / 0.12);
+  --rg-sis-linha-cabecalho: #7E848C;
+  --rg-sis-campo-borda: rgb(0 0 0 / 0.42);
+
+  /* indicadores de material */
+  --rg-sis-total: #455A64;
+  --rg-sis-massa: #1B5E20;
+  --rg-sis-papel: #1565C0;
+  --rg-sis-plastico: #C62828;
+  --rg-sis-metal: #705200;
+  --rg-sis-vidro: #2E7D32;
+
+  /* status */
+  --rg-sis-st-cinza: #E3E3E4;
+  --rg-sis-st-cinza-texto: #18181B;
+  --rg-sis-st-amarelo: #F4ECB4;
+  --rg-sis-st-amarelo-texto: #725600;
+  --rg-sis-st-azul: #CDEAFF;
+  --rg-sis-st-azul-texto: #004198;
+  --rg-sis-st-verde: #CDFFCD;
+  --rg-sis-st-verde-texto: #006B00;
+  --rg-sis-st-vermelho: #FFCDCD;
+  --rg-sis-st-vermelho-texto: #A3001B;
+
+  /* faixa do ano */
+  --rg-sis-ano: #1E7D45;
+  --rg-sis-ano-fundo: #F0FAF4;
+  --rg-sis-ano-borda: #C6E8D3;
+  --rg-sis-ano-trilho: #F1F3F5;
+
+  /* resumo do relatório */
+  --rg-sis-resumo-fundo: #F0F5F2;
+  --rg-sis-resumo-faixa: linear-gradient(100deg, #1E6B3A 0%, #2C9251 60%, #3DAB63 100%);
+  --rg-sis-resumo-caixa: #2C9251;
+  --rg-sis-resumo-titulo: #1A2E1E;
+  --rg-sis-zebra: #F2F2F2;
+
+  --rg-sis-sombra-card: 0 1px 4px rgb(0 0 0 / 0.1);
+  --rg-sis-sombra-menu: 0 5px 5px -3px rgb(0 0 0 / 0.2), 0 8px 10px 1px rgb(0 0 0 / 0.14), 0 3px 14px 2px rgb(0 0 0 / 0.12);
+}

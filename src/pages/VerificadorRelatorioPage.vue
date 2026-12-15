@@ -4,8 +4,9 @@
  *
  * O bloco Listagem de Notas Fiscais marca a nota que também está em outro relatório (decisão de 04/12, demanda 3, com
  * o retorno da Sarah de 07/12, pontos 2 e 3). São duas situações, conforme o relatório já foi enviado ou não:
- *   enviado      selo "Colidência: nota usada em outro relatório" e janela "Nota fiscal em colidência", afirmativa;
- *   não enviado  selo "Nota usada em outro relatório" e janela de aviso no condicional, dizendo o que fazer antes.
+ *   enviado      selo "Colidência: nota usada em outro relatório" e a mensagem afirmativa;
+ *   não enviado  selo "Nota usada em outro relatório" e a mensagem no condicional, dizendo o que fazer antes.
+ * Em 15/12 as janelas viraram dica ao passar o mouse (reunião de 14/12). O desenho da tela é o do sistema (Figma 6610:386).
  * A origem (operador ou outro verificador) fica só na listagem de notas.
  *
  * Figma: página `06 · Telas · Verificador de Resultados`, seção 6684:2472, linhas L3 a L6.
@@ -15,9 +16,8 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import GestoraShell from '@/components/gestora/GestoraShell.vue';
-import VxJanelaAviso from '@/components/verificador/VxJanelaAviso.vue';
 import VxSelo from '@/components/verificador/VxSelo.vue';
-import { MATERIAIS, VERIFICADOR_CADASTRO, chaveEmGrupos, totalDaNota } from '@/data/mocks/verificador';
+import { MATERIAIS, VERIFICADOR_CADASTRO, chaveEmGrupos, mensagemNoRelatorio } from '@/data/mocks/verificador';
 import { useVerificadorStore } from '@/stores/verificador';
 
 const route = useRoute();
@@ -28,7 +28,6 @@ const relatorio = computed(() => store.relatorioPorId(String(route.params.id)));
 const notas = computed(() => store.notas.filter((n) => n.relatorioId === relatorio.value?.id));
 const emOutro = computed(() => notas.value.filter((n) => n.emOutroRelatorio));
 const expandidas = ref<string[]>([]);
-const janela = ref(false);
 
 const textoDoSelo = computed(() =>
   relatorio.value?.enviado ? 'Colidência: nota usada em outro relatório' : 'Nota usada em outro relatório',
@@ -53,6 +52,18 @@ const VERIFICADOR = [
   ['Cidade', VERIFICADOR_CADASTRO.cidade],
 ];
 
+/* Relatório enviado mostra o que foi na entrega; em preenchimento, o que já foi anexado na etapa 2 de Incluir Relatório. */
+const documentos = computed(() => {
+  const r = relatorio.value;
+  const anexados = r ? store.documentosDo(r.id) : {};
+  const falta = 'Arquivo não disponível';
+  return [
+    { rotulo: 'Declaração do Verificador de Resultados', arquivo: r?.enviado ? 'declaracao-verificador-2026.pdf' : anexados.declaracao, sem: falta },
+    { rotulo: 'Declaração de Auditoria de Terceira Parte', arquivo: anexados.auditoria, sem: r?.enviado ? 'Documento já enviado pela Entidade Gestora' : falta },
+    { rotulo: 'Certificado de Destinação Final', arquivo: anexados.cdf, sem: falta },
+  ];
+});
+
 const massas = computed(() => {
   const soma = (k: (typeof MATERIAIS)[number]['id']) => notas.value.reduce((t, n) => t + n.massas[k], 0);
   return [
@@ -65,27 +76,24 @@ const alternar = (id: string) =>
 </script>
 
 <template>
-  <GestoraShell secao-ativa="Relatórios" :explorador="false">
+  <GestoraShell secao-ativa="Relatórios" :explorador="false" fundo="resumo">
     <template v-if="relatorio">
-      <header class="rr-faixa">
-        <span class="rr-faixa__icone" aria-hidden="true"><v-icon icon="mdi-file-sign" size="22" /></span>
+      <header class="rr-faixa rg-entra" style="--ordem: 0">
+        <span class="rr-faixa__icone" aria-hidden="true"><v-icon icon="mdi-account-check-outline" size="22" /></span>
         <div>
           <p class="rr-faixa__olho">Relatórios</p>
-          <h1 class="rr-faixa__titulo">Resumo do Relatório · {{ relatorio.titulo }}</h1>
+          <h1 class="rr-faixa__titulo">Resumo do Relatório: {{ relatorio.titulo }}</h1>
         </div>
-        <span class="rr-faixa__situacao">
-          {{ relatorio.enviado ? 'Enviado pela entidade gestora' : 'Ainda não enviado pela entidade gestora' }}
-        </span>
       </header>
 
-      <section class="rr-bloco" aria-labelledby="rr-vr">
+      <section class="rr-bloco rg-entra" style="--ordem: 1" aria-labelledby="rr-vr">
         <h2 id="rr-vr" class="rr-bloco__titulo"><span class="rr-bloco__icone" aria-hidden="true"><v-icon icon="mdi-account-search-outline" size="18" /></span>Verificador de Resultados</h2>
         <dl class="rr-dados">
           <div v-for="[campo, valor] in VERIFICADOR" :key="campo"><dt>{{ campo }}</dt><dd>{{ valor }}</dd></div>
         </dl>
       </section>
 
-      <section class="rr-bloco" aria-labelledby="rr-eg">
+      <section class="rr-bloco rg-entra" style="--ordem: 2" aria-labelledby="rr-eg">
         <h2 id="rr-eg" class="rr-bloco__titulo"><span class="rr-bloco__icone" aria-hidden="true"><v-icon icon="mdi-domain" size="18" /></span>Entidade Gestora</h2>
         <dl class="rr-dados">
           <div><dt>CNPJ</dt><dd>{{ relatorio.gestora.cnpj }}</dd></div>
@@ -94,84 +102,81 @@ const alternar = (id: string) =>
         </dl>
       </section>
 
-      <section class="rr-bloco" aria-labelledby="rr-docs">
+      <section class="rr-bloco rg-entra" style="--ordem: 3" aria-labelledby="rr-docs">
         <h2 id="rr-docs" class="rr-bloco__titulo"><span class="rr-bloco__icone" aria-hidden="true"><v-icon icon="mdi-file-document-outline" size="18" /></span>Documentos Obrigatórios</h2>
-        <table class="rr-tabela">
-          <thead><tr><th scope="col">Documento</th><th scope="col">Arquivo</th></tr></thead>
-          <tbody>
-            <tr><td>Declaração do Verificador de Resultados</td><td><a href="#" class="rr-link" @click.prevent>declaracao-verificador-2026.pdf</a></td></tr>
-            <tr><td>Declaração de Auditoria de Terceira Parte</td><td>Documento já enviado pela Entidade Gestora</td></tr>
-            <tr><td>Certificado de Destinação Final</td><td>Arquivo não disponível</td></tr>
-          </tbody>
-        </table>
+        <div class="rr-corpo">
+          <table class="rr-tabela">
+            <thead><tr><th scope="col">Documento</th><th scope="col">Arquivo</th></tr></thead>
+            <tbody>
+              <tr v-for="d in documentos" :key="d.rotulo">
+                <td>{{ d.rotulo }}</td>
+                <td><a v-if="d.arquivo" href="#" class="rr-link" @click.prevent>{{ d.arquivo }}</a><template v-else>{{ d.sem }}</template></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section class="rr-bloco" aria-labelledby="rr-notas">
+      <section class="rr-bloco rg-entra" style="--ordem: 4" aria-labelledby="rr-notas">
         <h2 id="rr-notas" class="rr-bloco__titulo">
           <span class="rr-bloco__icone" aria-hidden="true"><v-icon icon="mdi-format-list-checks" size="18" /></span>
           Listagem de Notas Fiscais
           <span v-if="emOutro.length" class="rr-contagem"><v-icon icon="mdi-alert-outline" size="14" aria-hidden="true" />{{ contagem }}</span>
         </h2>
-        <table class="rr-tabela">
-          <thead>
-            <tr><th scope="col">Chave de acesso</th><th scope="col" class="rr-docs">Documentos</th><th scope="col"><span class="rr-oculto">Detalhes</span></th></tr>
-          </thead>
-          <tbody>
-            <tr v-if="!notas.length"><td colspan="3" class="rr-vazia">Nenhuma nota vinculada a este relatório.</td></tr>
-            <template v-for="n in notas" :key="n.id">
-              <tr :class="{ 'rr-linha--aviso': n.emOutroRelatorio }">
-                <td>
-                  <span class="rr-chave">{{ chaveEmGrupos(n.chave) }}</span>
-                  <VxSelo v-if="n.emOutroRelatorio" class="rr-selo" :texto="textoDoSelo" @abrir="janela = true" />
-                </td>
-                <td class="rr-docs">
-                  <v-icon icon="mdi-file-certificate-outline" size="18" :title="n.cdf ?? 'CDF não anexado'" :aria-label="n.cdf ? `CDF: ${n.cdf}` : 'CDF não anexado'" :class="{ 'rr-sem': !n.cdf }" />
-                  <v-icon icon="mdi-truck-outline" size="18" :title="n.mtr ?? 'MTR não anexado'" :aria-label="n.mtr ? `MTR: ${n.mtr}` : 'MTR não anexado'" :class="{ 'rr-sem': !n.mtr }" />
-                </td>
-                <td class="rr-expandir">
-                  <button type="button" :aria-expanded="expandidas.includes(n.id)" :aria-label="`Massas da nota ${chaveEmGrupos(n.chave)}`" @click="alternar(n.id)">
-                    <v-icon :icon="expandidas.includes(n.id) ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="20" aria-hidden="true" />
-                  </button>
-                </td>
-              </tr>
-              <tr v-if="expandidas.includes(n.id)" class="rr-detalhe" :class="{ 'rr-linha--aviso': n.emOutroRelatorio }">
-                <td colspan="3">
-                  <span v-for="m in MATERIAIS" :key="m.id">{{ m.rotulo }}: {{ n.massas[m.id] }} · </span>Total: {{ totalDaNota(n.massas) }}
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <div class="rr-corpo sx-rolagem">
+          <table class="rr-tabela rr-tabela--notas">
+            <thead>
+              <tr><th scope="col">Chave de acesso</th><th scope="col" class="rr-docs">Documentos</th><th scope="col"><span class="sx-oculto">Detalhes</span></th></tr>
+            </thead>
+            <tbody>
+              <tr v-if="!notas.length"><td colspan="3" class="rr-vazia">Não há dados a serem exibidos</td></tr>
+              <template v-for="n in notas" :key="n.id">
+                <tr :class="{ 'rr-linha--aviso': n.emOutroRelatorio }">
+                  <td>
+                    <span v-if="n.emOutroRelatorio" class="rr-linha__barra" aria-hidden="true" />
+                    <span class="rr-chave">{{ chaveEmGrupos(n.chave) }}</span>
+                    <VxSelo v-if="n.emOutroRelatorio" class="rr-selo" :texto="textoDoSelo" :mensagem="mensagemNoRelatorio(relatorio.enviado)" />
+                  </td>
+                  <td class="rr-docs">
+                    <v-icon icon="mdi-file-certificate-outline" size="20" :title="n.cdf ?? 'CDF não anexado'" :aria-label="n.cdf ? `CDF: ${n.cdf}` : 'CDF não anexado'" :class="{ 'rr-sem': !n.cdf }" />
+                    <v-icon icon="mdi-truck-outline" size="20" :title="n.mtr ?? 'MTR não anexado'" :aria-label="n.mtr ? `MTR: ${n.mtr}` : 'MTR não anexado'" :class="{ 'rr-sem': !n.mtr }" />
+                  </td>
+                  <td class="rr-expandir">
+                    <button type="button" class="sx-redondo" :aria-expanded="expandidas.includes(n.id)" :aria-label="`Massas da nota ${chaveEmGrupos(n.chave)}`" @click="alternar(n.id)">
+                      <v-icon icon="mdi-chevron-down" size="22" aria-hidden="true" />
+                    </button>
+                  </td>
+                </tr>
+                <tr v-if="expandidas.includes(n.id)" class="rr-detalhe" :class="{ 'rr-linha--aviso': n.emOutroRelatorio }">
+                  <td colspan="3">
+                    <span v-if="n.emOutroRelatorio" class="rr-linha__barra" aria-hidden="true" />
+                    <span class="rr-detalhe__pares rg-aparece">
+                      <span v-for="m in MATERIAIS" :key="m.id"><b>{{ m.rotulo }}:</b> {{ n.massas[m.id] }}</span>
+                    </span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section class="rr-bloco" aria-labelledby="rr-massa">
-        <h2 id="rr-massa" class="rr-bloco__titulo"><span class="rr-bloco__icone" aria-hidden="true"><v-icon icon="mdi-scale-balance" size="18" /></span>Massa Notas Fiscais</h2>
+      <section class="rr-bloco rg-entra" style="--ordem: 5" aria-labelledby="rr-massa">
+        <h2 id="rr-massa" class="rr-bloco__titulo"><span class="rr-bloco__icone" aria-hidden="true"><v-icon icon="mdi-receipt-text-outline" size="18" /></span>Massa Notas Fiscais</h2>
         <dl class="rr-dados">
           <div v-for="[campo, valor] in massas" :key="campo"><dt>{{ campo }}</dt><dd>{{ valor }}</dd></div>
         </dl>
       </section>
 
-      <div class="rr-rodape">
-        <button type="button" class="rr-fechar" @click="router.push('/verificador/relatorios')">
+      <div class="rr-rodape rg-entra" style="--ordem: 5">
+        <button type="button" class="sx-botao sx-botao--cheio" @click="router.push('/verificador/relatorios')">
           <v-icon icon="mdi-close" size="18" aria-hidden="true" />Fechar
         </button>
       </div>
-
-      <Transition name="rg-janela" mode="out-in">
-      <VxJanelaAviso v-if="janela && relatorio.enviado" titulo="Nota fiscal em colidência" @fechar="janela = false">
-        <p>Esta nota também está em outro relatório enviado. O sistema não informa de quem é.</p>
-        <p>Por isso, este relatório está não conforme por colidência.</p>
-      </VxJanelaAviso>
-      <VxJanelaAviso v-else-if="janela" titulo="Nota usada em outro relatório" @fechar="janela = false">
-        <p>Esta nota também está em outro relatório. O sistema não informa de quem é.</p>
-        <p>Se os dois relatórios forem enviados com esta nota, este ficará não conforme por colidência.</p>
-        <p>Em caso de disputa, a preferência é do operador logístico. Se a nota não for sua, desvincule do relatório antes do envio.</p>
-      </VxJanelaAviso>
-      </Transition>
     </template>
 
-    <section v-else class="rr-bloco">
-      <h1 class="rr-bloco__titulo">Relatório não encontrado</h1>
+    <section v-else class="sx-painel">
+      <h1 class="sx-titulo">Relatório não encontrado</h1>
       <RouterLink to="/verificador/relatorios" class="rr-link">Ver os relatórios</RouterLink>
     </section>
   </GestoraShell>
@@ -180,139 +185,169 @@ const alternar = (id: string) =>
 <style scoped>
 .rr-faixa {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--rg-space-4);
-  padding: var(--rg-space-4) var(--rg-space-5);
-  border-radius: var(--rg-radius-lg);
-  background: linear-gradient(90deg, var(--rg-primitive-brand-700), var(--rg-primitive-brand-600));
-  color: var(--rg-color-text-on-brand);
+  gap: 14px;
+  min-height: 84px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--rg-sis-resumo-faixa);
+  box-shadow: 0 4px 16px rgb(44 146 81 / 0.25);
+  color: #fff;
 }
 
 .rr-faixa__icone {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--rg-radius-md);
-  background: rgb(255 255 255 / 0.16);
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.18);
 }
 
 .rr-faixa__olho {
   margin: 0;
-  font-size: 11px;
-  font-weight: var(--rg-font-weight-semibold);
-  letter-spacing: 0.08em;
+  font-size: 11.2px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
   text-transform: uppercase;
   opacity: 0.85;
 }
 
 .rr-faixa__titulo {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 20px;
-  line-height: 26px;
-  font-weight: var(--rg-font-weight-semibold);
+  line-height: 24px;
+  font-weight: 700;
 }
 
-.rr-faixa__situacao {
-  margin-left: auto;
-  padding: 4px 12px;
-  border-radius: var(--rg-radius-pill);
-  background: rgb(255 255 255 / 0.16);
-  font-size: 13px;
-  font-weight: var(--rg-font-weight-medium);
-}
-
-.rr-bloco {
-  padding: var(--rg-space-5);
-  border-radius: var(--rg-radius-lg);
-  background: var(--rg-color-surface-raised);
+.rr-bloco,
+.rr-rodape {
+  border-radius: 16px;
+  background: var(--rg-sis-superficie);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
 }
 
 .rr-bloco__titulo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--rg-space-3);
-  margin: 0 0 var(--rg-space-4);
-  font-size: 15px;
-  font-weight: var(--rg-font-weight-semibold);
+  gap: 12px;
+  margin: 0;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 15.2px;
+  line-height: 25px;
+  font-weight: 700;
+  color: var(--rg-sis-resumo-titulo);
 }
 
 .rr-bloco__icone {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--rg-radius-sm);
-  background: var(--rg-color-action-primary);
-  color: var(--rg-color-text-on-brand);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--rg-sis-resumo-caixa);
+  color: #fff;
 }
 
 .rr-contagem {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   height: 22px;
-  padding: 0 8px;
-  border: 1px solid var(--rg-primitive-red-100);
-  border-radius: var(--rg-radius-pill);
-  background: var(--rg-color-feedback-danger-soft);
+  padding: 0 12px 0 8px;
+  border-radius: 14px;
+  background: var(--rg-primitive-red-100);
   font-size: 12px;
-  font-weight: var(--rg-font-weight-medium);
+  font-weight: 500;
   color: var(--rg-primitive-red-700);
 }
 
-.rr-dados {
+.rr-dados,
+.rr-corpo {
   margin: 0;
+  padding: 20px;
 }
 
 .rr-dados > div {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--rg-space-4);
-  padding: var(--rg-space-3) var(--rg-space-4);
+  gap: 16px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--rg-sis-linha);
   font-size: 14px;
+  line-height: 21px;
+  color: var(--rg-sis-texto);
+}
+
+.rr-dados > div:last-child {
+  border-bottom: none;
 }
 
 .rr-dados > div:nth-child(odd) {
-  background: var(--rg-color-surface-muted);
+  background: var(--rg-sis-zebra);
 }
 
 .rr-dados dt,
 .rr-dados dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .rr-tabela {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  line-height: 21px;
+  color: var(--rg-sis-texto);
+}
+
+.rr-tabela--notas {
+  min-width: 560px;
 }
 
 .rr-tabela th {
-  height: 44px;
-  padding: 0 var(--rg-space-4);
-  border-bottom: 1px solid var(--rg-color-border-strong);
+  width: 50%;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 2px solid var(--rg-sis-linha-cabecalho);
   text-align: left;
-  font-weight: var(--rg-font-weight-medium);
+  font-weight: 500;
+  color: var(--rg-sis-texto-cabecalho);
+}
+
+.rr-tabela--notas th {
+  width: auto;
 }
 
 .rr-tabela td {
-  padding: var(--rg-space-3) var(--rg-space-4);
-  border-bottom: 1px solid var(--rg-color-border-subtle);
+  position: relative;
+  height: 52px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--rg-sis-linha);
+}
+
+.rr-tabela tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .rr-linha--aviso td {
   background: var(--rg-color-feedback-danger-soft);
 }
 
-.rr-linha--aviso td:first-child {
-  box-shadow: inset 4px 0 0 var(--rg-color-feedback-danger);
+.rr-linha__barra {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--rg-color-feedback-danger);
 }
 
 .rr-chave {
   display: block;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -320,13 +355,13 @@ const alternar = (id: string) =>
   margin-top: 6px;
 }
 
-.rr-docs {
-  width: 140px;
-  text-align: center !important;
+.rr-tabela .rr-docs {
+  width: 160px;
+  text-align: center;
 }
 
 .rr-docs .v-icon + .v-icon {
-  margin-left: var(--rg-space-3);
+  margin-left: 16px;
 }
 
 .rr-sem {
@@ -334,34 +369,31 @@ const alternar = (id: string) =>
 }
 
 .rr-expandir {
-  width: 56px;
+  width: 72px;
   text-align: center;
 }
 
-.rr-expandir button {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
+.rr-expandir .v-icon {
+  transition: transform var(--rg-motion-duration-base) var(--rg-motion-ease-standard);
 }
 
-.rr-expandir button:hover {
-  background: rgb(15 23 42 / 0.06);
+.rr-expandir [aria-expanded='true'] .v-icon {
+  transform: rotate(180deg);
 }
 
-.rr-detalhe td {
-  padding-top: 0;
-  font-size: 13px;
-  color: var(--rg-color-text-secondary);
+.rr-tabela .rr-detalhe td {
+  height: auto;
+  padding-block: 12px;
+}
+
+.rr-detalhe__pares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
 
 .rr-vazia {
   text-align: center;
-  color: var(--rg-color-text-muted);
 }
 
 .rr-link {
@@ -369,39 +401,13 @@ const alternar = (id: string) =>
 }
 
 .rr-rodape {
-  padding: var(--rg-space-4) var(--rg-space-5);
-  border-radius: var(--rg-radius-lg);
-  background: var(--rg-color-surface-raised);
+  padding: 14px 20px;
 }
 
-.rr-fechar {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rg-space-2);
-  height: 40px;
-  padding: 0 var(--rg-space-5);
-  border: none;
-  border-radius: var(--rg-radius-xs);
-  background: var(--rg-color-action-primary);
-  font: inherit;
-  font-size: 14px;
-  font-weight: var(--rg-font-weight-semibold);
-  color: var(--rg-color-text-on-brand);
-  cursor: pointer;
-}
-
-.rr-fechar:focus-visible,
-.rr-expandir button:focus-visible {
-  outline: 2px solid var(--rg-color-action-primary);
-  outline-offset: 2px;
-}
-
-.rr-oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+@media (max-width: 720px) {
+  .rr-dados,
+  .rr-corpo {
+    padding: 12px;
+  }
 }
 </style>

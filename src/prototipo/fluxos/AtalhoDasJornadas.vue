@@ -50,7 +50,7 @@ watch(
   display: flex;
   align-items: center;
   gap: var(--rg-space-2);
-  width: 260px;
+  width: 256px;
   padding: var(--rg-space-3) var(--rg-space-5);
   border-top: 1px dashed var(--rg-color-border-base);
   border-right: 1px solid var(--rg-color-border-subtle);
@@ -79,16 +79,20 @@ watch(
   outline-offset: -2px;
 }
 
-/* trilha de ícones do menu (SideMenuRecicla, abaixo de 1024px) */
-@media (max-width: 1023px) {
-  .px-atalho {
-    width: 72px;
-    justify-content: center;
-    padding-inline: 0;
-  }
+/* o menu recolhido na trilha de ícones (GestoraShell marca o <html>) */
+:global(html[data-menu='trilha'] .px-atalho) {
+  width: 72px;
+  justify-content: center;
+  padding-inline: 0;
+}
 
-  .px-atalho__rotulo {
-    display: none;
+:global(html[data-menu='trilha'] .px-atalho .px-atalho__rotulo) {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  :global(html[data-menu='trilha'] .px-atalho) {
+    width: 56px;
   }
 }
 </style>

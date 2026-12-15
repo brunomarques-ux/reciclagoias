@@ -6,9 +6,10 @@
 //
 // As imagens de 08/12 saem da seção da Sarah no Figma (`Recicla Goiás - Figma`, página 06, seção 6684:2472) e já
 // trazem os marcadores roxos do arquivo. As de 04/12 saem das réplicas do sistema atual (6606:2, 6608:204, 6608:624)
-// e os marcadores são desenhados por cima, em porcentagem da imagem.
+// e os marcadores são desenhados por cima, em porcentagem da imagem. As de 15/12 são deste protótipo como estava antes.
 import type { Acao, Alvo } from '../fluxos/tipos';
 import type { DiaDeMudancas } from './catalogo';
+import { TELAS_DO_FIGMA } from './telas-do-figma';
 
 const NOTAS = '/verificador/notas-fiscais';
 const LIMPAR = ['rg:verificador:*'];
@@ -38,6 +39,96 @@ const DUAS_NOTAS: Acao[] = [
 ];
 
 export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
+  {
+    data: '15/12/2026',
+    titulo: 'Reunião com a Sarah de 14/12',
+    resumo:
+      'O aviso passa a ser explicado ao passar o mouse, a janela de vincular mostra as notas e deixa tirar e desfazer, e o vínculo por dentro do relatório ganha o mesmo aviso. Figma: página 05, seção Ajustes da reunião com a Sarah, 14/12.',
+    mudancas: [
+      {
+        id: 'm1-dica-do-aviso',
+        codigo: 'M1',
+        titulo: 'A explicação do aviso aparece ao passar o mouse',
+        pedido: 'Sarah, 14/12',
+        antes: 'O selo abria uma janela, que cobria a listagem e pedia um clique em Fechar a cada nota.',
+        depois: 'Ao passar o mouse no selo, uma dica diz onde a nota também está, o risco ao vincular e o que fazer. Vale na listagem, no vínculo e no resumo do relatório. Pelo teclado, abre com o foco; no toque, com um toque.',
+        imagem: {
+          src: `${IMG}/m1-janela-do-aviso-antes.png`,
+          alt: 'Listagem de notas com a janela Nota fiscal já cadastrada aberta',
+          marcas: [{ n: 1, x: 32.6, y: 33.3, w: 34.7, h: 33.3 }],
+        },
+        tela: { ...TELAS_DO_FIGMA['s14dez-l1-1']!, destaques: [{ alvo: { papel: 'button', nome: 'Já cadastrada no operador' }, rotulo: 'Passe o mouse aqui' }] },
+      },
+      {
+        id: 'm2-filtro-por-outro-usuario',
+        codigo: 'M2',
+        titulo: 'O filtro diz por quem a nota foi cadastrada',
+        pedido: 'Sarah, 14/12',
+        antes: 'A primeira opção do filtro Nota já cadastrada era "Com aviso", que não dizia que aviso era.',
+        depois: 'A opção passa a ser "Por outro usuário (qualquer origem)", seguida de "Em outro verificador" e "No operador".',
+        imagem: {
+          src: `${IMG}/m3-linha-aberta-antes.png`,
+          alt: 'Listagem de notas como estava, com o filtro no alto',
+          marcas: [{ n: 1, x: 22, y: 0.5, w: 74, h: 15 }],
+        },
+        tela: { ...TELAS_DO_FIGMA['s14dez-l1-3']!, destaques: [{ alvo: { papel: 'combobox', nome: 'Nota já cadastrada' }, rotulo: 'Por outro usuário (qualquer origem)' }] },
+      },
+      {
+        id: 'm3-janela-vincular',
+        codigo: 'M3',
+        titulo: 'A janela de vincular mostra as notas, com desfazer',
+        pedido: 'Sarah, 14/12, e Bruno, 15/12',
+        antes: 'A janela só contava as notas. Para tirar uma, era preciso voltar à listagem e desmarcar.',
+        depois: 'O relatório de destino fica à esquerda e as notas à direita, as com aviso primeiro. O X tira a nota ali mesmo: a linha fica riscada no lugar, com 5 segundos para desfazer. O botão diz quantas notas vão.',
+        imagem: {
+          src: `${IMG}/m4-janela-vincular-antes.png`,
+          alt: 'Janela Vincular Nota Fiscal como estava, só com a contagem de notas',
+          marcas: [{ n: 1, x: 31.8, y: 24.2, w: 36.3, h: 51.7 }],
+        },
+        tela: {
+          ...TELAS_DO_FIGMA['s14dez-l4-2']!,
+          destaques: [
+            { alvo: { papel: 'region', nome: 'Notas selecionadas' }, rotulo: 'As notas, com o X em cada uma' },
+            { alvo: { papel: 'button', nome: 'Vincular 3 notas' }, rotulo: 'Quantas notas vão' },
+          ],
+        },
+      },
+      {
+        id: 'm4-vincular-no-relatorio',
+        codigo: 'M4',
+        titulo: 'Vincular por dentro do relatório, com o aviso',
+        pedido: 'Sarah, 14/12',
+        antes: 'O protótipo não tinha a tela em que o verificador edita o relatório. No sistema, a janela de vincular dali não diz que outro usuário também cadastrou a nota.',
+        depois: 'A tela Incluir Relatório entra no protótipo, pelo menu do relatório em preenchimento. A nota já cadastrada por outro usuário vincula sem bloqueio, com o aviso na própria linha, e o X desvincula com 5 segundos para desfazer.',
+        imagem: {
+          src: `${IMG}/m5-relatorios-antes.png`,
+          alt: 'Listagem de relatórios como estava, só com Visualizar',
+          marcas: [{ n: 1, x: 87, y: 44, w: 9, h: 18 }],
+        },
+        tela: {
+          ...TELAS_DO_FIGMA['s14dez-l5-3']!,
+          destaques: [
+            { alvo: { texto: 'Nota vinculada a este relatório' }, rotulo: 'Vinculou, sem bloquear' },
+            { alvo: { papel: 'region', nome: 'Notas vinculadas' }, rotulo: 'O aviso na linha e o X para desvincular' },
+          ],
+        },
+      },
+      {
+        id: 'm5-cadastrar-e-vincular',
+        codigo: 'M5',
+        titulo: 'Nota ainda não cadastrada: cadastra e vincula',
+        pedido: 'Sarah, 14/12',
+        antes: 'Faltava o caminho de quem digita, no relatório, a chave de uma nota que ainda não cadastrou e que outro usuário já tem.',
+        depois: 'A mensagem embaixo do campo diz que a nota não está cadastrada e, se for o caso, onde ela já está. Cadastrar nota cadastra e já vincula. Em aberto com a Sarah: de onde vêm os pesos dessa nota.',
+        imagem: {
+          src: `${IMG}/m5-relatorios-antes.png`,
+          alt: 'Listagem de relatórios como estava, sem a edição do relatório',
+          marcas: [{ n: 1, x: 87, y: 52, w: 9, h: 5 }],
+        },
+        tela: { ...TELAS_DO_FIGMA['s14dez-l6-2']!, destaques: [{ alvo: { papel: 'button', nome: 'Cadastrar nota', exato: true }, rotulo: 'Cadastra e vincula de uma vez' }] },
+      },
+    ],
+  },
   {
     data: '08/12/2026',
     titulo: 'Retorno da Sarah e janela Adicionar nota',
@@ -121,7 +212,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
         titulo: 'Janela do relatório enviado, afirmativa',
         pedido: 'Sarah, 07/12, ponto 3',
         antes: 'O título dizia colidência e o texto dizia que a nota "também está cadastrada" e que o relatório "pode ficar" não conforme: dois estados misturados.',
-        depois: 'No relatório enviado, a janela afirma em duas frases: a nota foi usada em outro relatório e este relatório está não conforme por colidência.',
+        depois: 'No relatório enviado, a janela afirma em duas frases: a nota foi usada em outro relatório e este relatório está não conforme por colidência. Desde 15/12, o texto aparece na dica do selo, sem janela.',
         imagem: {
           src: `${IMG}/l5-janela-enviado-antes.png`,
           alt: 'Janela Nota fiscal em colidência do desenho de 04/12, com as duas frases marcadas',
@@ -145,7 +236,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
         titulo: 'Janela do relatório não enviado, com a saída',
         pedido: 'Sarah, 07/12, ponto 3',
         antes: 'No relatório ainda não enviado, a mesma janela de colidência, que não dizia como evitar a não conformidade.',
-        depois: 'Título próprio, "Nota usada em outro relatório", texto no condicional e o que fazer: desvincular a nota antes do envio.',
+        depois: 'Título próprio, "Nota usada em outro relatório", texto no condicional e o que fazer: desvincular a nota antes do envio. Desde 15/12, o texto aparece na dica do selo, sem janela.',
         imagem: {
           src: `${IMG}/l6-janela-nao-enviado-antes.png`,
           alt: 'Janela do relatório não enviado no desenho de 04/12, com o título e o texto marcados',
@@ -161,7 +252,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
             { tipo: 'clicar', alvo: { papel: 'button', nome: 'Nota usada em outro relatório' } },
           ],
           destaques: [
-            { alvo: { papel: 'heading', nome: 'Nota usada em outro relatório', exato: true }, rotulo: 'Título próprio' },
+            { alvo: { texto: 'Esta nota também está em outro relatório.' }, rotulo: 'Sem a palavra colidência' },
             { alvo: { texto: 'desvincule do relatório antes do envio' }, rotulo: 'O que fazer antes do envio' },
           ],
         },
@@ -232,7 +323,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
         titulo: 'Selo e linha vermelha na listagem',
         pedido: 'Reunião de 02/12, decidido em 04/12',
         antes: 'A listagem não mostrava se a nota já tinha sido cadastrada por um operador ou por outro verificador.',
-        depois: 'A nota fica com a linha vermelha e um selo que diz onde ela já está. O selo abre a janela que explica.',
+        depois: 'A nota fica com a linha vermelha e um selo que diz onde ela já está. A explicação abria numa janela; desde 15/12, aparece ao passar o mouse.',
         imagem: {
           src: `${IMG}/listagem-real.png`,
           alt: 'Listagem de Notas Fiscais do sistema atual, sem o aviso',
@@ -243,7 +334,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
           perfil: 'verificador',
           limpar: LIMPAR,
           destaques: [
-            { alvo: { papel: 'button', nome: 'Já cadastrada no operador' }, rotulo: 'Selo, que abre a explicação' },
+            { alvo: { papel: 'button', nome: 'Já cadastrada no operador' }, rotulo: 'Selo, com a explicação ao passar o mouse' },
             { alvo: { papel: 'button', nome: 'Já cadastrada em outro verificador' }, rotulo: 'A origem no texto' },
           ],
         },
@@ -291,7 +382,7 @@ export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
             { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'Selecionar a nota 5226 1009 7735 1200 0103 5500 1000 0012 8836' } },
             { tipo: 'clicar', alvo: { papel: 'button', nome: 'Vincular Notas Selecionadas' } },
           ],
-          destaques: [{ alvo: { papel: 'region', nome: 'em outro lugar' }, rotulo: 'Aviso com a lista das notas' }],
+          destaques: [{ alvo: { texto: '1 nota já cadastrada por outro usuário' }, rotulo: 'Aviso do risco' }],
         },
       },
       {

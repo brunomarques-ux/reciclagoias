@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Login provisório da área logada. Não tem frame no Figma — nasce aqui, em código,
- * na mesma linguagem visual das telas da gestora (docs/sistema/PLANO-AREA-GESTORA.md §3).
+ * Login provisório da área logada, com a cara do login do sistema (homologação, 15/12/2026): fundo verde de
+ * floresta e cartão branco com a logo no alto. No lugar de e-mail e senha, a escolha do perfil.
  *
  * Não existe autenticação: escolhe o perfil, grava na store e redireciona. Os três
  * perfis aparecem porque é o que comunica o mapa do sistema; os dois que ainda não
@@ -52,7 +52,7 @@ function entrar() {
 
 <template>
   <div class="gx-entrar">
-    <main class="gx-entrar__card">
+    <main class="gx-entrar__card rg-entra">
       <img
         src="/brand/recicla-logo-horizontal.svg"
         alt="Recicla Goiás"
@@ -64,8 +64,8 @@ function entrar() {
       <div class="gx-entrar__intro">
         <h1 class="gx-entrar__title">Entrar no sistema</h1>
         <p class="gx-entrar__subtitle">
-          Protótipo de navegação do Recicla Goiás. Escolha o perfil para conhecer as telas —
-          não há senha e nenhum dado é enviado.
+          Protótipo de navegação do Recicla Goiás. Escolha o perfil para conhecer as telas: não há senha e nenhum
+          dado é enviado.
         </p>
       </div>
 
@@ -157,7 +157,7 @@ function entrar() {
   place-items: center;
   min-height: 100vh;
   padding: var(--rg-space-10) var(--rg-space-6);
-  background-color: var(--rg-color-surface-muted);
+  background: linear-gradient(rgb(8 46 26 / 0.82), rgb(8 46 26 / 0.9)), url('/hero/bg-hero-v3.webp') center / cover fixed;
 }
 
 .gx-entrar__card {
@@ -166,14 +166,14 @@ function entrar() {
   gap: var(--rg-space-6);
   width: min(520px, 100%);
   padding: var(--rg-space-10);
-  border: 1px solid var(--rg-color-border-subtle);
   border-radius: var(--rg-radius-xl);
   background-color: var(--rg-color-surface-raised);
-  box-shadow: var(--rg-elevation-2);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
 }
 
 .gx-entrar__logo {
-  width: 150px;
+  align-self: center;
+  width: 190px;
   height: auto;
 }
 
@@ -332,7 +332,7 @@ function entrar() {
   height: 48px;
   border: none;
   border-radius: var(--rg-radius-md);
-  background-color: var(--rg-color-action-primary);
+  background-color: var(--rg-sis-marca);
   color: var(--rg-color-text-on-brand);
   font-family: inherit;
   font-size: 15px;
@@ -343,7 +343,7 @@ function entrar() {
 }
 
 .gx-entrar__submit:hover:not(:disabled) {
-  background-color: var(--rg-color-action-primary-hover);
+  background-color: var(--rg-sis-marca-hover);
 }
 
 .gx-entrar__submit:disabled {
