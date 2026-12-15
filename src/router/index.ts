@@ -113,6 +113,43 @@ const routes: RouteRecordRaw[] = [
     meta: { titulo: 'Saldo', requerPerfil: 'operador' },
   },
   {
+    path: '/operador/dashboard',
+    name: 'operador-dashboard',
+    component: () => import('@/pages/OperadorDashboardPage.vue'),
+    meta: { titulo: 'Dashboard do Operador Logístico', requerPerfil: 'operador' },
+  },
+  {
+    path: '/operador/certificados',
+    name: 'operador-certificados',
+    component: () => import('@/pages/OperadorCertificadosPage.vue'),
+    meta: { titulo: 'Certificado de Massa', requerPerfil: 'operador' },
+  },
+  // Relatórios e não conformidades: a mesma tela para a gestora e a Administração, como no sistema.
+  {
+    path: '/gestora/relatorios',
+    name: 'gestora-relatorios',
+    component: () => import('@/pages/RelatoriosPage.vue'),
+    meta: { titulo: 'Relatórios', requerPerfil: 'gestora' },
+  },
+  {
+    path: '/gestora/relatorios/:id/situacao',
+    name: 'gestora-relatorio-situacao',
+    component: () => import('@/pages/NaoConformidadesPage.vue'),
+    meta: { titulo: 'Verificação de não conformidades', requerPerfil: 'gestora' },
+  },
+  {
+    path: '/admin/relatorios',
+    name: 'admin-relatorios',
+    component: () => import('@/pages/RelatoriosPage.vue'),
+    meta: { titulo: 'Relatórios', requerPerfil: 'admin' },
+  },
+  {
+    path: '/admin/relatorios/:id/situacao',
+    name: 'admin-relatorio-situacao',
+    component: () => import('@/pages/NaoConformidadesPage.vue'),
+    meta: { titulo: 'Verificação de não conformidades', requerPerfil: 'admin' },
+  },
+  {
     path: '/admin/cadastros',
     name: 'admin-cadastros',
     component: () => import('@/pages/AdminCadastrosPage.vue'),

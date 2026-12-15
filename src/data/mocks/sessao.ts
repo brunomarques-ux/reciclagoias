@@ -106,7 +106,7 @@ export const MENUS: Record<PerfilId, ItemMenu[]> = {
     { rotulo: 'Dashboard', icone: DASHBOARD, rota: '/gestora' },
     { rotulo: 'Minha Conta', icone: CONTA, rota: null, separar: true },
     { rotulo: 'Planos', icone: 'mdi-map-outline', rota: null },
-    { rotulo: 'Relatórios', icone: RELATORIOS, rota: null },
+    { rotulo: 'Relatórios', icone: RELATORIOS, rota: '/gestora/relatorios' },
     { rotulo: 'Massas', icone: 'mdi-recycle', rota: null },
   ],
   verificador: [
@@ -117,7 +117,7 @@ export const MENUS: Record<PerfilId, ItemMenu[]> = {
   ],
   admin: [
     { rotulo: 'Dashboard', icone: DASHBOARD, rota: '/admin', separar: true },
-    { rotulo: 'Relatórios', icone: RELATORIOS, rota: null },
+    { rotulo: 'Relatórios', icone: RELATORIOS, rota: '/admin/relatorios' },
     { rotulo: 'Planos', icone: 'mdi-map-outline', rota: null },
     { rotulo: 'Parâmetros', icone: 'mdi-tune', rota: null },
     {
@@ -167,11 +167,11 @@ export const MENUS: Record<PerfilId, ItemMenu[]> = {
  * passa a morar dentro de Minha Conta e as funções do operador aparecem.
  */
 export const MENU_OPERADOR_APROVADO: ItemMenu[] = [
-  { rotulo: 'Dashboard', icone: DASHBOARD, rota: null },
+  { rotulo: 'Dashboard', icone: DASHBOARD, rota: '/operador/dashboard' },
   { rotulo: 'Minha Conta', icone: CONTA, rota: '/operador', separar: true },
   // Regras de 19/11/2026: Notas Fiscais e Saldo ganham tela para mostrar o que o período parcial suspende e o que segue.
   { rotulo: 'Notas Fiscais', icone: NOTAS, rota: '/operador/notas-fiscais' },
-  { rotulo: 'Certificados de Massa', icone: 'mdi-certificate-outline', rota: null },
+  { rotulo: 'Certificados de Massa', icone: 'mdi-certificate-outline', rota: '/operador/certificados' },
   { rotulo: 'Saldo', icone: 'mdi-wallet-outline', rota: '/operador/saldo' },
 ];
 

@@ -1,176 +1,170 @@
 <script setup lang="ts">
 /**
- * Notas Fiscais do operador logístico, só no que as regras de validade de 19/11/2026 mexem.
+ * Notas Fiscais do operador logístico, igual à tela do sistema (homologação, 04/12/2026, prints op-notas-*).
  *
- * Regras de 19/11 (Claudia, grupo HOMOLOGAÇÃO RECICLAGO; Figma: página `Novembro 2026 · Validade e bloqueio ·
- * Regras de 19/11`, seção `6558:1924`, item "ainda não desenhado"): nos 10 dias depois do vencimento o cadastro fica
- * parcialmente ativo e não inclui nota fiscal nova. A tela diz por quê, até quando e como resolver, e o botão fica
- * desativado com a explicação ligada a ele. Com o cadastro bloqueado, a tela não abre: volta para a Minha Conta.
- *
- * Nasceu em código, sem frame: a lista é o mínimo para dar contexto. A inclusão em si usa a tela que já existe no
- * sistema e não faz parte deste protótipo.
+ * Por cima do sistema, o que as regras de validade de 19/11/2026 mudam (Figma, seção 6558:1924): nos 10 dias depois do
+ * vencimento o cadastro fica parcialmente ativo e não cadastra nota nova. A tela diz por quê, até quando e como
+ * resolver, e o botão fica desativado com a explicação ligada a ele. Com o cadastro bloqueado, a tela não abre.
  */
-import { computed, ref, watchEffect } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, reactive, ref } from 'vue';
 
 import GestoraShell from '@/components/gestora/GestoraShell.vue';
+import JanelaCadastrarNota from '@/components/operador/JanelaCadastrarNota.vue';
 import OxAvisoDaValidade from '@/components/operador/OxAvisoDaValidade.vue';
-import RgButton from '@/components/RgButton.vue';
+import SxCabecalhoComAno from '@/components/sistema/SxCabecalhoComAno.vue';
+import SxMenuAcoes, { type AcaoDaLinha } from '@/components/sistema/SxMenuAcoes.vue';
+import VxJanelaAviso from '@/components/verificador/VxJanelaAviso.vue';
+import { useAcessoDoOperador } from '@/composables/useAcessoDoOperador';
+import { ANOS_DO_OPERADOR, ANO_ATUAL_DO_OPERADOR, type NotaDoOperador } from '@/data/mocks/operador-massas';
 import { menuDoOperadorAprovado } from '@/data/mocks/sessao';
-import { useComplementoStore } from '@/stores/complemento';
+import { chaveEmGrupos } from '@/data/mocks/verificador';
+import { useMassasDoOperador } from '@/stores/massasDoOperador';
 
-const router = useRouter();
-const complemento = useComplementoStore();
-
-// Antes da aprovação e no bloqueio total, o operador não chega aqui.
-watchEffect(() => {
-  if (complemento.acesso === null || complemento.acesso === 'bloqueado') void router.replace('/operador');
-});
-
+const complemento = useAcessoDoOperador();
 const suspensa = computed(() => complemento.acesso === 'parcial');
-const pedida = ref(false);
+const store = useMassasDoOperador();
 
-// Exemplo inventado, no formato real.
-const NOTAS = [
-  { numero: '000.481', emissao: '09/12/2026', comprador: 'Plastgoiás Indústria de Embalagens', material: 'Plástico', massa: '3,2 t' },
-  { numero: '000.476', emissao: '02/12/2026', comprador: 'Papelão Cerrado Ltda', material: 'Papel e papelão', massa: '5,8 t' },
-  { numero: '000.469', emissao: '25/11/2026', comprador: 'Vidraria Central Goiana', material: 'Vidro', massa: '2,1 t' },
-  { numero: '000.455', emissao: '18/11/2026', comprador: 'Metais Anápolis Reciclagem', material: 'Metal', massa: '1,4 t' },
-];
+const ano = ref(ANO_ATUAL_DO_OPERADOR);
+const rascunho = reactive({ chave: '', status: '' });
+const filtro = ref({ chave: '', status: '' });
+const lista = computed(() =>
+  ano.value !== ANO_ATUAL_DO_OPERADOR
+    ? []
+    : store.notas.filter(
+        (n) => n.chave.includes(filtro.value.chave.replace(/\D/g, '')) && (!filtro.value.status || n.status === filtro.value.status),
+      ),
+);
+function buscar() {
+  filtro.value = { ...rascunho };
+}
+function limpar() {
+  rascunho.chave = rascunho.status = '';
+  buscar();
+}
+
+const TOM = { Aprovado: 'sx-status--verde', 'Em análise': 'sx-status--amarelo', Inconsistente: '' };
+const EXCLUIR: AcaoDaLinha = { id: 'excluir', rotulo: 'Excluir', icone: 'mdi-cancel' };
+const acoesDa = (n: NotaDoOperador): AcaoDaLinha[] =>
+  n.status === 'Inconsistente' ? [{ id: 'motivo', rotulo: 'Visualizar Motivo(s)', icone: 'mdi-magnify' }, EXCLUIR] : [EXCLUIR];
+
+const cadastrando = ref(false);
+const motivoDe = ref<NotaDoOperador | null>(null);
+const excluindo = ref<NotaDoOperador | null>(null);
+function escolher(n: NotaDoOperador, acao: string) {
+  if (acao === 'motivo') motivoDe.value = n;
+  else excluindo.value = n;
+}
+function excluir() {
+  if (excluindo.value) store.excluir(excluindo.value.id);
+  excluindo.value = null;
+}
 </script>
 
 <template>
   <GestoraShell secao-ativa="Notas Fiscais" :itens-do-menu="menuDoOperadorAprovado(false)" :explorador="false">
-    <header class="nf__cabecalho">
-      <div>
-        <h1 class="nf__titulo">Notas Fiscais</h1>
-        <p class="nf__subtitulo">Notas fiscais de venda de material reciclável incluídas pela cooperativa.</p>
+    <SxCabecalhoComAno v-model="ano" titulo="Notas Fiscais" :anos="ANOS_DO_OPERADOR" />
+
+    <div id="nf-suspensa" class="rg-entra" style="--ordem: 0.5"><OxAvisoDaValidade onde="notas" /></div>
+
+    <section class="sx-painel rg-sem-entrada" aria-label="Notas fiscais">
+      <form class="sx-filtro rg-entra" style="--ordem: 3" aria-label="Filtrar notas" @submit.prevent="buscar">
+        <p class="sx-filtro__titulo">Filtrar por:</p>
+        <div class="sx-filtro__campos">
+          <label class="sx-campo">
+            <input v-model="rascunho.chave" type="text" inputmode="numeric" autocomplete="off" placeholder=" " />
+            <span class="sx-campo__rotulo">Chave de Acesso</span>
+          </label>
+          <label class="sx-campo">
+            <select v-model="rascunho.status">
+              <option value="">Todos</option>
+              <option>Aprovado</option>
+              <option>Em análise</option>
+              <option>Inconsistente</option>
+            </select>
+            <span class="sx-campo__rotulo">Status</span>
+          </label>
+          <div class="sx-filtro__botoes">
+            <button type="submit" class="sx-botao sx-botao--contorno"><v-icon icon="mdi-magnify" size="18" aria-hidden="true" />Buscar</button>
+            <button type="button" class="sx-botao sx-botao--contorno" @click="limpar"><v-icon icon="mdi-broom" size="18" aria-hidden="true" />Limpar</button>
+            <button type="button" class="sx-botao sx-botao--cheio" :disabled="suspensa" aria-describedby="nf-suspensa" @click="cadastrando = true">
+              <v-icon icon="mdi-plus" size="18" aria-hidden="true" />Cadastrar Nota
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="sx-rolagem rg-entra" style="--ordem: 1">
+        <table class="sx-tabela">
+          <caption class="sx-oculto">Notas fiscais de {{ ano }}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="sx-esq">Identificador da Nota</th>
+              <th scope="col">Chave de acesso</th>
+              <th scope="col">Status</th>
+              <th scope="col">Documentos</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <TransitionGroup tag="tbody" name="rg-linha">
+            <tr v-if="!lista.length" key="vazia"><td colspan="5" class="sx-tabela__vazia">Não há dados a serem exibidos</td></tr>
+            <tr v-for="(n, i) in lista" :key="n.id" class="rg-entra" :style="{ '--ordem': 1 + Math.min(i, 9) * 0.25 }">
+              <td class="sx-esq sx-chave">{{ n.id }}</td>
+              <td class="sx-chave">{{ chaveEmGrupos(n.chave) }}</td>
+              <td><span class="sx-status" :class="TOM[n.status]">{{ n.status }}</span></td>
+              <td>
+                <span v-if="n.cdf || n.mtr" class="nf-docs">
+                  <v-icon v-if="n.cdf" icon="mdi-file-certificate-outline" size="20" :title="`CDF: ${n.cdf}`" :aria-label="`CDF: ${n.cdf}`" />
+                  <v-icon v-if="n.mtr" icon="mdi-truck-outline" size="20" :title="`MTR: ${n.mtr}`" :aria-label="`MTR: ${n.mtr}`" />
+                </span>
+                <template v-else>-</template>
+              </td>
+              <td><SxMenuAcoes :nome="`Ações da nota ${chaveEmGrupos(n.chave)}`" :acoes="acoesDa(n)" @escolher="escolher(n, $event)" /></td>
+            </tr>
+          </TransitionGroup>
+        </table>
       </div>
-      <RgButton variant="primary" :disabled="suspensa" aria-describedby="nf-suspensa" @click="pedida = true">
-        Incluir nota fiscal
-      </RgButton>
-    </header>
-
-    <div id="nf-suspensa"><OxAvisoDaValidade onde="notas" /></div>
-    <p v-if="pedida && !suspensa" class="nf__nota" role="status">
-      A inclusão de nota fiscal usa a tela que já existe no sistema e não faz parte deste protótipo.
-    </p>
-
-    <section class="nf__lista" aria-labelledby="nf-lista-titulo">
-      <h2 id="nf-lista-titulo" class="nf__lista-titulo">Notas incluídas</h2>
-      <table class="nf__tabela">
-        <thead>
-          <tr>
-            <th scope="col">Número</th>
-            <th scope="col">Emissão</th>
-            <th scope="col">Comprador</th>
-            <th scope="col">Material</th>
-            <th scope="col" class="nf__num">Massa</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="n in NOTAS" :key="n.numero">
-            <td>{{ n.numero }}</td>
-            <td>{{ n.emissao }}</td>
-            <td>{{ n.comprador }}</td>
-            <td>{{ n.material }}</td>
-            <td class="nf__num">{{ n.massa }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="sx-paginacao rg-entra" style="--ordem: 4">
+        <label>
+          Linhas por página
+          <select>
+            <option>10</option>
+            <option>25</option>
+            <option>50</option>
+          </select>
+        </label>
+      </div>
     </section>
+
+    <Transition name="rg-janela"><JanelaCadastrarNota v-if="cadastrando" @fechar="cadastrando = false" /></Transition>
+    <Transition name="rg-janela">
+      <VxJanelaAviso v-if="motivoDe" titulo="Nota fiscal inconsistente" @fechar="motivoDe = null">
+        <p>A NF não atendeu aos critérios de validação. Verifique o motivo abaixo antes de tentar novamente.</p>
+        <p><strong>Chave de acesso:</strong> {{ chaveEmGrupos(motivoDe.chave) }}</p>
+        <p><strong>Motivo:</strong> {{ motivoDe.motivo }}</p>
+      </VxJanelaAviso>
+    </Transition>
+    <Transition name="rg-janela">
+      <VxJanelaAviso v-if="excluindo" titulo="Excluir nota fiscal" @fechar="excluindo = null">
+        <p>A nota de final <strong>{{ excluindo.chave.slice(-4) }}</strong> sai da lista. Não dá para desfazer.</p>
+        <template #acoes>
+          <button type="button" class="sx-botao sx-botao--contorno" @click="excluindo = null">Cancelar</button>
+          <button type="button" class="sx-botao sx-botao--perigo-cheio" @click="excluir">Excluir</button>
+        </template>
+      </VxJanelaAviso>
+    </Transition>
   </GestoraShell>
 </template>
 
 <style scoped>
-.nf__cabecalho {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--rg-space-6);
+.nf-docs {
+  display: inline-flex;
+  gap: 8px;
 }
 
-.nf__titulo {
-  margin: 0;
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: var(--rg-font-weight-bold);
-  letter-spacing: var(--rg-letter-spacing-tight);
-  color: var(--rg-color-text-primary);
-}
-
-.nf__subtitulo {
-  margin: var(--rg-space-1) 0 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--rg-color-text-secondary);
-}
-
-.nf__suspensa {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--rg-space-3);
-}
-
-.nf__suspensa > :first-child {
-  align-self: stretch;
-}
-
-.nf__nota {
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--rg-color-text-secondary);
-}
-
-.nf__lista {
-  padding: var(--rg-space-6);
-  background: var(--rg-color-surface-raised);
-  border: 1px solid var(--rg-color-border-subtle);
-  border-radius: var(--rg-radius-lg);
-}
-
-.nf__lista-titulo {
-  margin: 0 0 var(--rg-space-4);
-  font-size: var(--rg-font-size-md);
-  font-weight: var(--rg-font-weight-semibold);
-  color: var(--rg-color-text-primary);
-}
-
-.nf__tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--rg-font-size-sm);
-  color: var(--rg-color-text-primary);
-}
-
-.nf__tabela th {
-  padding: var(--rg-space-2) var(--rg-space-3);
-  border-bottom: 1px solid var(--rg-color-border-subtle);
-  text-align: left;
-  font-size: var(--rg-font-size-xs);
-  font-weight: var(--rg-font-weight-semibold);
-  color: var(--rg-color-text-secondary);
-}
-
-.nf__tabela td {
-  padding: var(--rg-space-3);
-  border-bottom: 1px solid var(--rg-color-border-subtle);
-}
-
-.nf__tabela .nf__num {
-  text-align: right;
-}
-
-@media (max-width: 720px) {
-  .nf__cabecalho {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .nf__lista {
-    overflow-x: auto;
-  }
+.nf-docs .v-icon.v-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--rg-sis-marca-suave);
 }
 </style>

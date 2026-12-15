@@ -74,6 +74,7 @@ export const DOCUMENTACAO_ADMIN: LinhaDocumentacao[] = [
     ],
     fraseVazia: 'Nenhum relatório enviado ainda.',
     linkRotulo: 'Ver relatórios',
+    linkRota: '/admin/relatorios',
   },
   {
     id: 'planos',

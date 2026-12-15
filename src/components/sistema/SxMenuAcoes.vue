@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Menu de ações da linha (os três pontos do sistema). Abre por clique, navega pelas setas, fecha com Esc, Tab, clique
- * fora e rolagem, e devolve o foco ao botão.
+ * Menu de ações da linha (os três pontos do sistema). Abre por clique, navega pelas setas, fecha com Esc, Tab e clique
+ * fora, e devolve o foco ao botão. Ao rolar, acompanha o botão; quando o botão sai da tela, fecha.
  *
  * O menu sai da tabela (Teleport): dentro dela, a rolagem horizontal cortava o menu das últimas linhas.
  */
@@ -27,7 +27,20 @@ function ouvir(liga: boolean) {
   window[f]('scroll', aoRolar, true);
   window[f]('resize', aoRolar);
 }
-const aoRolar = () => fechar(false);
+function posicionar() {
+  const b = botao.value!.getBoundingClientRect();
+  const m = menu.value!;
+  const cabeEmbaixo = b.bottom + m.offsetHeight + 8 < window.innerHeight;
+  lugar.value = {
+    top: `${cabeEmbaixo ? b.bottom - 4 : b.top - m.offsetHeight + 4}px`,
+    left: `${Math.max(8, Math.min(b.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8))}px`,
+  };
+}
+function aoRolar() {
+  const b = botao.value?.getBoundingClientRect();
+  if (!b || !menu.value || b.bottom < 64 || b.top > window.innerHeight) fechar(false);
+  else posicionar();
+}
 function fora(ev: PointerEvent) {
   const alvo = ev.target as Node;
   if (!menu.value?.contains(alvo) && !botao.value?.contains(alvo)) fechar(false);
@@ -37,14 +50,8 @@ async function abrir() {
   if (aberto.value) return fechar();
   aberto.value = true;
   await nextTick();
-  const b = botao.value!.getBoundingClientRect();
-  const m = menu.value!;
-  const cabeEmbaixo = b.bottom + m.offsetHeight + 8 < window.innerHeight;
-  lugar.value = {
-    top: `${cabeEmbaixo ? b.bottom - 4 : b.top - m.offsetHeight + 4}px`,
-    left: `${Math.max(8, Math.min(b.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8))}px`,
-  };
-  m.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+  posicionar();
+  menu.value?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
   ouvir(true);
 }
 function fechar(devolverFoco = true) {
