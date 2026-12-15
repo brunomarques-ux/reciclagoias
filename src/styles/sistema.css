@@ -110,6 +110,17 @@
 /* a legenda da tabela não pode empurrar o cabeçalho */
 caption.sx-oculto { display: block; }
 
+/* no computador os seis cards cabem numa linha só, como no sistema */
+@media (min-width: 1200px) {
+  .sx-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (min-width: 1200px) and (max-width: 1699px) {
+  .sx-card { padding-left: 18px; padding-right: 40px; }
+  .sx-card__rotulo { font-size: 11.5px; letter-spacing: 0.03em; white-space: nowrap; }
+  .sx-card__valor { font-size: 21px; }
+  .sx-card .sx-card__icone { right: 8px; transform: translateY(-50%) scale(0.75); }
+}
+
 @media (max-width: 720px) {
   .sx-titulo { font-size: 26px; line-height: 36px; }
   .sx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
