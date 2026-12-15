@@ -1,0 +1,61 @@
+/*
+ * Janelas de vínculo do Verificador (aprovadas em 15/12/2026; Figma 6776:3093, L4 a L6).
+ *
+ * As duas janelas (várias notas pela listagem, uma nota por dentro do relatório) são da mesma família da janela
+ * Adicionar notas fiscais de 08/12: biblioteca Incentiva Goiás, letra Inter, área de campos em cinza claro, a lista e
+ * os botões no rodapé. Classes globais `vj-`, para não repetir o estilo em cada componente.
+ */
+.vj-veu { --rg-font-family-sans: var(--rg-sis-fonte-janela); position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 20px 24px; background: rgb(0 0 0 / 0.32); font-family: var(--rg-sis-fonte-janela); color: var(--rg-color-text-primary); }
+.vj { display: flex; flex-direction: column; gap: 24px; width: min(1200px, 100%); max-height: 100%; padding: 28px; overflow: auto; border-radius: 14px; background: var(--rg-color-surface-raised); box-shadow: 0 12px 24px rgb(15 23 42 / 0.1), 0 4px 8px rgb(15 23 42 / 0.06); }
+.vj:focus { outline: none; }
+.vj--menor { width: min(960px, 100%); }
+.vj__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.vj__titulo { margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; }
+.vj__sub { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--rg-color-text-muted); }
+.vj .vj__fechar { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; margin: -6px -8px 0 0; border: none; border-radius: 8px; background: none; color: var(--rg-color-text-muted); cursor: pointer; }
+.vj .vj__fechar:hover { background: var(--rg-color-surface-subtle); color: var(--rg-color-text-primary); }
+
+.vj__area { display: flex; flex-direction: column; padding: 20px; border-radius: 12px; background: var(--rg-color-surface-subtle); }
+.vj-campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.vj-campo__rotulo { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--rg-color-text-secondary); }
+.vj-campo input, .vj-campo select { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--rg-primitive-neutral-500); border-radius: 8px; background-color: var(--rg-color-surface-raised); font: inherit; font-size: 14px; color: var(--rg-color-text-primary); font-variant-numeric: tabular-nums; }
+.vj-campo select { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748B' d='M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z'/%3E%3C/svg%3E"); background-position: right 12px center; background-repeat: no-repeat; cursor: pointer; text-overflow: ellipsis; }
+.vj-campo input::placeholder { color: var(--rg-color-text-muted); opacity: 1; }
+.vj-campo select:disabled { border-color: var(--rg-color-border-subtle); background-color: transparent; color: var(--rg-color-text-muted); cursor: not-allowed; }
+.vj-campo :is(input, select):focus-visible { border-color: var(--rg-color-action-primary); outline: 1px solid var(--rg-color-action-primary); }
+.vj-campo [aria-invalid='true'] { border-color: var(--rg-color-feedback-danger); }
+
+.vj__lista-topo { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.vj__conta { display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding: 0 10px; border-radius: 20px; background: var(--rg-color-surface-subtle); font-size: 12px; font-weight: 600; color: var(--rg-color-text-secondary); font-variant-numeric: tabular-nums; }
+.vj__lista { position: relative; min-height: 0; margin: 0; padding: 0; overflow: hidden auto; border: 1px solid var(--rg-color-border-subtle); border-radius: 8px; background: var(--rg-color-surface-raised); list-style: none; scrollbar-width: thin; }
+.vj__vazia { display: grid; align-content: center; justify-items: center; gap: 4px; height: 100%; margin: 0; padding: 36px 24px; text-align: center; font-size: 14px; color: var(--rg-color-text-secondary); }
+.vj__vazia strong { font-weight: 600; color: var(--rg-color-text-primary); }
+.vj__vazia .v-icon { margin-bottom: 8px; color: var(--rg-primitive-neutral-400); }
+
+.vj-faixa { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 500; }
+.vj-faixa .v-icon { flex: none; margin-top: 1px; }
+.vj-faixa--perigo { background: var(--rg-color-feedback-danger-soft); color: var(--rg-primitive-red-700); }
+.vj-faixa--ok { background: var(--rg-color-surface-brand); color: var(--rg-color-text-brand); }
+.vj-faixa--neutra { border: 1px solid var(--rg-color-border-subtle); background: var(--rg-color-surface-raised); color: var(--rg-color-text-primary); }
+.vj-faixa--com-botao { align-items: center; }
+.vj-faixa--com-botao > span { flex: 1; }
+
+.vj__rodape { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.vj-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 28px; border: 1.5px solid transparent; border-radius: 10px; background: none; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.vj-botao.vj-botao--cheio { background: var(--rg-color-action-primary); color: var(--rg-color-text-on-brand); }
+.vj-botao.vj-botao--cheio:hover:not(:disabled) { background: var(--rg-color-action-primary-hover); }
+.vj-botao.vj-botao--contorno { border-color: var(--rg-primitive-neutral-500); background: var(--rg-color-surface-raised); color: var(--rg-color-text-secondary); }
+.vj-botao.vj-botao--contorno:hover { background: var(--rg-color-surface-subtle); }
+.vj-botao.vj-botao--marca { height: 40px; padding: 0 24px; border-color: var(--rg-color-border-brand); background: var(--rg-color-surface-raised); color: var(--rg-color-text-brand); }
+.vj-botao.vj-botao--marca:hover { background: var(--rg-color-surface-brand); }
+.vj-botao.vj-botao:disabled { background: var(--rg-color-border-subtle); color: var(--rg-color-text-muted); cursor: not-allowed; }
+:is(.vj-botao, .vj__fechar):focus-visible { outline: 2px solid var(--rg-color-action-primary); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .vj-veu { padding: 0; place-items: end stretch; }
+  .vj { gap: 20px; width: 100%; max-height: 96dvh; padding: 20px 16px; border-radius: 16px 16px 0 0; }
+  .vj__rodape { position: sticky; bottom: -20px; z-index: 1; margin: 0 -16px -20px; padding: 12px 16px 16px; border-top: 1px solid var(--rg-color-border-subtle); background: var(--rg-color-surface-raised); }
+  .vj__rodape > * { flex: 1; padding-inline: 12px; }
+  .vj-faixa--com-botao { flex-wrap: wrap; }
+  .vj-faixa--com-botao .vj-botao { width: 100%; }
+}

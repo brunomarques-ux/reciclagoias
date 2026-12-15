@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Dashboard do Verificador de Resultados — frame `REC-VER` no Figma.
+ * Dashboard do Verificador de Resultados, igual ao do sistema (homologação, 04/12/2026, print vr-01).
  *
- * A tela mais enxuta dos três perfis: o que ele acompanha é a documentação que
- * chegou e o prazo de verificação. O card de prazo está em período restritivo, então
- * segue a D-R001: chip de estado + um gatilho que conta, e a lista no popover.
+ * A tela mais enxuta dos três perfis: a documentação do ano e o prazo de verificação. Os números saem das notas e dos
+ * relatórios da store: cadastrar ou vincular uma nota muda o que aparece aqui. Até 15/12 tinha o card Acesso Rápido e
+ * o prazo em período restritivo, dos frames de agosto; o sistema não mostra nenhum dos dois hoje.
  */
 import { computed, ref } from 'vue';
 
@@ -12,44 +12,71 @@ import ContextStrip from '@/components/gestora/ContextStrip.vue';
 import DeadlineCard from '@/components/gestora/DeadlineCard.vue';
 import DocumentationCard from '@/components/gestora/DocumentationCard.vue';
 import GestoraShell from '@/components/gestora/GestoraShell.vue';
-import QuickAccessCard from '@/components/gestora/QuickAccessCard.vue';
 import YearSelect from '@/components/gestora/YearSelect.vue';
-import { ANOS_EXECUCAO } from '@/data/mocks/gestora';
-import {
-  ACESSO_RAPIDO_VERIFICADOR,
-  ANO_EXECUCAO_PADRAO,
-  DOCUMENTACAO_VERIFICADOR,
-  PRAZO_VERIFICACAO,
-} from '@/data/mocks/perfis';
+import type { LinhaDocumentacao } from '@/data/mocks/gestora';
+import { ANOS_VERIFICADOR, ANO_ATUAL_VERIFICADOR, PRAZO_VERIFICACAO } from '@/data/mocks/perfis';
+import type { StatusDaNota } from '@/data/mocks/verificador';
 import { useSessaoStore } from '@/stores/sessao';
+import { useVerificadorStore } from '@/stores/verificador';
 
 const sessao = useSessaoStore();
-const anoExecucao = ref(ANO_EXECUCAO_PADRAO);
+const store = useVerificadorStore();
+const anoExecucao = ref(ANO_ATUAL_VERIFICADOR);
 const anoBase = computed(() => anoExecucao.value - 1);
 
-const documentacao = computed(() =>
-  DOCUMENTACAO_VERIFICADOR.map((linha) => ({
-    ...linha,
-    titulo: linha.titulo.replace(/\d{4}$/, String(anoExecucao.value)),
-  })),
-);
+const documentacao = computed<LinhaDocumentacao[]>(() => {
+  const doAno = anoExecucao.value === ANO_ATUAL_VERIFICADOR;
+  const notas = doAno ? store.notas : [];
+  const relatorios = doAno ? store.relatorios : [];
+  const com = (...s: StatusDaNota[]) => notas.filter((n) => s.includes(n.status)).length;
+  const enviados = relatorios.filter((r) => r.enviado).length;
+  return [
+    {
+      id: 'notas',
+      icone: 'mdi-receipt-text',
+      titulo: `Notas Fiscais ${anoExecucao.value}`,
+      total: notas.length,
+      statuses: [
+        { singular: 'aprovada/enviada', plural: 'aprovadas/enviadas', quantidade: com('Aprovado', 'Enviado'), tone: 'success' },
+        { singular: 'em análise', plural: 'em análise', quantidade: com('Em análise'), tone: 'info' },
+        { singular: 'inconsistente', plural: 'inconsistentes', quantidade: com('Inconsistente'), tone: 'warning' },
+      ],
+      fraseVazia: 'Nenhuma nota fiscal recebida até agora.',
+      linkRotulo: 'Ver notas fiscais',
+      linkRota: '/verificador/notas-fiscais',
+    },
+    {
+      id: 'relatorios',
+      icone: 'mdi-file-document',
+      titulo: `Relatórios ${anoExecucao.value}`,
+      total: relatorios.length,
+      statuses: [
+        { singular: 'enviado', plural: 'enviados', quantidade: enviados, tone: 'success' },
+        { singular: 'em preenchimento', plural: 'em preenchimento', quantidade: relatorios.length - enviados, tone: 'warning' },
+      ],
+      fraseVazia: 'Nenhum relatório enviado ainda.',
+      linkRotulo: 'Ver relatórios',
+      linkRota: '/verificador/relatorios',
+    },
+  ];
+});
 </script>
 
 <template>
   <GestoraShell secao-ativa="Dashboard" :explorador="false">
-    <header class="gx-dash__header">
+    <header class="gx-dash__header rg-entra" style="--ordem: 0">
       <div class="gx-dash__saudacao">
         <h1 class="gx-dash__titulo">Olá, {{ sessao.usuario?.nome }}</h1>
         <p class="gx-dash__identificacao">{{ sessao.usuario?.identificacao }}</p>
       </div>
 
-      <YearSelect v-model="anoExecucao" :anos="ANOS_EXECUCAO" />
+      <YearSelect v-model="anoExecucao" :anos="ANOS_VERIFICADOR" />
     </header>
 
-    <ContextStrip :ano-execucao="anoExecucao" :ano-base="anoBase" />
+    <ContextStrip class="rg-entra" style="--ordem: 3" :ano-execucao="anoExecucao" :ano-base="anoBase" />
 
-    <div class="gx-dash__grade">
-      <div class="gx-dash__principal">
+    <div class="gx-dash__grade rg-sem-entrada">
+      <div class="gx-dash__principal rg-entra" style="--ordem: 2">
         <DocumentationCard
           :ano-execucao="anoExecucao"
           :linhas="documentacao"
@@ -57,9 +84,8 @@ const documentacao = computed(() =>
         />
       </div>
 
-      <div class="gx-dash__lateral">
+      <div class="gx-dash__lateral rg-entra" style="--ordem: 1">
         <DeadlineCard :prazo="PRAZO_VERIFICACAO" />
-        <QuickAccessCard :acoes="ACESSO_RAPIDO_VERIFICADOR" />
       </div>
     </div>
   </GestoraShell>

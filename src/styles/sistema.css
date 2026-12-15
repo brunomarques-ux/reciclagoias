@@ -1,0 +1,126 @@
+/*
+ * Peças das telas do sistema (15/12/2026): o protótipo da área logada passa a ser igual ao que está na homologação.
+ *
+ * Medidas lidas nas réplicas do Figma (página 06, 6605:1170) e nos prints de 04/12 (docs/sistema/dossie-verificador).
+ * O reset do Vuetify carrega depois e tem a mesma força que uma classe: por isso botão e ícone levam a classe dobrada.
+ * São classes globais com prefixo `sx-`, para toda tela logada usar a mesma peça em vez de redesenhar botão, campo,
+ * tabela e status. Só tokens --rg-sis-* (design-system/tokens/sistema.css).
+ */
+
+/* ── título da página ── */
+.sx-cabecalho { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px; }
+.sx-titulo { margin: 0; font-size: 32px; line-height: 52px; font-weight: 500; letter-spacing: 0; color: var(--rg-sis-texto); }
+
+/* ── ano de execução: abas e faixa ── */
+.sx-anos { display: grid; justify-items: end; gap: 5px; }
+.sx-anos__rotulo { font-size: 11px; line-height: 18px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--rg-sis-texto-apoio); }
+.sx-anos__trilho { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--rg-sis-ano-trilho); }
+.sx-anos__trilho button[type] { min-width: 58px; height: 28px; padding: 0 14px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--rg-sis-texto-apoio); cursor: pointer; }
+.sx-anos__trilho button[type]:hover { color: var(--rg-sis-ano); }
+.sx-anos__trilho button[type][aria-pressed='true'] { background: var(--rg-sis-superficie); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); font-weight: 700; color: var(--rg-sis-ano); }
+
+.sx-faixa-ano { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; padding: 10px 16px; border: 1px solid var(--rg-sis-ano-borda); border-radius: 10px; background: var(--rg-sis-ano-fundo); font-size: 13px; line-height: 21px; color: #374151; }
+.sx-faixa-ano > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sx-faixa-ano > span::before { content: ''; width: 8px; height: 8px; margin-right: 2px; border-radius: 50%; background: var(--rg-sis-ano); }
+.sx-faixa-ano > span + span { padding-left: 16px; border-left: 1px solid var(--rg-sis-ano-borda); }
+.sx-faixa-ano > span + span::before { background: #9CA3AF; }
+.sx-faixa-ano strong { font-weight: 700; color: var(--rg-sis-ano); }
+.sx-faixa-ano small { font-size: 12px; color: var(--rg-sis-texto-apoio); }
+
+/* ── indicadores ── */
+.sx-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 0; padding: 4px; list-style: none; }
+.sx-card { --sx-cor: var(--rg-sis-total); position: relative; display: grid; align-content: center; gap: 3px; min-width: 0; height: 110px; padding: 14px 56px 18px 21px; border-left: 5px solid var(--sx-cor); border-radius: 6px; background: var(--rg-sis-superficie); box-shadow: var(--rg-sis-sombra-card); }
+.sx-card--massa { --sx-cor: var(--rg-sis-massa); }
+.sx-card--papel { --sx-cor: var(--rg-sis-papel); }
+.sx-card--plastico { --sx-cor: var(--rg-sis-plastico); }
+.sx-card--metal { --sx-cor: var(--rg-sis-metal); }
+.sx-card--vidro { --sx-cor: var(--rg-sis-vidro); }
+.sx-card__rotulo { font-size: 12.5px; line-height: 20px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sx-cor); }
+.sx-card__valor { overflow: hidden; font-size: 25.6px; line-height: 29px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; color: rgb(0 0 0 / 0.82); font-variant-numeric: tabular-nums; }
+.sx-card__unidade { font-size: 11.5px; line-height: 19px; color: var(--rg-sis-texto-apoio); }
+.sx-card .sx-card__icone { position: absolute; top: 50%; right: 18px; color: var(--sx-cor); transform: translateY(-50%); }
+
+/* ── painel branco e bloco de filtros ── */
+.sx-painel { padding: 20px 16px; border-radius: 8px; background: var(--rg-sis-superficie); }
+.sx-filtro { margin: 8px 16px 32px; padding: 16px 16px 30px; border-radius: 12px; background: var(--rg-sis-pagina); }
+.sx-filtro__titulo { margin: 0 0 16px; font-size: 14px; line-height: 23px; font-weight: 500; color: var(--rg-sis-texto); }
+.sx-filtro__campos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 32px; }
+.sx-filtro__botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+/* ── campo com contorno e rótulo na borda (o do Vuetify, que o sistema usa) ── */
+.sx-campo { position: relative; display: block; flex: 1 1 200px; min-width: 0; }
+.sx-campo > input,
+.sx-campo > select { width: 100%; height: 40px; padding: 0 16px; border: 1px solid var(--rg-sis-campo-borda); border-radius: 4px; background-color: var(--rg-sis-superficie); font: inherit; font-size: 16px; color: var(--rg-sis-texto); }
+.sx-campo > select { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23666' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-position: right 10px center; background-repeat: no-repeat; cursor: pointer; text-overflow: ellipsis; }
+.sx-campo > input:hover, .sx-campo > select:hover { border-color: rgb(0 0 0 / 0.87); }
+.sx-campo > input:focus-visible, .sx-campo > select:focus-visible { border-color: var(--rg-sis-marca); outline: 1px solid var(--rg-sis-marca); outline-offset: 0; }
+.sx-campo > input:disabled, .sx-campo > select:disabled { border-color: rgb(0 0 0 / 0.2); color: var(--rg-sis-texto-apoio); cursor: not-allowed; }
+.sx-campo__rotulo { position: absolute; top: -9px; left: 12px; max-width: calc(100% - 24px); padding: 0 4px; overflow: hidden; background: linear-gradient(to bottom, transparent 50%, var(--rg-sis-superficie) 50%); font-size: 12px; line-height: 18px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; color: #333; pointer-events: none; transition: top var(--rg-motion-duration-base) var(--rg-motion-ease-standard), font-size var(--rg-motion-duration-base) var(--rg-motion-ease-standard); }
+/* campo de texto vazio e sem foco: o rótulo fica dentro, como no sistema */
+.sx-campo > input:placeholder-shown:not(:focus) + .sx-campo__rotulo { top: 11px; background: none; font-size: 16px; }
+
+/* ── botões ── */
+.sx-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 4px; background: none; font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 1.25px; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.sx-botao.sx-botao--cheio { background: var(--rg-sis-marca); color: #fff; }
+.sx-botao.sx-botao--cheio:hover:not(:disabled) { background: var(--rg-sis-marca-hover); }
+.sx-botao.sx-botao--contorno { border-color: var(--rg-sis-marca); background: var(--rg-sis-superficie); color: var(--rg-sis-marca); }
+.sx-botao.sx-botao--contorno:hover:not(:disabled) { background: var(--rg-sis-marca-suave); }
+.sx-botao.sx-botao--perigo { border-color: #DC2626; background: var(--rg-sis-superficie); color: #C81E1E; }
+.sx-botao.sx-botao--perigo:hover:not(:disabled) { background: var(--rg-color-feedback-danger-soft); }
+.sx-botao.sx-botao--perigo-cheio { background: #C81E1E; color: #fff; }
+.sx-botao.sx-botao--perigo-cheio:hover { background: var(--rg-primitive-red-700); }
+.sx-botao:disabled { opacity: 0.5; cursor: not-allowed; }
+.sx-botao:focus-visible, .sx-anos__trilho button:focus-visible, .sx-redondo:focus-visible { outline: 2px solid var(--rg-sis-marca); outline-offset: 2px; }
+
+/* ── tabela ── */
+.sx-rolagem { overflow-x: auto; }
+.sx-tabela { width: 100%; min-width: 900px; border-top: 1px solid var(--rg-sis-linha); border-collapse: collapse; font-size: 14px; line-height: 21px; color: var(--rg-sis-texto-tabela); }
+.sx-tabela th { height: 56px; padding: 0 16px; border-bottom: 2px solid var(--rg-sis-linha-cabecalho); font-weight: 500; text-align: center; color: var(--rg-sis-texto-cabecalho); }
+.sx-tabela td { height: 52px; padding: 8px 16px; border-bottom: 1px solid var(--rg-sis-linha); font-weight: 500; text-align: center; }
+.sx-tabela .sx-esq { text-align: left; }
+.sx-tabela__vazia { height: 72px !important; }
+.sx-chave { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sx-tabela input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--rg-sis-marca); cursor: pointer; }
+.sx-tabela input[type='checkbox']:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.sx-status { display: inline-flex; align-items: center; gap: 8px; min-height: 25px; padding: 2px 17px 2px 10px; border-radius: 14px; font-size: 14px; line-height: 21px; font-weight: 400; white-space: nowrap; background: var(--rg-sis-st-cinza); color: var(--rg-sis-st-cinza-texto); }
+.sx-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sx-status--amarelo { background: var(--rg-sis-st-amarelo); color: var(--rg-sis-st-amarelo-texto); }
+.sx-status--azul { background: var(--rg-sis-st-azul); color: var(--rg-sis-st-azul-texto); }
+.sx-status--verde { background: var(--rg-sis-st-verde); color: var(--rg-sis-st-verde-texto); }
+.sx-status--vermelho { background: var(--rg-sis-st-vermelho); color: var(--rg-sis-st-vermelho-texto); }
+
+.sx-redondo.sx-redondo { display: inline-grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.sx-redondo:hover:not(:disabled), .sx-redondo[aria-expanded='true'] { background: rgb(0 0 0 / 0.06); }
+.sx-redondo:disabled { opacity: 0.35; cursor: default; }
+
+/* ── menu de ações ── */
+.sx-menu { position: absolute; z-index: 20; min-width: 132px; margin: 0; padding: 8px 0; border-radius: 4px; background: var(--rg-sis-superficie); box-shadow: var(--rg-sis-sombra-menu); list-style: none; text-align: left; transform-origin: top right; }
+.sx-menu .sx-menu__item { display: flex; align-items: center; gap: 12px; width: 100%; height: 48px; padding: 0 16px; border: none; background: none; font: inherit; font-size: 15px; font-weight: 400; white-space: nowrap; text-decoration: none; color: var(--rg-sis-texto-cabecalho); cursor: pointer; }
+.sx-menu__item:hover, .sx-menu__item:focus-visible { background: rgb(0 0 0 / 0.05); outline: none; }
+
+/* ── paginação ── */
+.sx-paginacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 24px; padding: 16px 16px 8px; font-size: 14px; font-weight: 500; color: var(--rg-sis-texto); }
+.sx-paginacao label { display: inline-flex; align-items: center; gap: 12px; }
+.sx-paginacao select { height: 38px; padding: 0 36px 0 16px; border: none; border-radius: 4px; appearance: none; background: #F5F5F5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath fill='%23666' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") right 8px center no-repeat; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); font: inherit; font-weight: 400; cursor: pointer; }
+.sx-paginacao__setas { display: inline-flex; }
+
+.sx-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* a legenda da tabela não pode empurrar o cabeçalho */
+caption.sx-oculto { display: block; }
+
+@media (max-width: 720px) {
+  .sx-titulo { font-size: 26px; line-height: 36px; }
+  .sx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sx-card { height: auto; min-height: 96px; padding-right: 16px; }
+  .sx-card__valor { font-size: 20px; }
+  .sx-card .sx-card__icone { top: 20px; opacity: 0.85; }
+  .sx-painel { padding: 12px 8px; }
+  .sx-filtro { margin: 0 0 20px; padding: 16px; }
+  .sx-filtro__campos { flex-direction: column; align-items: stretch; gap: 20px; }
+  .sx-campo { flex: none; }
+  .sx-filtro__botoes { margin-left: 0; }
+  .sx-filtro__botoes > * { flex: 1; }
+  .sx-paginacao { justify-content: flex-start; }
+}

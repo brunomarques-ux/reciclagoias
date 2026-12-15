@@ -6,7 +6,7 @@
    nenhum lugar está livre e ele fica compacto até liberar. --fluxo-painel-topo é a borda de baixo da TopBar
    (posicao.ts). */
 .fx-painel {
-  --fluxo-painel-topo: 56px;
+  --fluxo-painel-topo: 64px;
   --fluxo-painel-teto: min(36rem, calc(100vh - var(--fluxo-painel-topo) - 2 * var(--rg-space-6)));
 
   position: fixed;

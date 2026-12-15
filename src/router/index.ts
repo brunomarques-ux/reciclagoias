@@ -79,6 +79,13 @@ const routes: RouteRecordRaw[] = [
     meta: { titulo: 'Resumo do Relatório', requerPerfil: 'verificador' },
   },
   {
+    // Editar, no menu do relatório em preenchimento: a tela Incluir Relatório do sistema (vídeo da reunião de 14/12).
+    path: '/verificador/relatorios/:id/editar/:etapa(notas|documentos|revisar)?',
+    name: 'verificador-relatorio-editar',
+    component: () => import('@/pages/VerificadorRelatorioEditarPage.vue'),
+    meta: { titulo: 'Incluir Relatório', requerPerfil: 'verificador' },
+  },
+  {
     path: '/admin',
     name: 'admin',
     component: () => import('@/pages/AdminDashboardPage.vue'),

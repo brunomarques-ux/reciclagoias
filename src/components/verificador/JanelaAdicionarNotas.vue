@@ -623,7 +623,8 @@ onBeforeUnmount(() => {
   place-items: center;
   padding: 20px 24px;
   background: rgb(15 23 42 / 0.45);
-  font-family: var(--rg-font-family-sans, 'Inter Variable', Inter, system-ui, sans-serif);
+  --rg-font-family-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-family: var(--rg-font-family-sans);
   color: var(--jn-texto);
 }
 

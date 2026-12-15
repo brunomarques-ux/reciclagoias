@@ -37,6 +37,8 @@ export interface LinhaDocumentacao {
   /** Frase que substitui a contagem quando o total é zero. */
   fraseVazia: string;
   linkRotulo: string;
+  /** A tela que o link abre. Sem ela, o link aparece mas não leva a lugar nenhum. */
+  linkRota?: string;
 }
 
 /**

@@ -8,26 +8,31 @@
  *          demanda 2: campo "Nota já cadastrada" no filtro e faixa com a contagem ("Mostrar só essas");
  *          demanda 3: aviso dentro da janela Vincular;
  *   07/12  retorno da Sarah: o menu da nota vinculada troca "Desvincular do relatório" por "Ver relatório";
- *   08/12  janela Adicionar nota fiscal nova (duas colunas), com a chave repetida barrada no campo. Na revisão da
- *          noite, a Sarah preferiu o texto de 04/12 na janela do aviso ("exclua ou desvincule do relatório"), que já diz
- *          o que fazer para evitar a colidência; a troca por "use Ver relatório" foi desfeita.
+ *   08/12  janela Adicionar nota fiscal nova (duas colunas), com a chave repetida barrada no campo;
+ *   15/12  ajustes da reunião de 14/12 com a Sarah: o aviso vira dica ao passar o mouse, o filtro diz "Por outro
+ *          usuário (qualquer origem)", a linha aberta fica em vermelho e a janela de vínculo foi refeita.
  *
- * Figma: `Recicla Goiás - Figma`, página `06 · Telas · Verificador de Resultados` (6605:1169).
+ * Ordem de entrada, para guiar o olho (styles/movimento.css, 6): o título e o aviso vermelho, as notas com aviso, os
+ * totais, as outras notas e, por último, os filtros e os botões.
+ *
+ * Figma: `Recicla Goiás - Figma`, página 06 (6605:1169) e, dos ajustes de 15/12, seção 6776:3093.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import GestoraShell from '@/components/gestora/GestoraShell.vue';
+import SxMenuAcoes, { type AcaoDaLinha } from '@/components/sistema/SxMenuAcoes.vue';
+import SxNumero from '@/components/sistema/SxNumero.vue';
 import JanelaAdicionarNotas, { type AnexoDaNota, type DadosDaNota, type NotaDaJanela } from '@/components/verificador/JanelaAdicionarNotas.vue';
 import JanelaVincular from '@/components/verificador/JanelaVincular.vue';
 import VxJanelaAviso from '@/components/verificador/VxJanelaAviso.vue';
 import VxSelo from '@/components/verificador/VxSelo.vue';
 import {
   MATERIAIS,
-  ORIGEM_NA_JANELA,
   PLANO_VINCULADO,
   SELO_DA_LISTAGEM,
   chaveEmGrupos,
+  mensagemNaListagem,
   totalDaNota,
   type NotaDoVerificador,
   type StatusDaNota,
@@ -39,15 +44,14 @@ const store = useVerificadorStore();
 
 /* ---------- cards ---------- */
 
-const numero = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const somaDe = (campo: keyof NotaDoVerificador['massas']) => store.notas.reduce((t, n) => t + n.massas[campo], 0);
 const CARDS = computed(() => [
-  { id: 'total', rotulo: 'Total de notas', valor: String(store.notas.length), unidade: 'notas fiscais', icone: 'mdi-receipt-text-outline' },
-  { id: 'massa', rotulo: 'Massa total', valor: numero(store.notas.reduce((t, n) => t + totalDaNota(n.massas), 0)), unidade: 'toneladas', icone: 'mdi-sigma' },
-  { id: 'papel', rotulo: 'Papel', valor: numero(somaDe('papel')), unidade: 'toneladas', icone: 'mdi-newspaper-variant-outline' },
-  { id: 'plastico', rotulo: 'Plástico', valor: numero(somaDe('plastico')), unidade: 'toneladas', icone: 'mdi-recycle' },
-  { id: 'metal', rotulo: 'Metal', valor: numero(somaDe('metal')), unidade: 'toneladas', icone: 'mdi-cog-outline' },
-  { id: 'vidro', rotulo: 'Vidro', valor: numero(somaDe('vidro')), unidade: 'toneladas', icone: 'mdi-glass-wine' },
+  { id: 'total', rotulo: 'Total de notas', valor: store.notas.length, casas: 0, unidade: 'notas fiscais', icone: 'mdi-receipt-text-outline' },
+  { id: 'massa', rotulo: 'Massa total', valor: store.notas.reduce((t, n) => t + totalDaNota(n.massas), 0), casas: 2, unidade: 'toneladas', icone: 'mdi-sigma' },
+  { id: 'papel', rotulo: 'Papel', valor: somaDe('papel'), casas: 2, unidade: 'toneladas', icone: 'mdi-newspaper-variant-outline' },
+  { id: 'plastico', rotulo: 'Plástico', valor: somaDe('plastico'), casas: 2, unidade: 'toneladas', icone: 'mdi-recycle' },
+  { id: 'metal', rotulo: 'Metal', valor: somaDe('metal'), casas: 2, unidade: 'toneladas', icone: 'mdi-cog-outline' },
+  { id: 'vidro', rotulo: 'Vidro', valor: somaDe('vidro'), casas: 2, unidade: 'toneladas', icone: 'mdi-glass-fragile' },
 ]);
 
 /* ---------- filtro ---------- */
@@ -167,63 +171,28 @@ function alternarExpandida(id: string) {
 }
 
 const TOM_DO_STATUS: Record<StatusDaNota, string> = {
-  Aprovado: 'aprovado',
-  Inconsistente: 'inconsistente',
-  Enviado: 'enviado',
-  'Em análise': 'analise',
+  Aprovado: 'verde',
+  Inconsistente: 'cinza',
+  Enviado: 'amarelo',
+  'Em análise': 'azul',
 };
 
 /* ---------- menu de ações da nota ---------- */
 
-const menuAberto = ref<string | null>(null);
-const acoesDa = (n: NotaDoVerificador) => {
-  const lista: { id: 'motivo' | 'relatorio'; rotulo: string; icone: string }[] = [];
+const acoesDa = (n: NotaDoVerificador): AcaoDaLinha[] => {
+  const lista: AcaoDaLinha[] = [];
   if (n.status === 'Inconsistente') lista.push({ id: 'motivo', rotulo: 'Visualizar motivo(s)', icone: 'mdi-magnify' });
   // retorno da Sarah, 07/12: no lugar de "Desvincular do relatório", só na nota vinculada
   if (n.relatorioId) lista.push({ id: 'relatorio', rotulo: 'Ver relatório', icone: 'mdi-file-document-outline' });
   return lista;
 };
-function abrirMenu(id: string) {
-  menuAberto.value = menuAberto.value === id ? null : id;
-  if (menuAberto.value) void nextTick(() => document.querySelector<HTMLElement>(`#vx-menu-${id} [role="menuitem"]`)?.focus());
-}
-function fecharMenu(devolverFoco = true) {
-  const id = menuAberto.value;
-  menuAberto.value = null;
-  if (devolverFoco && id) document.getElementById(`vx-acoes-${id}`)?.focus();
-}
-function escolher(n: NotaDoVerificador, acao: 'motivo' | 'relatorio') {
-  fecharMenu(false);
+function escolher(n: NotaDoVerificador, acao: string) {
   if (acao === 'motivo') motivoDe.value = n;
   else void router.push(`/verificador/relatorios/${n.relatorioId}`);
 }
-function teclasDoMenu(ev: KeyboardEvent) {
-  const itens = [...((ev.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="menuitem"]'))];
-  const atual = itens.indexOf(document.activeElement as HTMLElement);
-  if (ev.key === 'Escape') {
-    ev.preventDefault();
-    fecharMenu();
-  } else if (ev.key === 'ArrowDown') {
-    ev.preventDefault();
-    itens[(atual + 1) % itens.length]?.focus();
-  } else if (ev.key === 'ArrowUp') {
-    ev.preventDefault();
-    itens[(atual - 1 + itens.length) % itens.length]?.focus();
-  } else if (ev.key === 'Tab') {
-    fecharMenu(false);
-  }
-}
-function cliqueFora(ev: MouseEvent) {
-  if (!menuAberto.value) return;
-  const alvo = ev.target as HTMLElement;
-  if (!alvo.closest('.vx-menu') && !alvo.closest('.vx-tabela__acoes-botao')) fecharMenu(false);
-}
-onMounted(() => document.addEventListener('mousedown', cliqueFora));
-onBeforeUnmount(() => document.removeEventListener('mousedown', cliqueFora));
 
 /* ---------- janelas ---------- */
 
-const avisoDe = ref<NotaDoVerificador | null>(null);
 const motivoDe = ref<NotaDoVerificador | null>(null);
 const vinculando = ref(false);
 const excluindo = ref(false);
@@ -236,6 +205,11 @@ function anunciar(texto: string) {
   window.setTimeout(() => {
     if (aviso.value === texto) aviso.value = '';
   }, 6000);
+}
+
+/** Na janela de vínculo, a nota retirada também sai da seleção da listagem. */
+function tirarDaSelecao(id: string) {
+  selecionadas.value = selecionadas.value.filter((x) => x !== id);
 }
 
 function vincular(relatorioId: string) {
@@ -281,6 +255,9 @@ function excluirNota(id: string) {
   store.excluir([id]);
   idsDaJanela.value = idsDaJanela.value.filter((x) => x !== id);
 }
+/** A ordem em que a linha entra: as com aviso primeiro, e dentro de cada grupo de cima para baixo. */
+const ordemDaLinha = (n: NotaDoVerificador, i: number) => ({ '--ordem': (n.aviso ? 1.5 : 4) + Math.min(i, 9) * 0.25 });
+
 let anexos = 0;
 /** No protótipo não há arquivo de verdade: o Anexar anexa um PDF de exemplo. */
 const anexoDeExemplo = async (tipo: 'cdf' | 'mtr'): Promise<AnexoDaNota> => ({
@@ -298,27 +275,26 @@ function fecharAdicionar() {
 
 <template>
   <GestoraShell secao-ativa="Notas Fiscais" :explorador="false">
-    <h1 class="vx-titulo">Listagem de Notas Fiscais</h1>
+    <h1 class="sx-titulo rg-entra" style="--ordem: 0">Listagem de Notas Fiscais</h1>
 
-    <ul class="vx-cards" aria-label="Totais das notas fiscais">
-      <li v-for="c in CARDS" :key="c.id" class="vx-card" :class="`vx-card--${c.id}`">
-        <span class="vx-card__rotulo">{{ c.rotulo }}</span>
-        <span class="vx-card__valor">{{ c.valor }}</span>
-        <span class="vx-card__unidade">{{ c.unidade }}</span>
-        <v-icon :icon="c.icone" size="28" class="vx-card__icone" aria-hidden="true" />
+    <ul class="sx-cards rg-entra" style="--ordem: 2" aria-label="Totais das notas fiscais">
+      <li v-for="c in CARDS" :key="c.id" class="sx-card" :class="`sx-card--${c.id}`">
+        <span class="sx-card__rotulo">{{ c.rotulo }}</span>
+        <SxNumero class="sx-card__valor" :valor="c.valor" :casas="c.casas" />
+        <span class="sx-card__unidade">{{ c.unidade }}</span>
+        <v-icon :icon="c.icone" size="32" class="sx-card__icone" aria-hidden="true" />
       </li>
     </ul>
 
-    <section class="vx-painel" aria-label="Notas fiscais">
-      <form class="vx-filtro" aria-label="Filtrar notas" @submit.prevent="filtrar">
-        <p class="vx-filtro__titulo">Filtrar por:</p>
-        <div class="vx-filtro__campos">
-          <label class="vx-campo vx-campo--chave">
-            <span class="vx-campo__rotulo">Chave de Acesso</span>
-            <input v-model="rascunho.chave" type="text" inputmode="numeric" autocomplete="off" />
+    <section class="sx-painel rg-sem-entrada" aria-label="Notas fiscais">
+      <form class="sx-filtro rg-entra" style="--ordem: 5" aria-label="Filtrar notas" @submit.prevent="filtrar">
+        <p class="sx-filtro__titulo">Filtrar por:</p>
+        <div class="sx-filtro__campos">
+          <label class="sx-campo vx-campo-chave">
+            <input v-model="rascunho.chave" type="text" inputmode="numeric" autocomplete="off" placeholder=" " />
+            <span class="sx-campo__rotulo">Chave de Acesso</span>
           </label>
-          <label class="vx-campo">
-            <span class="vx-campo__rotulo">Status</span>
+          <label class="sx-campo">
             <select v-model="rascunho.status">
               <option value="">Todos</option>
               <option>Aprovado</option>
@@ -326,46 +302,48 @@ function fecharAdicionar() {
               <option>Enviado</option>
               <option>Em análise</option>
             </select>
+            <span class="sx-campo__rotulo">Status</span>
           </label>
-          <label class="vx-campo">
-            <span class="vx-campo__rotulo">Vínculo</span>
+          <label class="sx-campo">
             <select v-model="rascunho.vinculo">
               <option value="">Todos</option>
               <option value="sim">Vinculado</option>
               <option value="nao">Não vinculado</option>
             </select>
+            <span class="sx-campo__rotulo">Vínculo</span>
           </label>
-          <label class="vx-campo">
-            <span class="vx-campo__rotulo">Nota já cadastrada</span>
+          <label class="sx-campo vx-campo-aviso">
             <select v-model="rascunho.aviso">
               <option value="">Todas</option>
-              <option value="com">Com aviso</option>
-              <option value="operador">No operador</option>
+              <option value="com">Por outro usuário (qualquer origem)</option>
               <option value="verificador">Em outro verificador</option>
+              <option value="operador">No operador</option>
             </select>
+            <span class="sx-campo__rotulo">Nota já cadastrada</span>
           </label>
-          <div class="vx-filtro__botoes">
-            <button type="submit" class="vx-botao vx-botao--primario"><v-icon icon="mdi-magnify" size="18" aria-hidden="true" />Filtrar</button>
-            <button type="button" class="vx-botao vx-botao--contorno" @click="limparFiltros">Limpar Filtros</button>
+          <div class="sx-filtro__botoes">
+            <button type="submit" class="sx-botao sx-botao--cheio"><v-icon icon="mdi-magnify" size="18" aria-hidden="true" />Filtrar</button>
+            <button type="button" class="sx-botao sx-botao--contorno" @click="limparFiltros">Limpar Filtros</button>
           </div>
         </div>
       </form>
 
-      <div v-if="faixa" class="vx-faixa" role="status">
-        <v-icon icon="mdi-alert-outline" size="22" class="vx-faixa__icone" aria-hidden="true" />
+      <div v-if="faixa" class="vx-faixa rg-entra" style="--ordem: 1" role="status">
+        <span class="vx-faixa__barra rg-barra" style="--ordem: 1" aria-hidden="true" />
+        <v-icon icon="mdi-alert-outline" size="24" class="vx-faixa__icone" aria-hidden="true" />
         <p class="vx-faixa__texto"><strong>{{ faixa.forte }}</strong> {{ faixa.resto }}</p>
         <button v-if="faixa.filtrada" type="button" class="vx-faixa__botao" @click="mostrarTodas">
-          <v-icon icon="mdi-close" size="16" aria-hidden="true" />Mostrar todas
+          <v-icon icon="mdi-close" size="18" aria-hidden="true" />Mostrar todas
         </button>
         <button v-else type="button" class="vx-faixa__botao" @click="mostrarSoEssas">
-          <v-icon icon="mdi-filter-variant" size="16" aria-hidden="true" />Mostrar só essas
+          <v-icon icon="mdi-filter-variant" size="18" aria-hidden="true" />Mostrar só essas
         </button>
       </div>
 
-      <div class="vx-tabela__rolagem">
-        <table class="vx-tabela">
-          <caption class="vx-oculto">Notas fiscais, página {{ pagina }} de {{ totalDePaginas }}</caption>
-          <thead>
+      <div class="sx-rolagem">
+        <table class="sx-tabela vx-tabela">
+          <caption class="sx-oculto">Notas fiscais, página {{ pagina }} de {{ totalDePaginas }}</caption>
+          <thead class="rg-entra" style="--ordem: 1">
             <tr>
               <th scope="col" class="vx-tabela__marca">
                 <input
@@ -376,23 +354,23 @@ function fecharAdicionar() {
                   @change="alternarPagina"
                 />
               </th>
-              <th scope="col">Chave de acesso</th>
-              <th scope="col" class="vx-centro">Status</th>
-              <th scope="col" class="vx-centro">Vínculo</th>
-              <th scope="col" class="vx-centro">Documentos</th>
-              <th scope="col" class="vx-centro">Ações</th>
-              <th scope="col"><span class="vx-oculto">Detalhes</span></th>
+              <th scope="col" class="sx-esq">Chave de acesso</th>
+              <th scope="col">Status</th>
+              <th scope="col">Vínculo</th>
+              <th scope="col">Documentos</th>
+              <th scope="col">Ações</th>
+              <th scope="col"><span class="sx-oculto">Detalhes</span></th>
             </tr>
           </thead>
-          <!-- trocar de filtro ou de página: o bloco novo entra com passagem (styles/movimento.css). Sem a saída do
-               antigo por cima: as duas listas juntas empurrariam a tabela -->
-          <tbody :key="chaveDaLista" class="rg-aparece">
-            <tr v-if="!visiveis.length">
-              <td colspan="7" class="vx-tabela__vazia">Nenhuma nota encontrada com esses filtros.</td>
+          <!-- trocar de filtro ou de página refaz o bloco: as notas novas entram com a mesma ordem, as com aviso antes -->
+          <tbody :key="chaveDaLista">
+            <tr v-if="!visiveis.length" class="rg-aparece">
+              <td colspan="7" class="sx-tabela__vazia">Nenhuma nota encontrada com esses filtros.</td>
             </tr>
-            <template v-for="n in visiveis" :key="n.id">
-              <tr class="vx-tabela__linha" :class="{ 'vx-tabela__linha--aviso': n.aviso }">
+            <template v-for="(n, i) in visiveis" :key="n.id">
+              <tr class="rg-entra" :class="{ 'vx-linha--aviso': n.aviso }" :style="ordemDaLinha(n, i)">
                 <td class="vx-tabela__marca">
+                  <span v-if="n.aviso" class="vx-linha__barra rg-barra" aria-hidden="true" />
                   <input
                     v-model="selecionadas"
                     type="checkbox"
@@ -402,71 +380,56 @@ function fecharAdicionar() {
                     :aria-label="`Selecionar a nota ${chaveEmGrupos(n.chave)}`"
                   />
                 </td>
+                <td class="sx-esq">
+                  <span class="sx-chave">{{ chaveEmGrupos(n.chave) }}</span>
+                  <VxSelo v-if="n.aviso" class="vx-linha__selo rg-surge" :texto="SELO_DA_LISTAGEM[n.aviso]" :mensagem="mensagemNaListagem(n.aviso)" />
+                </td>
+                <td><span class="sx-status" :class="`sx-status--${TOM_DO_STATUS[n.status]}`">{{ n.status }}</span></td>
+                <td class="vx-tabela__vinculo">{{ n.relatorioId ?? '-' }}</td>
                 <td>
-                  <span class="vx-tabela__chave">{{ chaveEmGrupos(n.chave) }}</span>
-                  <VxSelo v-if="n.aviso" class="vx-tabela__selo" :texto="SELO_DA_LISTAGEM[n.aviso]" @abrir="avisoDe = n" />
-                </td>
-                <td class="vx-centro">
-                  <span class="vx-status" :class="`vx-status--${TOM_DO_STATUS[n.status]}`">{{ n.status }}</span>
-                </td>
-                <td class="vx-centro vx-tabela__vinculo">{{ n.relatorioId ?? '-' }}</td>
-                <td class="vx-centro">
                   <span v-if="n.cdf || n.mtr" class="vx-docs">
-                    <v-icon v-if="n.cdf" icon="mdi-file-certificate-outline" size="18" :title="`CDF: ${n.cdf}`" :aria-label="`CDF: ${n.cdf}`" />
-                    <v-icon v-if="n.mtr" icon="mdi-truck-outline" size="18" :title="`MTR: ${n.mtr}`" :aria-label="`MTR: ${n.mtr}`" />
+                    <v-icon v-if="n.cdf" icon="mdi-file-certificate-outline" size="20" :title="`CDF: ${n.cdf}`" :aria-label="`CDF: ${n.cdf}`" />
+                    <v-icon v-if="n.mtr" icon="mdi-truck-outline" size="20" :title="`MTR: ${n.mtr}`" :aria-label="`MTR: ${n.mtr}`" />
                   </span>
                   <template v-else>-</template>
                 </td>
-                <td class="vx-centro vx-tabela__acoes">
-                  <template v-if="acoesDa(n).length">
-                    <button
-                      :id="`vx-acoes-${n.id}`"
-                      type="button"
-                      class="vx-tabela__acoes-botao"
-                      aria-haspopup="menu"
-                      :aria-expanded="menuAberto === n.id"
-                      :aria-controls="`vx-menu-${n.id}`"
-                      :aria-label="`Ações da nota ${chaveEmGrupos(n.chave)}`"
-                      @click="abrirMenu(n.id)"
-                    >
-                      <v-icon icon="mdi-dots-vertical" size="20" aria-hidden="true" />
-                    </button>
-                    <Transition name="rg-menu">
-                    <ul
-                      v-if="menuAberto === n.id"
-                      :id="`vx-menu-${n.id}`"
-                      class="vx-menu"
-                      role="menu"
-                      :aria-label="`Ações da nota ${chaveEmGrupos(n.chave)}`"
-                      @keydown="teclasDoMenu"
-                    >
-                      <li v-for="a in acoesDa(n)" :key="a.id" role="none">
-                        <button type="button" role="menuitem" tabindex="-1" class="vx-menu__item" @click="escolher(n, a.id)">
-                          <v-icon :icon="a.icone" size="18" aria-hidden="true" />{{ a.rotulo }}
-                        </button>
-                      </li>
-                    </ul>
-                    </Transition>
-                  </template>
+                <td>
+                  <SxMenuAcoes
+                    v-if="acoesDa(n).length"
+                    :nome="`Ações da nota ${chaveEmGrupos(n.chave)}`"
+                    :acoes="acoesDa(n)"
+                    @escolher="escolher(n, $event)"
+                  />
                   <template v-else>-</template>
                 </td>
-                <td class="vx-centro">
+                <td>
                   <button
                     type="button"
-                    class="vx-tabela__expandir"
+                    class="sx-redondo vx-expandir"
                     :aria-expanded="expandidas.includes(n.id)"
                     :aria-label="`Massas da nota ${chaveEmGrupos(n.chave)}`"
                     @click="alternarExpandida(n.id)"
                   >
-                    <v-icon :icon="expandidas.includes(n.id) ? 'mdi-chevron-up' : 'mdi-chevron-down'" size="20" aria-hidden="true" />
+                    <v-icon icon="mdi-chevron-down" size="22" aria-hidden="true" />
                   </button>
                 </td>
               </tr>
-              <tr v-if="expandidas.includes(n.id)" class="vx-tabela__detalhe rg-aparece" :class="{ 'vx-tabela__linha--aviso': n.aviso }">
-                <td />
-                <td colspan="6">
-                  <span v-for="mat in MATERIAIS" :key="mat.id">{{ mat.rotulo }}: {{ n.massas[mat.id] }} · </span>
-                  <span>Documentos: {{ [n.cdf, n.mtr].filter(Boolean).join(', ') || '-' }}</span>
+              <!-- aberta, a linha continua sendo a mesma nota: a cor e a barra do aviso seguem até o fim (15/12) -->
+              <tr v-if="expandidas.includes(n.id)" class="vx-detalhe" :class="{ 'vx-linha--aviso': n.aviso }">
+                <td colspan="7" class="sx-esq">
+                  <span v-if="n.aviso" class="vx-linha__barra rg-barra" aria-hidden="true" />
+                  <div class="vx-detalhe__abre">
+                    <dl class="vx-detalhe__pares">
+                      <div v-for="(mat, m) in MATERIAIS" :key="mat.id" class="rg-surge" :style="{ '--ordem': m * 0.4 - 1.5 }">
+                        <dt>{{ mat.rotulo }}:</dt>
+                        <dd>{{ n.massas[mat.id] }}</dd>
+                      </div>
+                      <div class="rg-surge" style="--ordem: 0.5">
+                        <dt>Documentos:</dt>
+                        <dd>{{ [n.cdf, n.mtr].filter(Boolean).join(', ') || '-' }}</dd>
+                      </div>
+                    </dl>
+                  </div>
                 </td>
               </tr>
             </template>
@@ -474,8 +437,8 @@ function fecharAdicionar() {
         </table>
       </div>
 
-      <div class="vx-paginacao">
-        <label class="vx-paginacao__linhas">
+      <div class="sx-paginacao rg-entra" style="--ordem: 6">
+        <label>
           Linhas por página
           <select v-model.number="porPagina">
             <option :value="10">10</option>
@@ -484,352 +447,153 @@ function fecharAdicionar() {
           </select>
         </label>
         <span>{{ pagina }} de {{ totalDePaginas }} {{ totalDePaginas === 1 ? 'página' : 'páginas' }}</span>
-        <button type="button" class="vx-paginacao__seta" :disabled="pagina === 1" aria-label="Página anterior" @click="pagina--">
-          <v-icon icon="mdi-chevron-left" size="20" aria-hidden="true" />
-        </button>
-        <button type="button" class="vx-paginacao__seta" :disabled="pagina === totalDePaginas" aria-label="Próxima página" @click="pagina++">
-          <v-icon icon="mdi-chevron-right" size="20" aria-hidden="true" />
-        </button>
+        <span class="sx-paginacao__setas">
+          <button type="button" class="sx-redondo" :disabled="pagina === 1" aria-label="Página anterior" @click="pagina--">
+            <v-icon icon="mdi-chevron-left" size="22" aria-hidden="true" />
+          </button>
+          <button type="button" class="sx-redondo" :disabled="pagina === totalDePaginas" aria-label="Próxima página" @click="pagina++">
+            <v-icon icon="mdi-chevron-right" size="22" aria-hidden="true" />
+          </button>
+        </span>
       </div>
 
-      <div class="vx-lote">
-        <button type="button" class="vx-botao vx-botao--primario" :disabled="!selecionadas.length" @click="vinculando = true">
+      <div class="vx-lote rg-entra" style="--ordem: 6">
+        <button type="button" class="sx-botao sx-botao--cheio" :disabled="!selecionadas.length" @click="vinculando = true">
           Vincular Notas Selecionadas
         </button>
-        <button type="button" class="vx-botao vx-botao--perigo" :disabled="!selecionadas.length" @click="excluindo = true">
+        <button type="button" class="sx-botao sx-botao--perigo" :disabled="!selecionadas.length" @click="excluindo = true">
           Excluir Notas Selecionadas
         </button>
-        <button type="button" class="vx-botao vx-botao--contorno" @click="abrirAdicionar">
+        <button type="button" class="sx-botao sx-botao--contorno" @click="abrirAdicionar">
           <v-icon icon="mdi-plus" size="18" aria-hidden="true" />Cadastrar Nota
         </button>
-        <span v-if="selecionadas.length" class="vx-lote__contagem">
+        <span v-if="selecionadas.length" :key="selecionadas.length" class="vx-lote__contagem rg-aparece">
           {{ selecionadas.length }} {{ selecionadas.length === 1 ? 'nota selecionada' : 'notas selecionadas' }}
         </span>
       </div>
     </section>
 
-    <p class="vx-oculto" role="status" aria-live="polite">{{ aviso }}</p>
+    <p class="sx-oculto" role="status" aria-live="polite">{{ aviso }}</p>
     <Transition name="vx-recado">
-      <p v-if="aviso" class="vx-recado" aria-hidden="true">
+      <p v-if="aviso" class="vx-recado rg-sem-entrada" aria-hidden="true">
         <v-icon icon="mdi-check-circle" size="18" />{{ aviso }}
       </p>
     </Transition>
 
-    <!-- Nota fiscal já cadastrada (texto de 04/12, mantido pela Sarah em 08/12) -->
     <Transition name="rg-janela">
-    <VxJanelaAviso v-if="avisoDe" titulo="Nota fiscal já cadastrada" @fechar="avisoDe = null">
-      <p>{{ ORIGEM_NA_JANELA[avisoDe.aviso!] }} O sistema não informa quem cadastrou.</p>
-      <p>Se vincular, o relatório pode ficar não conforme por colidência.</p>
-      <p>Em caso de disputa, a preferência é do operador logístico. Se a nota não for sua, exclua ou desvincule do relatório.</p>
-    </VxJanelaAviso>
+      <VxJanelaAviso v-if="motivoDe" titulo="Nota fiscal inconsistente" @fechar="motivoDe = null">
+        <p>A NF não atendeu aos critérios de validação. Verifique o motivo abaixo antes de tentar novamente.</p>
+        <p class="vx-chave-na-janela">{{ chaveEmGrupos(motivoDe.chave) }}</p>
+        <p><strong>Motivo:</strong> {{ motivoDe.motivo ?? 'Rejeição: Erro não catalogado' }}</p>
+      </VxJanelaAviso>
     </Transition>
 
     <Transition name="rg-janela">
-    <VxJanelaAviso v-if="motivoDe" titulo="Nota fiscal inconsistente" @fechar="motivoDe = null">
-      <p>A NF não atendeu aos critérios de validação. Verifique o motivo abaixo antes de tentar novamente.</p>
-      <p class="vx-chave-na-janela">{{ chaveEmGrupos(motivoDe.chave) }}</p>
-      <p><strong>Motivo:</strong> {{ motivoDe.motivo ?? 'Rejeição: Erro não catalogado' }}</p>
-    </VxJanelaAviso>
+      <VxJanelaAviso v-if="excluindo" titulo="Excluir notas selecionadas" @fechar="excluindo = false">
+        <p>
+          {{ selecionadas.length === 1 ? 'A nota selecionada sai' : `As ${selecionadas.length} notas selecionadas saem` }}
+          da listagem. Não dá para desfazer.
+        </p>
+        <template #acoes>
+          <button type="button" class="sx-botao sx-botao--contorno" @click="excluindo = false">Cancelar</button>
+          <button type="button" class="sx-botao sx-botao--perigo-cheio" @click="excluirSelecionadas">Excluir</button>
+        </template>
+      </VxJanelaAviso>
     </Transition>
 
     <Transition name="rg-janela">
-    <VxJanelaAviso v-if="excluindo" titulo="Excluir notas selecionadas" @fechar="excluindo = false">
-      <p>
-        {{ selecionadas.length === 1 ? 'A nota selecionada sai' : `As ${selecionadas.length} notas selecionadas saem` }}
-        da listagem. Não dá para desfazer.
-      </p>
-      <template #acoes>
-        <button type="button" class="vx-botao vx-botao--contorno" @click="excluindo = false">Cancelar</button>
-        <button type="button" class="vx-botao vx-botao--perigo-cheio" @click="excluirSelecionadas">Excluir</button>
-      </template>
-    </VxJanelaAviso>
+      <JanelaVincular
+        v-if="vinculando"
+        :notas="notasSelecionadas"
+        @fechar="vinculando = false"
+        @retirar="tirarDaSelecao"
+        @vincular="vincular"
+      />
     </Transition>
 
     <Transition name="rg-janela">
-      <JanelaVincular v-if="vinculando" :notas="notasSelecionadas" @fechar="vinculando = false" @vincular="vincular" />
-    </Transition>
-
-    <Transition name="rg-janela">
-    <JanelaAdicionarNotas
-      v-if="adicionando"
-      :plano="PLANO_VINCULADO"
-      :notas="notasDaJanela"
-      :conferir-chave="store.situacaoDaChave"
-      :adicionar="adicionarNota"
-      :salvar="salvarNota"
-      :excluir="excluirNota"
-      :escolher-arquivo="anexoDeExemplo"
-      @concluir="fecharAdicionar"
-      @fechar="fecharAdicionar"
-    />
+      <JanelaAdicionarNotas
+        v-if="adicionando"
+        :plano="PLANO_VINCULADO"
+        :notas="notasDaJanela"
+        :conferir-chave="store.situacaoDaChave"
+        :adicionar="adicionarNota"
+        :salvar="salvarNota"
+        :excluir="excluirNota"
+        :escolher-arquivo="anexoDeExemplo"
+        @concluir="fecharAdicionar"
+        @fechar="fecharAdicionar"
+      />
     </Transition>
   </GestoraShell>
 </template>
 
 <style scoped>
-.vx-titulo {
-  margin: 0;
-  font-size: 32px;
-  line-height: 40px;
-  font-weight: var(--rg-font-weight-medium);
-  letter-spacing: var(--rg-letter-spacing-tight);
-  color: var(--rg-color-text-primary);
+.vx-campo-chave {
+  flex: 1.35 1 240px;
 }
 
-/* ---------- cards ---------- */
-
-.vx-cards {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--rg-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vx-card {
-  --vx-cor: var(--rg-primitive-neutral-600);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: var(--rg-space-5) var(--rg-space-5) var(--rg-space-4);
-  border-left: 4px solid var(--vx-cor);
-  border-radius: var(--rg-radius-md);
-  background: var(--rg-color-surface-raised);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
-}
-
-.vx-card--massa { --vx-cor: var(--rg-color-action-primary); }
-.vx-card--papel { --vx-cor: var(--rg-data-material-paper); }
-.vx-card--plastico { --vx-cor: var(--rg-data-material-plastic); }
-.vx-card--metal { --vx-cor: var(--rg-data-material-metal); }
-.vx-card--vidro { --vx-cor: var(--rg-data-material-glass); }
-
-.vx-card__rotulo {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: var(--rg-font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--vx-cor);
-}
-
-.vx-card--total .vx-card__rotulo {
-  color: var(--rg-color-text-secondary);
-}
-
-.vx-card__valor {
-  overflow: hidden;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: var(--rg-font-weight-semibold);
-  color: var(--rg-color-text-primary);
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vx-card__unidade {
-  font-size: 12px;
-  color: var(--rg-color-text-muted);
-}
-
-.vx-card__icone {
-  position: absolute;
-  top: 50%;
-  right: var(--rg-space-5);
-  transform: translateY(-50%);
-  color: var(--vx-cor);
-}
-
-/* ---------- painel, filtro ---------- */
-
-.vx-painel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rg-space-4);
-  padding: var(--rg-space-6) var(--rg-space-4);
-  border-radius: var(--rg-radius-lg);
-  background: var(--rg-color-surface-raised);
-}
-
-.vx-filtro {
-  padding: var(--rg-space-5) var(--rg-space-4);
-  border-radius: var(--rg-radius-md);
-  background: var(--rg-color-surface-muted);
-}
-
-.vx-filtro__titulo {
-  margin: 0 0 var(--rg-space-4);
-  font-size: 14px;
-  font-weight: var(--rg-font-weight-medium);
-}
-
-.vx-filtro__campos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--rg-space-4) var(--rg-space-8);
-}
-
-.vx-campo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1 1 200px;
-  min-width: 0;
-}
-
-.vx-campo--chave {
-  flex-basis: 260px;
-}
-
-.vx-campo__rotulo {
-  font-size: 12px;
-  font-weight: var(--rg-font-weight-medium);
-  color: var(--rg-color-text-secondary);
-}
-
-.vx-campo input,
-.vx-campo select {
-  height: 40px;
-  padding: 0 var(--rg-space-3);
-  border: 1px solid var(--rg-primitive-neutral-500);
-  border-radius: var(--rg-radius-xs);
-  background: var(--rg-color-surface-raised);
-  font: inherit;
-  font-size: 15px;
-  color: var(--rg-color-text-primary);
-}
-
-.vx-campo input:focus-visible,
-.vx-campo select:focus-visible {
-  outline: 2px solid var(--rg-color-action-primary);
-  outline-offset: 0;
-}
-
-.vx-filtro__botoes {
-  display: flex;
-  gap: var(--rg-space-2);
-  margin-left: auto;
-}
-
-/* ---------- botões ---------- */
-
-.vx-botao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--rg-space-2);
-  height: 40px;
-  padding: 0 var(--rg-space-4);
-  border: 1px solid transparent;
-  border-radius: var(--rg-radius-xs);
-  font: inherit;
-  font-size: 14px;
-  font-weight: var(--rg-font-weight-semibold);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
-}
-
-.vx-botao:focus-visible {
-  outline: 2px solid var(--rg-color-action-primary);
-  outline-offset: 2px;
-}
-
-.vx-botao--primario {
-  background: var(--rg-color-action-primary);
-  color: var(--rg-color-text-on-brand);
-}
-
-.vx-botao--primario:hover:not(:disabled) {
-  background: var(--rg-color-action-primary-hover);
-}
-
-.vx-botao--contorno {
-  border-color: var(--rg-color-border-brand);
-  background: var(--rg-color-surface-raised);
-  color: var(--rg-color-text-brand);
-}
-
-.vx-botao--contorno:hover {
-  background: var(--rg-color-surface-brand);
-}
-
-.vx-botao--perigo {
-  border-color: var(--rg-color-feedback-danger);
-  background: var(--rg-color-surface-raised);
-  color: var(--rg-color-feedback-danger);
-}
-
-.vx-botao--perigo:hover:not(:disabled) {
-  background: var(--rg-color-feedback-danger-soft);
-}
-
-.vx-botao--perigo-cheio {
-  background: var(--rg-color-feedback-danger);
-  color: #fff;
-}
-
-.vx-botao--perigo-cheio:hover {
-  background: var(--rg-primitive-red-700);
-}
-
-.vx-botao:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.vx-campo-aviso {
+  flex: 1.6 1 300px;
 }
 
 /* ---------- faixa ---------- */
 
 .vx-faixa {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--rg-space-3);
-  padding: var(--rg-space-3) var(--rg-space-4);
-  border-left: 4px solid var(--rg-color-feedback-danger);
-  border-radius: var(--rg-radius-xs);
+  gap: 12px;
+  min-height: 60px;
+  margin: 0 0 8px;
+  padding: 12px 16px 12px 20px;
+  overflow: hidden;
+  border-radius: 6px;
   background: var(--rg-color-feedback-danger-soft);
 }
 
+.vx-faixa__barra {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--rg-color-feedback-danger);
+}
+
 .vx-faixa__icone {
+  flex: none;
   color: var(--rg-color-feedback-danger);
 }
 
 .vx-faixa__texto {
   flex: 1;
   margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--rg-color-text-primary);
+  font-size: 15px;
+  line-height: 22px;
+  color: #7f1d1d;
 }
 
 .vx-faixa__texto strong {
-  font-weight: var(--rg-font-weight-semibold);
-  color: var(--rg-primitive-red-700);
+  font-weight: 700;
 }
 
-.vx-faixa__botao {
+.vx-faixa .vx-faixa__botao {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 36px;
-  padding: 0 var(--rg-space-4);
-  border: 1px solid var(--rg-color-feedback-danger);
-  border-radius: var(--rg-radius-xs);
-  background: var(--rg-color-surface-raised);
+  padding: 0 16px;
+  border: 1px solid var(--rg-primitive-red-700);
+  border-radius: 4px;
+  background: none;
   font: inherit;
   font-size: 14px;
-  font-weight: var(--rg-font-weight-medium);
+  font-weight: 500;
   color: var(--rg-primitive-red-700);
   cursor: pointer;
 }
 
-.vx-faixa__botao:hover {
+.vx-faixa .vx-faixa__botao:hover {
   background: var(--rg-primitive-red-100);
 }
 
@@ -838,241 +602,115 @@ function fecharAdicionar() {
   outline-offset: 2px;
 }
 
-/* ---------- tabela ---------- */
-
-.vx-tabela__rolagem {
-  overflow-x: auto;
-}
-
-.vx-tabela {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: collapse;
-  font-size: 14px;
-  color: var(--rg-color-text-primary);
-}
-
-.vx-tabela th {
-  height: 56px;
-  padding: 0 var(--rg-space-3);
-  border-bottom: 1px solid var(--rg-color-border-strong);
-  text-align: left;
-  font-weight: var(--rg-font-weight-medium);
-}
-
-.vx-tabela td {
-  height: 52px;
-  padding: var(--rg-space-2) var(--rg-space-3);
-  border-bottom: 1px solid var(--rg-color-border-subtle);
-}
-
-.vx-tabela .vx-centro {
-  text-align: center;
-}
+/* ---------- linhas ---------- */
 
 .vx-tabela__marca {
-  width: 44px;
+  position: relative;
+  width: 56px;
 }
 
-.vx-tabela input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--rg-color-action-primary);
-  cursor: pointer;
+.vx-tabela .vx-tabela__marca {
+  padding: 8px;
 }
 
-.vx-tabela input[type='checkbox']:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.vx-tabela__linha--aviso td {
+.vx-linha--aviso td {
   background: var(--rg-color-feedback-danger-soft);
 }
 
-.vx-tabela__linha--aviso td:first-child {
-  box-shadow: inset 4px 0 0 var(--rg-color-feedback-danger);
+.vx-tabela tr.vx-linha--aviso:not(.vx-detalhe) td {
+  height: 72px;
 }
 
-.vx-tabela__chave {
-  display: block;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.vx-linha__barra {
+  position: absolute;
+  inset: 0 auto -1px 0;
+  width: 4px;
+  background: var(--rg-color-feedback-danger);
 }
 
-.vx-tabela__selo {
+.vx-linha__selo {
+  display: flex;
   margin-top: 6px;
 }
 
 .vx-tabela__vinculo {
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
-.vx-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 12px;
-  border-radius: var(--rg-radius-pill);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.vx-status::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.vx-status--inconsistente { background: var(--rg-primitive-neutral-200); color: var(--rg-primitive-neutral-800); }
-.vx-status--enviado { background: var(--rg-primitive-amber-100); color: var(--rg-primitive-amber-700); }
-.vx-status--aprovado { background: var(--rg-color-feedback-success-soft); color: var(--rg-color-text-brand); }
-.vx-status--analise { background: var(--rg-primitive-blue-50); color: var(--rg-primitive-blue-700); }
-
 .vx-docs {
   display: inline-flex;
-  gap: var(--rg-space-2);
-  color: var(--rg-color-text-secondary);
+  gap: 8px;
+  color: var(--rg-sis-texto-cabecalho);
 }
 
-.vx-tabela__acoes {
+.vx-expandir .v-icon {
+  transition: transform var(--rg-motion-duration-base) var(--rg-motion-ease-standard);
+}
+
+.vx-expandir[aria-expanded='true'] .v-icon {
+  transform: rotate(180deg);
+}
+
+/* ---------- linha aberta ---------- */
+
+.vx-tabela .vx-detalhe td {
   position: relative;
-}
-
-.vx-tabela__acoes-botao,
-.vx-tabela__expandir {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--rg-color-text-primary);
-  cursor: pointer;
-}
-
-.vx-tabela__acoes-botao:hover,
-.vx-tabela__expandir:hover,
-.vx-tabela__acoes-botao[aria-expanded='true'] {
-  background: rgb(15 23 42 / 0.06);
-}
-
-.vx-tabela__acoes-botao:focus-visible,
-.vx-tabela__expandir:focus-visible {
-  outline: 2px solid var(--rg-color-action-primary);
-}
-
-.vx-menu {
-  position: absolute;
-  transform-origin: top right; /* abre a partir do botão (rg-menu) */
-  top: calc(100% - 6px);
-  right: 50%;
-  z-index: 20;
-  min-width: 248px;
-  margin: 0;
-  padding: var(--rg-space-2) 0;
-  border-radius: var(--rg-radius-xs);
-  background: var(--rg-color-surface-raised);
-  box-shadow: 0 8px 24px rgb(15 23 42 / 0.18);
-  list-style: none;
-  text-align: left;
-}
-
-.vx-menu__item {
-  display: flex;
-  align-items: center;
-  gap: var(--rg-space-3);
-  width: 100%;
-  height: 48px;
-  padding: 0 var(--rg-space-4);
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 15px;
-  color: var(--rg-color-text-primary);
-  cursor: pointer;
-}
-
-.vx-menu__item:hover,
-.vx-menu__item:focus-visible {
-  background: var(--rg-color-surface-muted);
-  outline: none;
-}
-
-.vx-tabela__detalhe td {
   height: auto;
-  padding-top: var(--rg-space-2);
-  padding-bottom: var(--rg-space-3);
-  font-size: 13px;
-  color: var(--rg-color-text-secondary);
+  padding: 0;
 }
 
-.vx-tabela__vazia {
-  padding: var(--rg-space-10) !important;
-  text-align: center;
-  color: var(--rg-color-text-muted);
+.vx-detalhe__abre {
+  display: grid;
+  animation: vx-abrir var(--rg-motion-duration-slow) var(--rg-motion-ease-emphasized);
 }
 
-/* ---------- paginação e lote ---------- */
+@keyframes vx-abrir {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
 
-.vx-paginacao {
+.vx-detalhe__pares {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--rg-space-5);
-  font-size: 14px;
-  font-weight: var(--rg-font-weight-medium);
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  padding: 12px 16px 12px 20px;
 }
 
-.vx-paginacao__linhas {
+.vx-detalhe__pares div {
   display: inline-flex;
-  align-items: center;
-  gap: var(--rg-space-3);
+  gap: 4px;
 }
 
-.vx-paginacao__linhas select {
-  height: 36px;
-  padding: 0 var(--rg-space-2);
-  border: none;
-  border-bottom: 1px solid var(--rg-color-border-strong);
-  background: var(--rg-color-surface-muted);
-  font: inherit;
+.vx-detalhe__pares dt {
+  font-weight: 700;
 }
 
-.vx-paginacao__seta {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
+.vx-detalhe__pares dd {
+  margin: 0;
 }
 
-.vx-paginacao__seta:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
+/* ---------- lote, recado e janelas ---------- */
 
 .vx-lote {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--rg-space-4);
+  gap: 16px;
+  padding: 16px 16px 4px;
 }
 
 .vx-lote__contagem {
   font-size: 14px;
-  color: var(--rg-color-text-secondary);
+  color: var(--rg-sis-texto-apoio);
 }
-
-/* ---------- recado e janelas ---------- */
 
 .vx-recado {
   position: fixed;
@@ -1112,49 +750,22 @@ function fecharAdicionar() {
   font-variant-numeric: tabular-nums;
 }
 
-.vx-oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-@media (max-width: 1280px) {
-  .vx-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 720px) {
-  .vx-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .vx-filtro__botoes {
-    margin-left: 0;
-  }
-
   .vx-faixa {
     flex-wrap: wrap;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .vx-recado-enter-active,
-  .vx-recado-leave-active {
-    transition: none;
+  .vx-faixa__texto {
+    flex-basis: calc(100% - 40px);
   }
-}
 
-.vx-campo select,
-.vx-paginacao__linhas select {
-  appearance: none;
-  padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  cursor: pointer;
+  .vx-faixa__botao {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .vx-lote > .sx-botao {
+    width: 100%;
+  }
 }
 </style>
