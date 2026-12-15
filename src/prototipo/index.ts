@@ -134,6 +134,8 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
 
   // 2. os cenários e as simulações pelo endereço: aplica, tira o parâmetro e segue para a tela
   router.beforeEach(async (to, from) => {
+    // a consulta pública tem os próprios estados no ?demo= (regular, pendencia...): esses passam direto
+    if (to.query.demo !== undefined && !ehCenario(to.query.demo)) return true;
     const { demo, simular, mudanca: _mudanca, tela: _tela, ...resto } = to.query;
     // o ?mudanca= e o ?tela= já foram lidos na instalação: o roteador guardou o endereço antes, então saem daqui também
     if ((_mudanca !== undefined || _tela !== undefined) && demo === undefined && simular === undefined) {

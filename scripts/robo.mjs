@@ -67,6 +67,18 @@ const ROBOS = {
       linha(estado === 'ok' && !pg.erros.length, `${id} ${estado === 'ok' ? '' : estado} ${pg.erros.join(' | ')}`);
       await fechar();
     }
+    // as pílulas que usam cenário, jornada ou a área pública: a tela abre e mostra o que precisa mostrar
+    const outros = JSON.parse(readFileSync(new URL('./enderecos-do-figma.json', import.meta.url), 'utf8'));
+    for (const [endereco, texto] of outros) {
+      const { pg, fechar } = await pagina();
+      await pg.goto(BASE + endereco, { waitUntil: 'networkidle2' });
+      const achou = await pg
+        .waitForFunction((t) => (document.body.textContent + [...document.querySelectorAll('iframe')].map((i) => i.contentDocument?.body?.textContent ?? '').join(' ')).toLowerCase().includes(t.toLowerCase()), { timeout: 10_000 }, texto)
+        .then(() => true, () => false);
+      const mesma = await pg.evaluate(() => location.pathname.toLowerCase());
+      linha(achou && mesma === endereco.split('?')[0].toLowerCase() && !pg.erros.length, `${endereco} ${achou ? '' : `não mostrou "${texto}"`} ${pg.erros.join(' | ')}`);
+      await fechar();
+    }
   },
 
   async mudancas() {
