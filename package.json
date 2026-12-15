@@ -11,7 +11,8 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "robo": "node scripts/robo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.1",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@vitejs/plugin-vue": "^5.2.1",
+    "puppeteer-core": "^26.2.0",
     "typescript": "~5.6.3",
     "vite": "^6.0.5",
     "vite-plugin-vuetify": "^2.0.4",

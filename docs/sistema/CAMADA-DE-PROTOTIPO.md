@@ -18,7 +18,7 @@ As telas (`src/pages`, `src/components`, `src/stores`, `src/router`, `src/data`)
 
 | Pasta | O que é |
 |---|---|
-| `src/prototipo/index.ts` | O ponto de entrada. Registra as rotas da camada, trata `?perfil=`, `?demo=`, `?simular=` e `?mudanca=` e monta a raiz das jornadas fora da árvore do `App.vue` |
+| `src/prototipo/index.ts` | O ponto de entrada. Registra as rotas da camada, trata `?perfil=`, `?demo=`, `?simular=`, `?mudanca=` e `?tela=` e monta a raiz das jornadas fora da árvore do `App.vue` |
 | `src/prototipo/fluxos/` | O motor das jornadas guiadas: painel sobreposto, cursor, destaque da ação, passo a passo, executar direto, velocidade. Os dados das jornadas ficam em `fluxos/dados/` |
 | `src/prototipo/simulador/` | A página `/simulador` (quem você vai ser) e `/simulador/<perfil>` (a pessoa e as tarefas do dia a dia dela, com Fazer, Assistir e Explorar livre). Desde 08/12/2026 é a entrada das jornadas: cada tarefa é uma intenção da pessoa, sem documentação. As tarefas ficam em `fluxos/dados/simulador.ts` e reaproveitam os cliques das jornadas de cada entrega |
 | `src/prototipo/entregas/` | O catálogo das entregas (`catalogo.ts`) e as páginas `/fluxos` (cards por entrega) e `/fluxos/<entrega>` (as jornadas da entrega, com o minuto da reunião e o que muda). Com `mudancas` no catálogo, a página ganha a aba **O que mudou** (o changelog por dia, `mudancas-verificador.ts`) e o realce na tela codada (`RealceDaMudanca.vue`) |
@@ -55,6 +55,7 @@ depois, com calma:
 | `?demo=<cenário>` | Leva o complemento a um ponto de partida: `enviado`, `devolvido`, `corrigido`, `proposta`, `aprovado`, `vencendo`, `regularizacao`, `atualizado-no-prazo`, `vencido`, `atualizado`. Na validade de 19/11: `vencendo` é antes de vencer (troca já aberta), `regularizacao` é vencido dentro dos 10 dias (parcialmente ativo), `atualizado-no-prazo` é o documento novo enviado nesses 10 dias, `vencido` é o bloqueio total a partir do 11º dia e `atualizado` é o documento novo enviado depois do bloqueio |
 | `?simular=analise-comecou` | A próxima gravação da edição encontra a análise já começada |
 | `?mudanca=<id>` | O Ver na tela de um registro do O que mudou: limpa o estado que o registro pede, abre a tela, faz o preparo rápido (abrir o menu, a janela...) e desenha só os destaques daquele registro, com o cartão do antes e agora no canto |
+| `?tela=<id>` | A pílula Ver no protótipo do Figma: limpa o estado, abre a tela e refaz rápido os gestos que a deixam igual ao desenho (abrir a janela, marcar as notas). Sem destaque e sem painel. Os ids estão em `src/prototipo/entregas/telas-do-figma.ts`; tela nova no Figma ganha um registro lá |
 
 Os parâmetros saem da barra de endereço depois de aplicados.
 

@@ -24,6 +24,7 @@ Hoje o repo tem duas frentes: a **landing pública** (`/`, `/consulta`, `/aprese
 pnpm dev        # http://localhost:5173
 pnpm typecheck  # vue-tsc --noEmit — rodar antes de dar qualquer coisa por pronta
 pnpm build      # typecheck + build de produção
+pnpm robo       # os robôs que usam o protótipo como a pessoa usaria (com o pnpm dev aberto); ver scripts/robo.mjs
 ```
 
 ---
@@ -106,6 +107,24 @@ Mapa Figma → código usado na área gestora:
 
 ---
 
+## Área logada: a cara do sistema
+
+Desde 15/12/2026 a área logada é igual ao sistema em homologação (prints de 04/12 e vídeo da reunião de 14/12): topo
+verde de 64px com a logo branca, menu de 256px que recolhe para uma trilha de 72px, Roboto Flex, os verdes e os status
+de lá. As janelas novas (Adicionar notas, as duas de Vincular) usam Inter, a letra da biblioteca.
+
+- **Tokens:** `--rg-sis-*` (`design-system/tokens/sistema.css`), só para a área logada.
+- **Peças:** classes globais `sx-*` (`styles/sistema.css`: cabeçalho, abas de ano, cards, filtro, campo com rótulo na
+  borda, botões, tabela, status, menu, paginação) e `vj-*` (`styles/janela.css`). Componentes em `components/sistema/`.
+  Tela nova da área logada começa por elas.
+- **Movimento** (`styles/movimento.css`): `.rg-entra` com `--ordem` diz em que ordem cada bloco chega. Primeiro o que
+  pede atitude (aviso, nota com problema, relatório não finalizado), depois os totais, por último filtro e botões. Quem
+  pede menos movimento vê tudo de uma vez.
+- **Aviso de nota já cadastrada:** dica ao passar o mouse, com o foco ou com um toque (`VxSelo`), exceção pedida pela
+  SIC à regra do popover por clique. A dica aceita o mouse em cima, fecha com Esc e não some sozinha (WCAG 1.4.13).
+- **Ilustrativo, não visto no sistema:** a etapa Revisar e Finalizar de Incluir Relatório; a lista com certificados e o
+  cadastro de certificado não foram desenhados. Os dashboards da gestora e da Administração guardam os dados de agosto.
+
 ## Área da Entidade Gestora
 
 ```
@@ -117,6 +136,9 @@ Mapa Figma → código usado na área gestora:
 /verificador/notas-fiscais        listagem de notas, com o aviso de nota já cadastrada e a janela Adicionar notas
 /verificador/relatorios           listagem de relatórios
 /verificador/relatorios/:id       resumo do relatório, com o selo de nota usada em outro relatório
+/verificador/relatorios/:id/editar  Incluir Relatório em três etapas, com o vínculo de notas pela chave
+/operador/dashboard, /notas-fiscais, /certificados, /saldo   depois do cadastro aprovado (`?demo=aprovado` em /operador)
+/gestora/relatorios, /admin/relatorios                        e /:id/situacao, as não conformidades (mesma tela)
 ```
 
 O guard é **por perfil**: sem perfil na store volta para `/entrar` com `?destino=`, e perfil
@@ -181,7 +203,7 @@ quebrar, e foi decidido em código:
 |---|---|
 | ≥ 1440 | Conteúdo **ocupa a largura toda**, do recuo depois do menu até o recuo da direita. Nada de travar numa largura fixa e centralizar: com margem grande dos dois lados a tela parece que não foi feita sob medida (e num 4K seria pior) |
 | ≤ 1120 | A coluna lateral desce e os dois cards de prazo dividem a linha |
-| ≤ 1023 | Menu vira **trilha de ícones** (72px), rótulos só no `title` |
+| ≤ 1023 | O menu já abre como **trilha de ícones** (72px), rótulos só no `title`; o botão do topo abre e fecha em qualquer largura |
 | ≤ 720 | Cabeçalho empilha, seletor de ano ocupa a largura toda, link da linha desce |
 
 O que cresce com a tela grande, sempre com a medida do frame de 1440 como piso: recuo
