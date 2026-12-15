@@ -75,6 +75,12 @@ nesta rodada:
 | `src/stores/complemento.ts`, `soDocumentos` e `problemas` | A conferência só em Documentos, proposta em 13/11 | Virou regra em 16/11 (PR #48): `soDocumentos` nasce ligado em todo o protótipo e dado errado se aponta com "Apontar problema" no bloco. O ramo da conferência campo a campo segue no código, desligado |
 | `src/pages/OperadorNotasFiscaisPage.vue` e `OperadorSaldoPage.vue` | Notas Fiscais e Saldo do operador, criadas em 26/11 só para mostrar o que fica suspenso e o que segue no período parcialmente ativo | Não têm referência no sistema: são ilustrativas. Vale só a regra (incluir nota nova fica suspenso, transferir crédito segue liberado), não a tela |
 
+## Tela sem print do sistema
+
+A tela que não veio de print entra em `src/prototipo/provisorias/telas.ts`, com o que já existe no sistema e o que foi
+montado por nós. A etiqueta "Tela provisória" aparece sozinha no pé da tela. No Figma, a mesma etiqueta vai na legenda
+(componente Tela provisória, página 04). Chegou o print, a tela é refeita por ele e o registro sai.
+
 ## Como acrescentar uma entrega
 
 1. Um item em `src/prototipo/entregas/catalogo.ts`, com as linhas, o minuto e a frase do que muda.
