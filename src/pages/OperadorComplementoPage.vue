@@ -32,6 +32,10 @@
  * vermelho com o prazo, troca aberta, sem nota fiscal nova); bloqueio total no
  * 11º dia, com o menu inerte além da Minha Conta.
  *
+ * Termo de autodeclaração e responsabilidade (SEMAD, 09 e 16/12/2026): com tudo preenchido, Enviar cadastro abre o
+ * termo; a pessoa lê, marca que concorda e só então o cadastro vai. O reenvio do corrigido pede o aceite de novo,
+ * porque leva informação e documento novos (leitura nossa, a confirmar com a SEMAD).
+ *
  * Figma: arquivo `Recicla Goiás - Figma`, página `Complemento de Cadastro -
  * Operador Logístico`, seção `Setembro 2026 · Recicla Goiás · Complemento de
  * cadastro do Operador Logístico`.
@@ -47,12 +51,14 @@ import EtapaDocumentos from '@/components/operador/EtapaDocumentos.vue';
 import EtapaEstrutura from '@/components/operador/EtapaEstrutura.vue';
 import EtapaOperacao from '@/components/operador/EtapaOperacao.vue';
 import EtapaRevisao from '@/components/operador/EtapaRevisao.vue';
+import JanelaTermo from '@/components/operador/JanelaTermo.vue';
 import OxAviso from '@/components/operador/OxAviso.vue';
 import OxAvisoDaValidade from '@/components/operador/OxAvisoDaValidade.vue';
 import OxOpcao from '@/components/operador/OxOpcao.vue';
 import RgButton from '@/components/RgButton.vue';
 import { ETAPAS } from '@/data/mocks/operador';
 import { menuDoOperadorAprovado } from '@/data/mocks/sessao';
+import { TERMO_COOPERATIVAS } from '@/data/mocks/termo-operador';
 import { useComplementoStore } from '@/stores/complemento';
 
 const router = useRouter();
@@ -108,7 +114,7 @@ const resumoCorrecao = computed(() => {
 });
 
 // ---- janelas ----
-type Janela = 'falta' | 'confirmar' | 'analise-comecou' | null;
+type Janela = 'falta' | 'termo' | 'analise-comecou' | null;
 const janela = ref<Janela>(null);
 const janelaEl = ref<HTMLElement | null>(null);
 watch(janela, async (j) => {
@@ -130,7 +136,7 @@ const tituloFalta = computed(() => {
 });
 
 function pedirEnvio() {
-  janela.value = !complemento.emCorrecao && complemento.faltando.length ? 'falta' : 'confirmar';
+  janela.value = !complemento.emCorrecao && complemento.faltando.length ? 'falta' : 'termo';
 }
 
 function irParaOQueFalta() {
@@ -139,10 +145,11 @@ function irParaOQueFalta() {
   window.scrollTo({ top: 0 });
 }
 
+/** O termo foi lido e aceito: o cadastro vai para a análise. */
 function confirmarEnvio() {
   const reenvio = complemento.emCorrecao;
-  if (reenvio) complemento.reenviar();
-  else complemento.enviar();
+  if (reenvio) complemento.reenviar(true);
+  else complemento.enviar(true);
   janela.value = null;
   recemEnviado.value = reenvio ? 'reenviado' : 'enviado';
   window.scrollTo({ top: 0 });
@@ -338,7 +345,7 @@ function cancelar() {
             Ir para a revisão
           </RgButton>
           <RgButton v-else-if="!ultimaEtapa" variant="primary" @click="complemento.avancar()">Salvar e avançar</RgButton>
-          <RgButton v-else variant="primary" :disabled="!complemento.podeEnviar" @click="pedirEnvio">
+          <RgButton v-else variant="primary" @click="pedirEnvio">
             {{ complemento.emCorrecao ? 'Reenviar para análise' : 'Enviar cadastro' }}
           </RgButton>
         </template>
@@ -346,7 +353,14 @@ function cancelar() {
     </template>
 
     <Transition name="rg-janela">
-    <div v-if="janela" class="ox-veu" @click.self="fecharJanela" @keydown.esc="fecharJanela">
+    <JanelaTermo
+      v-if="janela === 'termo'"
+      :termo="TERMO_COOPERATIVAS"
+      :reenvio="complemento.emCorrecao"
+      @fechar="janela = null"
+      @aceitar="confirmarEnvio"
+    />
+    <div v-else-if="janela" class="ox-veu" @click.self="fecharJanela" @keydown.esc="fecharJanela">
       <div
         ref="janelaEl"
         class="ox-janela"
@@ -371,22 +385,6 @@ function cancelar() {
           <div class="ox-janela__acoes">
             <RgButton variant="outline" @click="janela = null">Fechar</RgButton>
             <RgButton variant="primary" @click="irParaOQueFalta">Ir para a etapa</RgButton>
-          </div>
-        </template>
-
-        <template v-else-if="janela === 'confirmar'">
-          <h2 id="ox-janela-titulo" class="ox-janela__titulo">
-            {{ complemento.emCorrecao ? 'Reenviar o cadastro para análise?' : 'Enviar o cadastro para análise?' }}
-          </h2>
-          <p id="ox-janela-texto" class="ox-janela__texto">
-            Enquanto a análise não começar, você ainda pode corrigir pelo Editar de cada etapa. Quando a análise
-            começar, o cadastro fica só para consulta.
-          </p>
-          <div class="ox-janela__acoes">
-            <RgButton variant="outline" @click="janela = null">Voltar e revisar</RgButton>
-            <RgButton variant="primary" @click="confirmarEnvio">
-              {{ complemento.emCorrecao ? 'Reenviar para análise' : 'Enviar para análise' }}
-            </RgButton>
           </div>
         </template>
 

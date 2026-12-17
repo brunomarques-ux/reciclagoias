@@ -8,11 +8,15 @@
  * desativado. Abre com o primeiro bloco expandido; cada bloco tem o Editar que
  * leva à etapa, enquanto a edição for permitida.
  *
+ * Enviado o cadastro, a lista termina com o termo aceito: quando foi e o Ver termo, para reler (17/12/2026).
+ *
  * Figma: seção do operador, L2·2, L2·4, L3·4, L7·1 e L8·2.
  */
 import { computed, ref } from 'vue';
 
+import JanelaTermo from '@/components/operador/JanelaTermo.vue';
 import { DOCUMENTOS_EXIGIDOS } from '@/data/mocks/operador';
+import { TERMO_COOPERATIVAS } from '@/data/mocks/termo-operador';
 import { useComplementoStore } from '@/stores/complemento';
 
 const props = withDefaults(defineProps<{ editavel?: boolean; aberto?: number }>(), {
@@ -94,6 +98,9 @@ const blocos = computed<Bloco[]>(() => [
 
 const arquivoDe = (id: string) => c.arquivoNovo(id) ?? c.formulario.documentos[id]?.arquivo ?? 'Não anexado';
 /** Na correção, só a etapa com devolução leva o Editar. */
+/** Antes do envio (ou do reenvio) o aceite ainda vai ser dado: a linha do termo só aparece depois. */
+const aceite = computed(() => (c.situacao === 'preenchendo' || c.situacao === 'devolvido' ? null : c.aceiteDoTermo));
+const lendoTermo = ref(false);
 const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido' || c.devolvidosNaEtapa(n).length > 0);
 </script>
 
@@ -158,7 +165,24 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
         </section>
       </div>
     </li>
+
+    <li v-if="aceite" class="ox-vis__bloco">
+      <div class="ox-vis__cabeca">
+        <span class="ox-vis__marca" aria-hidden="true"><v-icon icon="mdi-check" size="15" /></span>
+        <p class="ox-vis__termo">
+          <span class="ox-vis__titulo">{{ TERMO_COOPERATIVAS.titulo }}</span>
+          <span class="ox-vis__resumo">Aceito em {{ aceite.em }}</span>
+        </p>
+        <button type="button" class="ox-vis__editar" aria-haspopup="dialog" @click="lendoTermo = true">Ver termo</button>
+      </div>
+    </li>
   </ul>
+
+  <Teleport to="body">
+    <Transition name="rg-janela">
+      <JanelaTermo v-if="lendoTermo && aceite" :termo="TERMO_COOPERATIVAS" :aceito-em="aceite.em" @fechar="lendoTermo = false" />
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -218,6 +242,15 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
   font-family: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.ox-vis__termo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
 }
 
 .ox-vis__titulo {
@@ -393,6 +426,15 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
 
   .ox-vis__cabeca {
     flex-wrap: wrap;
+  }
+
+  /* o nome do termo é comprido: o Ver termo desce para a linha de baixo, alinhado ao texto */
+  .ox-vis__termo {
+    flex-basis: calc(100% - 44px);
+  }
+
+  .ox-vis__termo + .ox-vis__editar {
+    margin: calc(-1 * var(--rg-space-2)) 0 0 calc(44px - var(--rg-space-2));
   }
 }
 </style>
