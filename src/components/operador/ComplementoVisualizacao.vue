@@ -16,7 +16,6 @@ import { computed, ref } from 'vue';
 
 import JanelaTermo from '@/components/operador/JanelaTermo.vue';
 import { DOCUMENTOS_EXIGIDOS } from '@/data/mocks/operador';
-import { TERMO_COOPERATIVAS } from '@/data/mocks/termo-operador';
 import { useComplementoStore } from '@/stores/complemento';
 
 const props = withDefaults(defineProps<{ editavel?: boolean; aberto?: number }>(), {
@@ -170,7 +169,7 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
       <div class="ox-vis__cabeca">
         <span class="ox-vis__marca" aria-hidden="true"><v-icon icon="mdi-check" size="15" /></span>
         <p class="ox-vis__termo">
-          <span class="ox-vis__titulo">{{ TERMO_COOPERATIVAS.titulo }}</span>
+          <span class="ox-vis__titulo">{{ c.termo?.titulo }}</span>
           <span class="ox-vis__resumo">Aceito em {{ aceite.em }}</span>
         </p>
         <button type="button" class="ox-vis__editar" aria-haspopup="dialog" @click="lendoTermo = true">Ver termo</button>
@@ -180,7 +179,13 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
 
   <Teleport to="body">
     <Transition name="rg-janela">
-      <JanelaTermo v-if="lendoTermo && aceite" :termo="TERMO_COOPERATIVAS" :aceito-em="aceite.em" @fechar="lendoTermo = false" />
+      <JanelaTermo
+        v-if="lendoTermo && aceite && c.termo"
+        :termo="c.termo"
+        :aceito-em="aceite.em"
+        :declaracao="aceite.declaracao"
+        @fechar="lendoTermo = false"
+      />
     </Transition>
   </Teleport>
 </template>

@@ -8,6 +8,7 @@
 // decisões de 04/12 e o retorno de 07/12; j08dez, a janela Adicionar nota; base, as réplicas do sistema. As telas do
 // operador e da administração não precisam de registro aqui: abrem pelos cenários que já existem (`?demo=`).
 import type { PerfilId } from '@/data/mocks/sessao';
+import type { Cenario } from '../cenarios/complemento';
 import type { Acao, Alvo } from '../fluxos/tipos';
 
 export interface TelaDoFigma {
@@ -15,6 +16,8 @@ export interface TelaDoFigma {
   perfil: PerfilId;
   limpar: string[];
   preparo: Acao[];
+  /** Ponto de partida (o mesmo do ?demo=), para a tela que não parte do zero. */
+  demo?: Cenario;
 }
 
 const NOTAS = '/verificador/notas-fiscais';
@@ -74,6 +77,23 @@ const ATE_AS_NOTAS: Acao = { tipo: 'rolar', alvo: { papel: 'heading', nome: 'Lis
 const MENU_DA_ENVIADA = botao(`Ações da nota ${C.enviada}`);
 const DOZE_CHAVES = Array.from({ length: 12 }, (_, i) => `5226 1108 4512 3700 0141 5500 1000 02${String(10 + i)} 0057 1190 ${2300 + i * 7}`);
 
+/* ---------- o termo do operador, variantes de 17/12 ---------- */
+
+const ANALISE = '/admin/cadastros/OPL-2026-00184';
+const JANELA_DO_TERMO: Alvo = { papel: 'dialog', nome: 'Termo de autodeclaração' };
+const doTermo = (demo: Cenario, preparo: Acao[], rota = '/operador'): TelaDoFigma => ({
+  rota,
+  perfil: rota === ANALISE ? 'admin' : 'operador',
+  limpar: ['rg:complemento:*'],
+  demo,
+  preparo,
+});
+const ABRIR_O_TERMO = botao('Enviar cadastro');
+const VER_O_TERMO = botao('Ver termo');
+const ABRIR_O_REGISTRO = botao('Expandir Termo de autodeclaração');
+const noTermo = (nome: string, texto: string): Acao => ({ tipo: 'digitar', alvo: { papel: 'textbox', nome, dentro: JANELA_DO_TERMO }, texto });
+const QUEM_DECLARA = [noTermo('Nome do representante legal', 'Helena Prado Martins'), noTermo('CPF', '111.444.777-35')];
+
 export const TELAS_DO_FIGMA: Record<string, TelaDoFigma> = {
   // Operador: o termo aberto antes do envio (SEMAD, 16/12)
   'operador-termo': {
@@ -87,6 +107,24 @@ export const TELAS_DO_FIGMA: Record<string, TelaDoFigma> = {
       botao('Enviar cadastro'),
     ],
   },
+
+  // Variantes do termo, 17/12: com a identificação de quem declara, e o termo na análise do Admin
+  'termo-dados-1': doTermo('pronto-com-dados', [ABRIR_O_TERMO]),
+  'termo-dados-2': doTermo('pronto-com-dados', [
+    ABRIR_O_TERMO,
+    { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA_DO_TERMO } },
+  ]),
+  'termo-dados-3': doTermo('pronto-com-dados', [
+    ABRIR_O_TERMO,
+    ...QUEM_DECLARA,
+    { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'Li e concordo com os termos', dentro: JANELA_DO_TERMO } },
+  ]),
+  'termo-dados-4': doTermo('enviado-com-dados', [VER_O_TERMO]),
+  'termo-admin-1': doTermo('enviado', [], ANALISE),
+  'termo-admin-2': doTermo('enviado', [ABRIR_O_REGISTRO], ANALISE),
+  'termo-admin-3': doTermo('enviado', [VER_O_TERMO], ANALISE),
+  'termo-admin-4': doTermo('enviado-com-dados', [ABRIR_O_REGISTRO], ANALISE),
+  'termo-admin-5': doTermo('enviado-com-dados', [VER_O_TERMO], ANALISE),
 
   // Réplicas do sistema (6605:1170)
   'base-1': tela(NOTAS),

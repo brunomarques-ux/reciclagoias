@@ -269,6 +269,57 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
     ],
   },
   {
+    id: 'operador-termo-com-identificacao',
+    bloco: 'operador',
+    tipo: 'alternativo',
+    titulo: 'Termo com a identificação de quem declara',
+    apresentacao:
+      'Variante à espera da confirmação da SIC. O termo abre com a frase do documento da SEMAD: organização, CNPJ e endereço vêm do cadastro, e a pessoa informa o nome e o CPF do representante legal.',
+    regras: [
+      { ref: 'Documento da SEMAD, 14/12', texto: 'A abertura traz nome e CPF do representante, organização, CNPJ e endereço.' },
+      { ref: 'Desenvolvimento, 17/12', texto: 'O sistema não tem os dados do representante legal.' },
+    ],
+    inicio: { rota: '/operador?demo=pronto-com-dados', perfil: 'operador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Clique em Enviar cadastro.',
+        observar: 'A organização, o CNPJ e o endereço já estão no texto. Faltam o nome e o CPF.',
+        acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' }],
+      },
+      {
+        fazer: 'Sem preencher nada, clique em Enviar para análise.',
+        observar: 'Cada campo diz o que falta e o cadastro continua aqui.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+          { tipo: 'olhar', alvo: { texto: 'Informe o nome do representante legal' }, rotulo: 'O que falta' },
+        ],
+      },
+      {
+        fazer: 'Informe o nome e o CPF do representante legal.',
+        observar: 'A frase de abertura se completa enquanto você digita.',
+        acoes: [
+          { tipo: 'digitar', alvo: { papel: 'textbox', nome: 'Nome do representante legal', dentro: JANELA }, texto: 'Helena Prado Martins', rotulo: 'Nome do representante' },
+          { tipo: 'digitar', alvo: { papel: 'textbox', nome: 'CPF', dentro: JANELA }, texto: '111.444.777-35', rotulo: 'CPF' },
+        ],
+      },
+      {
+        fazer: 'Marque que leu e concorda e envie.',
+        acoes: [
+          LI_E_CONCORDO,
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+        ],
+      },
+      {
+        fazer: 'No fim do cadastro, clique em Ver termo.',
+        observar: 'O termo aceito abre com a identificação preenchida.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ver termo' }, rotulo: 'Clique em Ver termo' },
+          { tipo: 'olhar', alvo: { texto: 'Helena Prado Martins' }, rotulo: 'Quem declarou' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'operador-analise-comecou-na-edicao',
     bloco: 'operador',
     tipo: 'excecao',
