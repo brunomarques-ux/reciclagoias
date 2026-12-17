@@ -75,6 +75,19 @@ const MENU_DA_ENVIADA = botao(`Ações da nota ${C.enviada}`);
 const DOZE_CHAVES = Array.from({ length: 12 }, (_, i) => `5226 1108 4512 3700 0141 5500 1000 02${String(10 + i)} 0057 1190 ${2300 + i * 7}`);
 
 export const TELAS_DO_FIGMA: Record<string, TelaDoFigma> = {
+  // Operador: o termo aberto antes do envio (SEMAD, 16/12)
+  'operador-termo': {
+    rota: '/operador',
+    perfil: 'operador',
+    limpar: ['rg:complemento:*'],
+    preparo: [
+      botao('Estrutura e capacidade'),
+      { tipo: 'digitar', alvo: { papel: 'textbox', nome: 'Capacidade de beneficiamento' }, texto: '8 toneladas por mês' },
+      botao('Revisão e envio'),
+      botao('Enviar cadastro'),
+    ],
+  },
+
   // Réplicas do sistema (6605:1170)
   'base-1': tela(NOTAS),
   'base-2': tela(NOTAS, [botao(`Massas da nota ${C.enviada}`), MENU_DA_ENVIADA]),

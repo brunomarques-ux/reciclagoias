@@ -13,6 +13,7 @@ import { cadastroDeExemplo, DOCUMENTOS_EXIGIDOS, VALIDADE_DEMO } from '@/data/mo
 import { CHAVE_COMPLEMENTO, useComplementoStore, type StoreDoCadastro } from '@/stores/complemento';
 
 /**
+ * - pronto: tudo preenchido, na revisão, antes do envio (17/12/2026, para mostrar o termo).
  * - enviado: tudo preenchido e enviado em 01/09.
  * - devolvido: a análise devolveu o telefone e o alvará.
  * - corrigido: o operador corrigiu os dois e reenviou.
@@ -27,7 +28,7 @@ import { CHAVE_COMPLEMENTO, useComplementoStore, type StoreDoCadastro } from '@/
  * - atualizado-no-prazo: o documento novo foi enviado dentro dos 10 dias e espera a conferência.
  */
 export const CENARIOS = [
-  'enviado', 'devolvido', 'corrigido', 'proposta', 'aprovado', 'vencendo', 'regularizacao', 'atualizado-no-prazo',
+  'pronto', 'enviado', 'devolvido', 'corrigido', 'proposta', 'aprovado', 'vencendo', 'regularizacao', 'atualizado-no-prazo',
   'vencido', 'atualizado',
 ] as const;
 export type Cenario = (typeof CENARIOS)[number];
@@ -56,8 +57,13 @@ export async function aplicarCenario(pinia: Pinia, nome: Cenario): Promise<void>
 
 function montar(c: StoreDoCadastro, nome: Cenario): void {
   c.formulario.capacidadeVidro = '8 toneladas por mês';
-  c.enviar();
+  if (nome === 'pronto') {
+    c.etapa = 5;
+    return;
+  }
+  c.enviar(true);
   c.dataEnvio = '01/09/2026, às 10h12';
+  c.aceiteDoTermo!.em = c.dataEnvio;
   c.historico[0]!.data = c.dataEnvio;
   if (nome === 'enviado') return;
 
@@ -124,7 +130,7 @@ function montar(c: StoreDoCadastro, nome: Cenario): void {
 
   c.formulario.telefone = '(62) 3555-0198';
   c.corrigidos.alvara = true;
-  c.reenviar();
+  c.reenviar(true);
 }
 
 // ── os cadastros de exemplo da fila do Admin (16/11/2026) ─────────────────────────────────────────
@@ -146,6 +152,7 @@ export function semearExemplo(c: StoreDoCadastro, protocolo: string): void {
   if (ex.situacao !== 'atualizado') c.relogio = null;
   if (ex.situacao === 'atualizado') return; // as datas da história da validade já vêm do cenário
   c.dataEnvio = `${ex.enviado}, às 10h12`;
+  if (c.aceiteDoTermo) c.aceiteDoTermo.em = c.dataEnvio;
   if (ex.analista && c.analista) c.analista = ex.analista;
 }
 

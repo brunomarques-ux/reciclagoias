@@ -4,7 +4,7 @@
 // Um fluxo por linha da seção do operador no Figma (arquivo Recicla Goiás - Figma, página Complemento de Cadastro -
 // Operador Logístico), na rodada da planning de 16/10 fechada em 18/10. O estado do complemento vive na chave
 // rg:complemento:v2; cada fluxo limpa e parte de um cenário conhecido (?demo= da store complemento).
-import type { Alvo, BlocoDeFluxos, Fluxo } from '../tipos';
+import type { Acao, Alvo, BlocoDeFluxos, Fluxo } from '../tipos';
 
 export const BLOCO_OPERADOR: BlocoDeFluxos = {
   id: 'operador',
@@ -15,6 +15,7 @@ export const BLOCO_OPERADOR: BlocoDeFluxos = {
 const LIMPAR = ['rg:complemento:*'];
 const AVANCAR: Alvo = { papel: 'button', nome: 'Salvar e avançar', exato: true };
 const JANELA: Alvo = { papel: 'dialog', nome: '' };
+const LI_E_CONCORDO: Acao = { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'Li e concordo com os termos', dentro: JANELA }, rotulo: 'Marque que leu e concorda' };
 
 /** Na ordem em que aparecem na página /fluxos (dentro do bloco, os principais e alternativos vêm antes das exceções). */
 export const FLUXOS_OPERADOR: Fluxo[] = [
@@ -30,6 +31,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       { ref: 'Planning 16/10', texto: 'Sem o documento, anexa o protocolo ou uma justificativa e explica na observação.' },
       { ref: 'Planning 16/10', texto: 'Salvamento por etapa: avançar é livre, só o envio trava.' },
       { ref: 'Decisão 18/10', texto: 'A revisão é visualização em acordeão, rótulo e valor, nunca campo desativado.' },
+      { ref: 'SEMAD 16/12', texto: 'Antes do envio, a pessoa lê o termo de autodeclaração e responsabilidade, marca que concorda e confirma.' },
     ],
     inicio: { rota: '/operador', perfil: 'operador', limpar: LIMPAR },
     passos: [
@@ -71,9 +73,13 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Na janela, clique em Enviar para análise.',
-        observar: 'Com tudo preenchido, a janela só confirma e lembra que dá para corrigir até a análise começar.',
-        acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' }],
+        fazer: 'Leia o termo, marque que concorda e clique em Enviar para análise.',
+        observar: 'Com tudo preenchido, o termo abre antes do envio. Sem marcar, o cadastro não vai.',
+        acoes: [
+          { tipo: 'olhar', alvo: { papel: 'region', nome: 'Texto do termo' }, rotulo: 'O termo inteiro, para ler' },
+          LI_E_CONCORDO,
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+        ],
       },
       {
         fazer: 'Veja o cadastro enviado.',
@@ -81,6 +87,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         acoes: [
           { tipo: 'olhar', alvo: { texto: 'Cadastro enviado para análise' }, rotulo: 'Confirmação do envio' },
           { tipo: 'olhar', alvo: { papel: 'button', nome: 'Editar Dados gerais' }, rotulo: 'Ainda dá para editar' },
+          { tipo: 'olhar', alvo: { papel: 'button', nome: 'Ver termo' }, rotulo: 'O termo aceito, para reler' },
         ],
       },
     ],
@@ -156,9 +163,10 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Clique em Reenviar para análise e confirme na janela.',
+        fazer: 'Clique em Reenviar para análise, marque que leu e concorda com o termo e confirme.',
         acoes: [
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Reenviar para análise' }, rotulo: 'Clique em Reenviar' },
+          LI_E_CONCORDO,
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Reenviar para análise', dentro: JANELA }, rotulo: 'Confirme o reenvio' },
         ],
       },
@@ -209,10 +217,53 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Clique em Enviar cadastro e confirme na janela.',
+        fazer: 'Clique em Enviar cadastro, marque que leu e concorda com o termo e confirme.',
         acoes: [
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' },
+          LI_E_CONCORDO,
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'operador-envio-sem-concordar',
+    bloco: 'operador',
+    tipo: 'excecao',
+    titulo: 'Envio sem concordar com o termo',
+    apresentacao:
+      'Com tudo preenchido, o termo abre antes do envio. Quem tenta enviar sem marcar que concorda recebe o aviso do que falta, e o cadastro não vai.',
+    regras: [
+      { ref: 'SEMAD 16/12', texto: 'Sem concordar com o termo, o cadastro não é enviado.' },
+      { ref: 'SEMAD 16/12', texto: 'Basta marcar e confirmar. Nada de digitar uma palavra ou assinar.' },
+    ],
+    inicio: { rota: '/operador?demo=pronto', perfil: 'operador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Clique em Enviar cadastro.',
+        acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' }],
+      },
+      {
+        fazer: 'Sem marcar nada, clique em Enviar para análise.',
+        observar: 'A mensagem aparece embaixo da caixinha e o cadastro continua aqui.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+          { tipo: 'olhar', alvo: { texto: 'Para enviar o cadastro, marque que leu' }, rotulo: 'O que falta' },
+        ],
+      },
+      {
+        fazer: 'Marque que leu e concorda e envie.',
+        acoes: [
+          LI_E_CONCORDO,
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+        ],
+      },
+      {
+        fazer: 'No fim do cadastro, clique em Ver termo.',
+        observar: 'O termo aceito fica guardado, com o dia e a hora.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ver termo' }, rotulo: 'Clique em Ver termo' },
+          { tipo: 'olhar', alvo: { papel: 'dialog', nome: 'Termo de autodeclaração' }, rotulo: 'Só para leitura' },
         ],
       },
     ],

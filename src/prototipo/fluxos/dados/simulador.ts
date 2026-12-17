@@ -221,7 +221,7 @@ const OPERADOR: Fluxo[] = [
       1: { observar: 'Cada documento já está anexado, um por linha.' },
       2: { observar: null },
       4: { observar: 'A revisão mostra cada etapa, com Editar para voltar a ela.' },
-      5: { observar: 'A janela confirma o envio e lembra que dá para corrigir até a análise começar.' },
+      5: { observar: 'O termo abre antes do envio. Sem marcar que concorda, o cadastro não vai.' },
       6: { observar: 'O cadastro está Enviado. Enquanto a análise não começa, cada bloco ainda tem Editar.' },
     },
   }),
@@ -274,6 +274,14 @@ const OPERADOR: Fluxo[] = [
       2: { observar: 'A janela diz qual campo falta e em qual etapa, e não envia.' },
       3: { observar: 'O campo aparece em vermelho, com o que preencher.' },
     },
+  }),
+  aPartirDe('operador-envio-sem-concordar', {
+    id: 'sim-operador-termo',
+    bloco: 'sim-operador',
+    momento: 'imprevisto',
+    titulo: 'Tentei enviar sem concordar com o termo',
+    apresentacao: 'Quero enviar logo o cadastro e passo direto pelo termo.',
+    resultado: 'O sistema pede para marcar que você leu e concorda, e o termo fica guardado para reler.',
   }),
   aPartirDe('operador-analise-comecou-na-edicao', {
     id: 'sim-operador-analise-comecou',
