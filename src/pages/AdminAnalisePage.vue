@@ -17,6 +17,8 @@
  *   dados e os demais documentos chegam conferidos; aprovar devolve o cadastro a Aprovado.
  * - L4 (`6507:4845` e seguintes), PROPOSTA para a SEMAD: com `soDocumentos` ligado, os
  *   blocos de dados ficam em leitura (`AxEtapaLeitura`) e a contagem fala só de documentos.
+ *
+ * 17/12/2026: a lista de dados termina com o termo aceito pelo operador (`AxTermo`), só para consulta.
  */
 import { computed, ref, provide } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -26,6 +28,7 @@ import AxDocumentoConferencia from '@/components/admin/AxDocumentoConferencia.vu
 import AxEtapaLeitura from '@/components/admin/AxEtapaLeitura.vue';
 import AxHistorico from '@/components/admin/AxHistorico.vue';
 import AxJanela from '@/components/admin/AxJanela.vue';
+import AxTermo from '@/components/admin/AxTermo.vue';
 import GestoraShell from '@/components/gestora/GestoraShell.vue';
 import RgButton from '@/components/RgButton.vue';
 import { DOCUMENTOS_EXIGIDOS, ETAPAS, ROTULO_TIPO } from '@/data/mocks/operador';
@@ -289,6 +292,7 @@ function aprovar() {
             :aberta-inicial="n === 1"
             :leitura="leitura || c.revalidacao"
           />
+          <AxTermo />
         </div>
       </section>
 

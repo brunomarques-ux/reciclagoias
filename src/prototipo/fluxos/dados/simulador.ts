@@ -346,6 +346,14 @@ const ADMIN: Fluxo[] = [
       2: { observar: 'Fechar volta para a análise.' },
     },
   }),
+  aPartirDe('admin-ver-termo', {
+    id: 'sim-admin-termo',
+    bloco: 'sim-admin',
+    momento: 'dia-a-dia',
+    titulo: 'Quero saber se o operador aceitou o termo',
+    apresentacao: 'Antes de analisar, quero ver quando a Recicla Cerrado aceitou o termo e o que ele diz.',
+    resultado: 'Você vê quando e por quem o termo foi aceito, e lê o texto.',
+  }),
   aPartirDe('validade-19nov-l4-admin', {
     id: 'sim-admin-documento-novo',
     bloco: 'sim-admin',

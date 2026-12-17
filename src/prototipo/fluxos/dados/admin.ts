@@ -174,6 +174,43 @@ export const FLUXOS_ADMIN: Fluxo[] = [
     ],
   },
   {
+    id: 'admin-ver-termo',
+    bloco: 'admin',
+    tipo: 'alternativo',
+    titulo: 'Consultar o termo aceito',
+    apresentacao: 'A lista de dados do cadastro termina com o termo: quando foi aceito, o registro do aceite e o texto, só para leitura.',
+    regras: [
+      { ref: 'Desenvolvimento, 17/12', texto: 'O Admin precisa ver a confirmação do termo.' },
+      { ref: 'Desenvolvimento, 16/12', texto: 'Com o aceite, o sistema guarda a conta, o CPF vinculado, o e-mail, o IP, a data e a hora.' },
+    ],
+    inicio: { rota: '/admin/cadastros?demo=enviado', perfil: 'admin', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Abra o menu da linha da Recicla Cerrado e clique em Visualizar.',
+        acoes: [
+          { tipo: 'clicar', alvo: MENU_DA_LINHA, rotulo: 'Abra o menu da linha' },
+          { tipo: 'clicar', alvo: { papel: 'menuitem', nome: 'Visualizar' }, rotulo: 'Clique em Visualizar' },
+        ],
+      },
+      {
+        fazer: 'Abra a linha do termo de autodeclaração.',
+        observar: 'Fechada, ela já mostra o dia e a hora do aceite. Aberta, mostra quem aceitou.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Expandir Termo de autodeclaração' }, rotulo: 'Abra a linha do termo' },
+          { tipo: 'olhar', alvo: { texto: 'Endereço IP' }, rotulo: 'O registro do aceite' },
+        ],
+      },
+      {
+        fazer: 'Clique em Ver termo.',
+        observar: 'É o mesmo texto que o operador leu, só para leitura.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ver termo' }, rotulo: 'Clique em Ver termo' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Fechar', exato: true, dentro: JANELA }, rotulo: 'Clique em Fechar' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'admin-salvar-sem-descricao',
     bloco: 'admin',
     tipo: 'excecao',
