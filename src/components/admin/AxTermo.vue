@@ -22,11 +22,9 @@ const lendo = ref(false);
 const registro = computed<{ rotulo: string; valor: string; detalhe?: string }[]>(() => {
   const a = c.aceiteDoTermo;
   if (!a) return [];
-  const conta = { rotulo: 'Conta que aceitou', valor: a.conta };
   return [
-    ...(a.declaracao
-      ? [{ rotulo: 'Representante legal', valor: a.declaracao.nome, detalhe: `CPF ${a.declaracao.cpf}` }, conta]
-      : [conta, { rotulo: 'CPF vinculado à conta', valor: a.cpfDaConta }]),
+    { rotulo: 'Conta que aceitou', valor: a.conta },
+    { rotulo: 'CPF vinculado à conta', valor: a.cpfDaConta },
     { rotulo: 'Endereço IP', valor: a.ip },
     { rotulo: 'Versão do termo', valor: a.versao },
   ];
@@ -74,7 +72,6 @@ const registro = computed<{ rotulo: string; valor: string; detalhe?: string }[]>
           v-if="lendo"
           :termo="c.termo"
           :aceito-em="c.aceiteDoTermo.em"
-          :declaracao="c.aceiteDoTermo.declaracao"
           @fechar="lendo = false"
         />
       </Transition>

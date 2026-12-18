@@ -15,8 +15,6 @@ import { CHAVE_COMPLEMENTO, useComplementoStore, type StoreDoCadastro } from '@/
 /**
  * - pronto: tudo preenchido, na revisão, antes do envio (17/12/2026, para mostrar o termo).
  * - enviado: tudo preenchido e enviado em 01/09.
- * - pronto-com-dados e enviado-com-dados: os mesmos dois, com o termo que abre pela identificação de quem declara
- *   (17/12/2026, variante à espera da confirmação da SIC).
  * - devolvido: a análise devolveu o telefone e o alvará.
  * - corrigido: o operador corrigiu os dois e reenviou.
  * Planning de 13/11/2026:
@@ -31,7 +29,7 @@ import { CHAVE_COMPLEMENTO, useComplementoStore, type StoreDoCadastro } from '@/
  */
 export const CENARIOS = [
   'pronto', 'enviado', 'devolvido', 'corrigido', 'proposta', 'aprovado', 'vencendo', 'regularizacao', 'atualizado-no-prazo',
-  'vencido', 'atualizado', 'pronto-com-dados', 'enviado-com-dados',
+  'vencido', 'atualizado',
 ] as const;
 export type Cenario = (typeof CENARIOS)[number];
 
@@ -57,21 +55,17 @@ export async function aplicarCenario(pinia: Pinia, nome: Cenario): Promise<void>
   await nextTick(); // a store grava no sessionStorage antes de a tela (ou a recarga) ler
 }
 
-/** Representante inventado, no formato real. */
-const REPRESENTANTE = { nome: 'Helena Prado Martins', cpf: '111.444.777-35' };
-
 function montar(c: StoreDoCadastro, nome: Cenario): void {
   c.formulario.capacidadeVidro = '8 toneladas por mês';
-  c.termoComDados = nome === 'pronto-com-dados' || nome === 'enviado-com-dados';
-  if (nome === 'pronto' || nome === 'pronto-com-dados') {
+  if (nome === 'pronto') {
     c.etapa = 5;
     return;
   }
-  c.enviar(true, REPRESENTANTE);
+  c.enviar(true);
   c.dataEnvio = '01/09/2026, às 10h12';
   if (c.aceiteDoTermo) c.aceiteDoTermo.em = c.dataEnvio;
   c.historico[0]!.data = c.dataEnvio;
-  if (nome === 'enviado' || nome === 'enviado-com-dados') return;
+  if (nome === 'enviado') return;
 
   if (nome === 'proposta') {
     c.soDocumentos = true;

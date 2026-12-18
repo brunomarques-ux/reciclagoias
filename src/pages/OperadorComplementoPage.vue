@@ -58,7 +58,7 @@ import OxOpcao from '@/components/operador/OxOpcao.vue';
 import RgButton from '@/components/RgButton.vue';
 import { ETAPAS } from '@/data/mocks/operador';
 import { menuDoOperadorAprovado } from '@/data/mocks/sessao';
-import { useComplementoStore, type Declarante } from '@/stores/complemento';
+import { useComplementoStore } from '@/stores/complemento';
 
 const router = useRouter();
 const complemento = useComplementoStore();
@@ -144,18 +144,11 @@ function irParaOQueFalta() {
   window.scrollTo({ top: 0 });
 }
 
-/** Termo com identificação: o que o cadastro já sabe. No reenvio, o nome e o CPF do último aceite já vêm preenchidos. */
-const declaracao = computed(() =>
-  complemento.termoComDados
-    ? { nome: '', cpf: '', ...complemento.aceiteDoTermo?.declaracao, ...complemento.organizacaoDoTermo }
-    : null,
-);
-
 /** O termo foi lido e aceito: o cadastro vai para a análise. */
-function confirmarEnvio(declarante?: Declarante) {
+function confirmarEnvio() {
   const reenvio = complemento.emCorrecao;
-  if (reenvio) complemento.reenviar(true, declarante);
-  else complemento.enviar(true, declarante);
+  if (reenvio) complemento.reenviar(true);
+  else complemento.enviar(true);
   janela.value = null;
   recemEnviado.value = reenvio ? 'reenviado' : 'enviado';
   window.scrollTo({ top: 0 });
@@ -363,7 +356,6 @@ function cancelar() {
       v-if="janela === 'termo' && complemento.termo"
       :termo="complemento.termo"
       :reenvio="complemento.emCorrecao"
-      :declaracao="declaracao"
       @fechar="janela = null"
       @aceitar="confirmarEnvio"
     />

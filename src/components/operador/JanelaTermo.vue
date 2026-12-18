@@ -12,30 +12,22 @@
  * - O botão de enviar não nasce apagado: clicado sem a caixinha marcada, a mensagem diz o que falta.
  * - Com `aceitoEm`, a janela é só leitura: é como a pessoa relê, depois, o que aceitou, e como o Admin lê.
  *
- * VARIANTE em aberto (17/12/2026), com `declaracao`: o termo abre com a identificação de quem declara, como no
- * documento da SEMAD. Organização, CNPJ e endereço já estão no cadastro; o nome e o CPF do representante legal não, e
- * são pedidos aqui, acima do texto. A frase se completa enquanto a pessoa digita.
- *
  * Para o desenvolvimento: com o aceite, o sistema guarda a conta, o CPF vinculado, o e-mail, o IP, a data e a hora
  * (reunião de 16/12) e a versão do texto (`termo.versao`).
  */
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 import { useJanela } from '@/composables/useJanela';
-import { aberturaPreenchida, type Declaracao, type TermoDoOperador } from '@/data/mocks/termo-operador';
-import type { Declarante } from '@/stores/complemento';
-import { cpfValido, mascararCpf } from '@/utils/cpf';
+import type { TermoDoOperador } from '@/data/mocks/termo-operador';
 
-const props = defineProps<{
+defineProps<{
   termo: TermoDoOperador;
   /** O cadastro devolvido e corrigido volta para a análise: só muda o nome do botão. */
   reenvio?: boolean;
   /** Data do aceite: a janela abre só para leitura. */
   aceitoEm?: string | null;
-  /** Termo com identificação: o que já se sabe de quem declara. Sem isto, o termo abre direto no "Declaro". */
-  declaracao?: Declaracao | null;
 }>();
-const emit = defineEmits<{ (e: 'fechar'): void; (e: 'aceitar', declarante?: Declarante): void }>();
+const emit = defineEmits<{ (e: 'fechar'): void; (e: 'aceitar'): void }>();
 
 const { janela, teclas } = useJanela(() => emit('fechar'));
 
@@ -47,35 +39,12 @@ function marcar() {
   concordo.value = !concordo.value;
   falta.value = false;
 }
-
-// ---- quem declara ----
-const declarante = reactive<Declarante>({ nome: props.declaracao?.nome ?? '', cpf: props.declaracao?.cpf ?? '' });
-const erros = reactive({ nome: '', cpf: '' });
-const campoNome = ref<HTMLInputElement | null>(null);
-const campoCpf = ref<HTMLInputElement | null>(null);
-const abertura = computed(() => (props.declaracao ? aberturaPreenchida(props.termo, { ...props.declaracao, ...declarante }) : null));
-
-function digitarCpf(ev: Event) {
-  const alvo = ev.target as HTMLInputElement;
-  declarante.cpf = alvo.value = mascararCpf(alvo.value);
-  erros.cpf = '';
-}
-/** O CPF errado avisa ao sair do campo; o vazio, só ao tentar enviar. */
-function conferirCpf() {
-  if (declarante.cpf && !cpfValido(declarante.cpf)) erros.cpf = 'CPF inválido. Confira os números.';
-}
-
 function confirmar() {
-  falta.value = !concordo.value;
-  if (props.declaracao) {
-    erros.nome = declarante.nome.trim() ? '' : 'Informe o nome do representante legal.';
-    erros.cpf = declarante.cpf ? '' : 'Informe o CPF.';
-    conferirCpf();
+  if (concordo.value) emit('aceitar');
+  else {
+    falta.value = true;
+    caixa.value?.focus();
   }
-  if (erros.nome) campoNome.value?.focus();
-  else if (erros.cpf) campoCpf.value?.focus();
-  else if (falta.value) caixa.value?.focus();
-  else emit('aceitar', props.declaracao ? { nome: declarante.nome.trim(), cpf: declarante.cpf } : undefined);
 }
 
 /* A sombra no pé do texto avisa que o termo continua; some quando a leitura chega ao fim. */
@@ -106,50 +75,9 @@ onBeforeUnmount(() => vigia?.disconnect());
         </button>
       </header>
 
-      <div v-if="declaracao && !aceitoEm" class="vj__area jt__quem" role="group" aria-label="Representante legal">
-        <div class="vj-campo">
-          <label class="vj-campo__rotulo" for="jt-nome">Nome do representante legal</label>
-          <input
-            id="jt-nome"
-            ref="campoNome"
-            v-model="declarante.nome"
-            type="text"
-            autocomplete="name"
-            required
-            :aria-invalid="!!erros.nome || undefined"
-            aria-describedby="jt-nome-erro"
-            @input="erros.nome = ''"
-          />
-          <p id="jt-nome-erro" class="jt__falta" role="alert">{{ erros.nome }}</p>
-        </div>
-        <div class="vj-campo">
-          <label class="vj-campo__rotulo" for="jt-cpf">CPF</label>
-          <input
-            id="jt-cpf"
-            ref="campoCpf"
-            :value="declarante.cpf"
-            type="text"
-            inputmode="numeric"
-            placeholder="000.000.000-00"
-            required
-            :aria-invalid="!!erros.cpf || undefined"
-            aria-describedby="jt-cpf-erro"
-            @input="digitarCpf"
-            @blur="conferirCpf"
-          />
-          <p id="jt-cpf-erro" class="jt__falta" role="alert">{{ erros.cpf }}</p>
-        </div>
-      </div>
-
       <div class="jt__leitura" :class="{ 'jt__leitura--continua': continua }">
         <div ref="texto" class="jt__texto" role="region" aria-label="Texto do termo" tabindex="0" @scroll.passive="medir">
-          <p v-if="abertura">
-            <template v-for="(p, i) in abertura" :key="i">
-              <span v-if="p.dado" class="jt__dado" :class="{ 'jt__dado--falta': p.falta }">{{ p.texto }}</span>
-              <template v-else>{{ p.texto }}</template>
-            </template>
-          </p>
-          <p v-else>{{ termo.abertura }}</p>
+          <p>{{ termo.abertura }}</p>
           <ol>
             <li v-for="item in termo.itens" :key="item">{{ item }}</li>
           </ol>
@@ -252,37 +180,6 @@ onBeforeUnmount(() => vigia?.disconnect());
   margin: 0;
 }
 
-.jt > .jt__quem {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 16px;
-}
-
-/* O lugar da mensagem existe desde o começo, para o leitor de tela; vazio, não ocupa o espaço entre as linhas. */
-.jt__quem .jt__falta {
-  margin-top: -6px;
-}
-
-.jt__quem .jt__falta:not(:empty) {
-  margin-top: 0;
-}
-
-.jt__quem [aria-invalid='true']:focus-visible {
-  border-color: var(--rg-color-feedback-danger);
-  outline-color: var(--rg-color-feedback-danger);
-}
-
-.jt__dado {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.jt__dado--falta {
-  border-bottom: 1px dashed var(--rg-primitive-neutral-500);
-  font-weight: 400;
-  color: var(--rg-color-text-muted);
-}
-
 .jt__texto ol {
   display: flex;
   flex-direction: column;
@@ -382,12 +279,6 @@ onBeforeUnmount(() => vigia?.disconnect());
   }
 
   .jt__texto {
-    padding: 16px;
-  }
-
-  .jt > .jt__quem {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
     padding: 16px;
   }
 

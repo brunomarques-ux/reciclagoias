@@ -63,7 +63,7 @@ import {
   type MotivoAnalise,
   type Opcao,
 } from '@/data/mocks/operador';
-import { termoDaOrganizacao, type Declaracao } from '@/data/mocks/termo-operador';
+import { termoDaOrganizacao } from '@/data/mocks/termo-operador';
 
 export const CHAVE_COMPLEMENTO = 'rg:complemento:v2';
 
@@ -228,12 +228,7 @@ export interface AceiteDoTermo {
   conta: string;
   cpfDaConta: string;
   ip: string;
-  /** Só no termo com identificação: a frase de abertura como a pessoa a leu, congelada no aceite. */
-  declaracao: Declaracao | null;
 }
-
-/** Quem declara, no termo com identificação: os dois dados que o cadastro não tem. */
-export type Declarante = Pick<Declaracao, 'nome' | 'cpf'>;
 
 interface PacoteSalvo {
   etapa: number;
@@ -241,7 +236,6 @@ interface PacoteSalvo {
   formulario: FormularioComplemento;
   dataEnvio: string | null;
   aceiteDoTermo?: AceiteDoTermo | null;
-  termoComDados?: boolean;
   reenvio: boolean;
   analista: string | null;
   devolvidos: Record<string, string>;
@@ -370,11 +364,6 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
   const dataEnvio = ref<string | null>(salvo?.dataEnvio ?? null);
   /** O último aceite do termo. Todo envio para a análise pede um, inclusive o reenvio do corrigido. */
   const aceiteDoTermo = ref<AceiteDoTermo | null>(salvo?.aceiteDoTermo ?? null);
-  /**
-   * O termo abre com a identificação de quem declara? Em aberto (17/12/2026): a SEMAD disse que podia sair, o
-   * desenvolvimento pediu de volta e a SIC vai confirmar. Enquanto isso, vale sem; o cenário do protótipo liga.
-   */
-  const termoComDados = ref(salvo?.termoComDados ?? false);
   const reenvio = ref(salvo?.reenvio ?? false);
   const analista = ref<string | null>(salvo?.analista ?? null);
   /** Pendências da última devolução, por id de campo ou de documento, com o motivo. */
@@ -413,7 +402,6 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
       formulario,
       dataEnvio: dataEnvio.value,
       aceiteDoTermo: aceiteDoTermo.value,
-      termoComDados: termoComDados.value,
       reenvio: reenvio.value,
       analista: analista.value,
       devolvidos,
@@ -438,7 +426,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
   }
   watch(
     [
-      etapa, situacao, formulario, dataEnvio, aceiteDoTermo, termoComDados, reenvio, analista, devolvidos, corrigidos, conferenciaCampos, conferencia,
+      etapa, situacao, formulario, dataEnvio, aceiteDoTermo, reenvio, analista, devolvidos, corrigidos, conferenciaCampos, conferencia,
       historico, vencimento, troca, revalidacao, relogio, soDocumentos, problemas, compartilhaMassa,
     ],
     persistir,
@@ -749,28 +737,17 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
   // ---- envio e reenvio ----
   const termo = termoDaOrganizacao(identidade.tipoOrganizacao);
 
-  /** O que o cadastro já sabe da frase de abertura. O endereço é o da etapa Dados gerais. */
-  const organizacaoDoTermo = computed(() => {
-    const { logradouro, numero, municipio, estado, cep } = formulario;
-    return {
-      organizacao: identidade.razaoSocial,
-      cnpj: identidade.cnpj,
-      endereco: `${logradouro}, ${numero}, ${municipio}, ${estado}, CEP ${cep}`,
-    };
-  });
-
-  function registrarAceite(em: string, declarante?: Declarante) {
+  function registrarAceite(em: string) {
     if (!termo) return;
-    const declaracao = termoComDados.value && declarante ? { ...declarante, ...organizacaoDoTermo.value } : null;
-    aceiteDoTermo.value = { em, versao: termo.versao, conta: identidade.email, ...REGISTRO_DEMO, declaracao };
+    aceiteDoTermo.value = { em, versao: termo.versao, conta: identidade.email, ...REGISTRO_DEMO };
   }
 
   /** Ler e concordar com o termo é a última coisa antes do envio (SEMAD, 09 e 16/12/2026). Sem isso, nada é enviado. */
-  function enviar(concordouComOTermo: boolean, declarante?: Declarante) {
-    if (faltando.value.length || !concordouComOTermo || (termoComDados.value && !declarante)) return;
+  function enviar(concordouComOTermo: boolean) {
+    if (faltando.value.length || !concordouComOTermo) return;
     situacao.value = 'enviado';
     dataEnvio.value = quando();
-    registrarAceite(dataEnvio.value, declarante);
+    registrarAceite(dataEnvio.value);
     camposEmErro.value = [];
     historico.unshift({
       data: dataEnvio.value,
@@ -780,8 +757,8 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     });
   }
 
-  function reenviar(concordouComOTermo: boolean, declarante?: Declarante) {
-    if (faltaCorrigir.value.length || !concordouComOTermo || (termoComDados.value && !declarante)) return;
+  function reenviar(concordouComOTermo: boolean) {
+    if (faltaCorrigir.value.length || !concordouComOTermo) return;
     const n = idsDevolvidos.value.length;
     // A correção vira o dado do cadastro: o arquivo novo entra no lugar do recusado.
     for (const id of idsDevolvidos.value) {
@@ -791,7 +768,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     reenvio.value = true;
     analista.value = null;
     dataEnvio.value = quando();
-    registrarAceite(dataEnvio.value, declarante);
+    registrarAceite(dataEnvio.value);
     historico.unshift({
       data: dataEnvio.value,
       titulo: 'Reenviado pelo operador',
@@ -1120,8 +1097,6 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     campoEmErro,
     irParaOQueFalta,
     termo,
-    termoComDados,
-    organizacaoDoTermo,
     aceiteDoTermo,
     enviar,
     reenviar,
