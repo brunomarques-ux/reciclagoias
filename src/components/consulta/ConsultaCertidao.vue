@@ -19,7 +19,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import RgButton from '@/components/RgButton.vue';
 import { useToast } from '@/composables/useToast';
-import { onlyDigits, type ConsultaEmpresa } from '@/data/mocks/consulta';
+import { limparCnpj, type ConsultaEmpresa } from '@/data/mocks/consulta';
 
 const props = defineProps<{
   /** Controla a visibilidade (fica montado pra animar abrir E fechar). */
@@ -40,7 +40,7 @@ const paperRef = ref<HTMLElement | null>(null);
 const downloading = ref(false);
 
 function nomeArquivo() {
-  const cnpj = onlyDigits(props.empresa.cnpj);
+  const cnpj = limparCnpj(props.empresa.cnpj);
   return isRegular()
     ? `certidao-situacao-cadastral-${cnpj}.pdf`
     : `relatorio-de-pendencias-${cnpj}.pdf`;

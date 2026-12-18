@@ -5,6 +5,7 @@
 //   3. mudanças   abre cada registro do O que mudou e confere se todos os destaques aparecem
 //   4. larguras   abre as telas da área logada no celular, no tablet e em 1440 e acusa o que estoura para o lado
 //   5. teclado    tira uma nota, desfaz e fecha a janela sem usar o mouse
+//   6. cnpj       consulta pública com o CNPJ de letras e números, digitado no teclado como a pessoa digitaria
 //
 // Um só: `pnpm robo telas`. Outro endereço: `pnpm robo tarefas http://localhost:4173`. Usa o Chrome instalado na máquina,
 // sem janela. O caminho pode vir na variável CHROME.
@@ -145,6 +146,27 @@ const ROBOS = {
     await pg.keyboard.press('Escape');
     await esperar(500);
     linha(!(await pg.$('.vx-dica')), 'Esc fecha a dica');
+    await fechar();
+  },
+
+  async cnpj() {
+    const { pg, fechar } = await pagina({ width: 390, height: 844 });
+    await pg.goto(`${BASE}/consulta`, { waitUntil: 'networkidle2' });
+    const campo = await pg.waitForSelector('#cx-cnpj');
+    linha((await campo.evaluate((i) => i.inputMode)) === 'text', 'o celular abre o teclado com letras');
+    await campo.type('a7k3m2p90001ab24', { delay: 20 });
+    const valor = await campo.evaluate((i) => i.value);
+    linha(valor === 'A7.K3M.2P9/0001-24', `a letra vira maiúscula, a máscara se aplica e letra não entra nos dígitos finais (${valor})`);
+    await pg.click('.cx-busca__card button[type=submit]');
+    await esperar(300);
+    const dica = await pg.$eval('.cx-busca__hint', (p) => p.textContent).catch(() => '');
+    linha(dica.includes('robô'), 'com o CNPJ completo, a próxima checagem é o captcha');
+    await pg.click('.cx-captcha');
+    await esperar(1500);
+    await pg.click('.cx-busca__card button[type=submit]');
+    const achou = await pg.waitForFunction(() => document.body.innerText.includes('RECICLA SERRA DOURADA'), { timeout: 20_000 }).catch(() => null);
+    linha(!!achou, 'a consulta acha a empresa do CNPJ com letras');
+    linha(pg.erros.length === 0, `sem erro na página${pg.erros.length ? ': ' + pg.erros[0] : ''}`);
     await fechar();
   },
 };

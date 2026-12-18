@@ -130,11 +130,11 @@ flowchart TD
 | Estado | Quando ocorre | UI mostrada | Componente fonte |
 |---|---|---|---|
 | **Form em branco** | Entrada na rota | Pill "CONSULTA PÚBLICA", título com accent verde, card 560px: label + input CNPJ com máscara progressiva `00.000.000/0000-00` + captcha mock + CTA "Consultar situação". Abaixo: linha de confiança (escudo), pill-link "Recebeu uma certidão? Valide o documento" e link de autodeclaração | `components/consulta/ConsultaBusca.vue` |
-| **CNPJ incompleto no submit** | `onlyDigits(cnpj).length < 14` | Card treme (shake 0.4s) + hint vermelho "Digite o CNPJ completo (14 dígitos)." | `ConsultaBusca.vue` |
+| **CNPJ incompleto no submit** | `limparCnpj(cnpj).length < 14` | Card treme (shake 0.4s) + hint vermelho "Digite o CNPJ completo, com os 14 caracteres." | `ConsultaBusca.vue` |
 | **Captcha não marcado no submit** | `captchaState !== 'done'` | Card treme + hint "Confirme que você não é um robô." | `ConsultaBusca.vue` |
 | **Captcha verificando** | Click no box "Não sou um robô" | Checkbox vira spinner por ~900ms | `ConsultaBusca.vue` |
 | **Captcha ok** | Após o delay | Check verde com pop (scale 0.7→1.12→1) | `ConsultaBusca.vue` |
-| **Máscara em digitação** | A cada input | Pontos/barra/hífen aplicados progressivamente; só dígitos aceitos; limite 14 | `maskCnpj()` em `data/mocks/consulta.ts` |
+| **Máscara em digitação** | A cada input | Pontos/barra/hífen aplicados progressivamente; CNPJ alfanumérico: letra ou número nas 12 primeiras posições (letra vira maiúscula), só número nas 2 últimas; limite 14. Teclado de texto no celular (`inputmode="text"`, `autocapitalize="characters"`) | `maskCnpj()` em `data/mocks/consulta.ts` |
 
 ### 2.2 Varredura — estado in-place de `/consulta`
 
@@ -218,7 +218,7 @@ flowchart TD
 
 | Situação | Mensagem | Onde |
 |---|---|---|
-| CNPJ incompleto | "Digite o CNPJ completo (14 dígitos)." | hint no card de busca (`role="alert"`) |
+| CNPJ incompleto | "Digite o CNPJ completo, com os 14 caracteres." | hint no card de busca (`role="alert"`) |
 | Captcha vazio | "Confirme que você não é um robô." | hint no card de busca |
 | Código curto | "Informe o código completo impresso no documento." | hint no card de validação |
 | Confiança (busca) | "Consulta gratuita e oficial. Nenhum dado é armazenado." | abaixo do card |
@@ -240,9 +240,9 @@ Condicionais que o front precisa preservar quando substituir o mock por backend 
 
 | Regra | Helper | Resultado | Onde é usada |
 |---|---|---|---|
-| **Busca por CNPJ** | `findEmpresaByCnpj(cnpj)` | `ConsultaEmpresa \| null` (null = não encontrado). Compara só dígitos, aceita qualquer formatação | `ConsultaPage.iniciarConsulta()` |
-| **Máscara progressiva** | `maskCnpj(value)` | Aplica `00.000.000/0000-00` conforme digita; corta em 14 dígitos | input da busca |
-| **Só dígitos** | `onlyDigits(value)` | Remove tudo que não é número | validação e comparação |
+| **Busca por CNPJ** | `findEmpresaByCnpj(cnpj)` | `ConsultaEmpresa \| null` (null = não encontrado). Compara só letras e números, em maiúscula; aceita qualquer formatação | `ConsultaPage.iniciarConsulta()` |
+| **Máscara progressiva** | `maskCnpj(value)` | Aplica `00.000.000/0000-00` conforme digita, com letras ou números; corta em 14 caracteres (via `caracteresDoCnpj`) | input da busca |
+| **Sem pontuação** | `limparCnpj(value)` | Deixa só letras e números, em maiúscula | validação e comparação |
 | **Estado do resultado** | `empresa?.status ?? 'nao-encontrado'` | `'regular' \| 'pendencia' \| 'nao-encontrado'` | `ConsultaPage.resultado` (computed) |
 
 > 📌 **No backend real:** a consulta deve resolver ANTES da varredura terminar (a varredura é encenação do tempo de resposta). Se a API responder rápido, a animação segura o ritmo; se demorar mais que o ciclo, a etapa 4 fica em active-loop até resolver (**a barra nunca chega a 100% antes da resposta**, pra não prometer resultado que ainda não veio).
@@ -317,7 +317,8 @@ Definidos em `src/data/mocks/consulta.ts`:
 |---|---|---|
 | CNPJ `12.345.678/0001-90` | 🟢 **Regular** | EMBALAGENS GOIÁS INDÚSTRIA E COMÉRCIO LTDA · Goiânia/GO · código `RG-2026-4F8A-2C7B-90D1` |
 | CNPJ `98.765.432/0001-10` | 🟡 **Com pendência** | EMBALAGENS CERRADO INDÚSTRIA E COMÉRCIO LTDA · Anápolis/GO · 4 pendências · código `RG-2026-9B12-7E44-AA03` |
-| Qualquer outro CNPJ (14 dígitos) | ⬜ **Não encontrado** | — |
+| CNPJ `A7.K3M.2P9/0001-24` | 🟢 **Regular, CNPJ com letras** | RECICLA SERRA DOURADA EMBALAGENS LTDA · Aparecida de Goiânia/GO · código `RG-2026-6C3D-81F5-2E70` · `?demo=alfanumerico` |
+| Qualquer outro CNPJ (14 caracteres) | ⬜ **Não encontrado** | — |
 | Código `RG-2026-4F8A-2C7B-90D1` | 🟢 Documento autêntico | Certificado de Situação Cadastral (regular) |
 | Código `RG-2026-9B12-7E44-AA03` | 🟡 Documento autêntico | Relatório de Pendências (situação com pendência na emissão) |
 | Qualquer outro código | ⬜ Não localizado | — |
