@@ -725,7 +725,7 @@ tbody tr:hover{background:#FCFDFE}
         <div class="spec__quando"><i>Quando</i>A cada tecla</div>
       </div>
       <div class="spec__v">
-        A máscara <code>00.000.000/0000-00</code> é aplicada conforme se digita, não no fim. Só dígitos entram, e o campo trava em 14. Colar um CNPJ com pontuação diferente funciona: a função descarta tudo que não é número antes de formatar.
+        A máscara <code>00.000.000/0000-00</code> é aplicada conforme se digita, não no fim. O campo aceita o <b>CNPJ alfanumérico</b>, em vigor desde julho de 2026: nas 12 primeiras posições entra letra ou número, e a letra vira maiúscula; nas duas últimas (os dígitos verificadores) só entra número. O campo trava em 14 caracteres e abre o teclado de texto no celular. Colar um CNPJ com pontuação diferente funciona: a função descarta tudo que não é letra ou número antes de formatar. O CNPJ só com números continua valendo do mesmo jeito.
         <div class="spec__fonte"><span class="chip chip--file">maskCnpj()</span> <span class="chip chip--file">onlyDigits()</span></div>
       </div>
     </div>
@@ -738,7 +738,7 @@ tbody tr:hover{background:#FCFDFE}
       <div class="spec__v">
         Duas checagens, <b>em cascata e nesta ordem</b>: primeiro o CNPJ, depois o captcha. O card treme por 0,4s e a mensagem aparece abaixo, com <code>role="alert"</code>, então é anunciada na hora.
         <ul>
-          <li>CNPJ com menos de 14 dígitos: <span class="copy">Digite o CNPJ completo (14 dígitos).</span></li>
+          <li>CNPJ com menos de 14 caracteres: <span class="copy">Digite o CNPJ completo, com os 14 caracteres.</span></li>
           <li>CNPJ completo e captcha não marcado: <span class="copy">Confirme que você não é um robô.</span></li>
         </ul>
         Nada é enviado enquanto as duas não passarem. <b>Esse portão precisa continuar existindo</b> quando o captcha virar o de verdade.
@@ -1021,12 +1021,12 @@ tbody tr:hover{background:#FCFDFE}
     <div class="demo__grade">
       <div class="cf">
         <label class="cf__label" for="d-cnpj">CNPJ da empresa</label>
-        <input class="cf__input" id="d-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" autocomplete="off">
+        <input class="cf__input" id="d-cnpj" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="00.000.000/0000-00" autocomplete="off">
         <label class="cf__check"><input type="checkbox" id="d-cnpj-cap"> captcha marcado</label>
         <button type="button" class="cf__btn" id="d-cnpj-go">Consultar situação</button>
         <p class="cf__hint" id="d-cnpj-hint" role="alert"></p>
       </div>
-      <p class="demo__nota" style="max-width:36ch;margin-top:0">Digite qualquer coisa: só número entra, a pontuação aparece sozinha e o campo trava em 14 dígitos. Cole um CNPJ com pontuação diferente e veja que funciona.<br><br>Envie vazio para ver a primeira mensagem; complete o CNPJ e envie sem marcar o captcha para ver a segunda. A ordem das checagens importa.<br><br>Os dois CNPJs que existem na base: <code>12.345.678/0001-90</code> (regular) e <code>98.765.432/0001-10</code> (com pendência).</p>
+      <p class="demo__nota" style="max-width:36ch;margin-top:0">Digite qualquer coisa: letra e número entram, a letra vira maiúscula, a pontuação aparece sozinha e o campo trava em 14 caracteres. Nas duas últimas posições só entra número. Cole um CNPJ com pontuação diferente e veja que funciona.<br><br>Envie vazio para ver a primeira mensagem; complete o CNPJ e envie sem marcar o captcha para ver a segunda. A ordem das checagens importa.<br><br>Os três CNPJs que existem na base: <code>12.345.678/0001-90</code> (regular), <code>98.765.432/0001-10</code> (com pendência) e <code>A7.K3M.2P9/0001-24</code> (regular, com letras).</p>
     </div>
   </div>
 
@@ -1049,7 +1049,7 @@ tbody tr:hover{background:#FCFDFE}
   <h2><span class="n">10</span>Regras</h2>
   <p class="intro">O que precisa continuar verdadeiro depois que o mock der lugar aos dados reais. À direita, o alcance de cada uma: as marcadas como <b>modelo</b> não se resolvem no CSS, dependem de o dado e o servidor colaborarem.</p>
 
-  <div class="regra"><span class="regra__n">1</span><span class="regra__t">Nada é enviado antes de o <b>CNPJ ter 14 dígitos e o captcha estar marcado</b>. As duas checagens acontecem nesta ordem, e a mensagem é anunciada por leitor de tela.</span><span class="regra__o">tela</span></div>
+  <div class="regra"><span class="regra__n">1</span><span class="regra__t">Nada é enviado antes de o <b>CNPJ ter 14 caracteres e o captcha estar marcado</b>. As duas checagens acontecem nesta ordem, e a mensagem é anunciada por leitor de tela.</span><span class="regra__o">tela</span></div>
   <div class="regra"><span class="regra__n">2</span><span class="regra__t">A <b>máscara é progressiva</b> e a comparação é só por dígitos: colar um CNPJ com pontuação diferente precisa continuar funcionando.</span><span class="regra__o">tela</span></div>
   <div class="regra"><span class="regra__n">3</span><span class="regra__t">A <b>varredura não consulta nada</b>: ela recebe o resultado pronto e encena o tempo. Quem decide o ritmo é o resultado, não o contrário.</span><span class="regra__o">tela</span></div>
   <div class="regra"><span class="regra__n">4</span><span class="regra__t"><b>A barra nunca chega a 100% antes da resposta chegar.</b> Se a API demorar mais que o ciclo, a última etapa fica em looping até resolver.</span><span class="regra__o">modelo</span></div>
@@ -1093,7 +1093,8 @@ tbody tr:hover{background:#FCFDFE}
     <tbody>
       <tr><td><code>12.345.678/0001-90</code></td><td><b>Regular.</b> EMBALAGENS GOIÁS INDÚSTRIA E COMÉRCIO LTDA, Goiânia/GO, código <code>RG-2026-4F8A-2C7B-90D1</code></td></tr>
       <tr><td><code>98.765.432/0001-10</code></td><td><b>Com pendência.</b> EMBALAGENS CERRADO INDÚSTRIA E COMÉRCIO LTDA, Anápolis/GO, 4 pendências, código <code>RG-2026-9B12-7E44-AA03</code></td></tr>
-      <tr><td>Qualquer outro CNPJ de 14 dígitos</td><td>Não encontrado</td></tr>
+      <tr><td><code>A7.K3M.2P9/0001-24</code></td><td><b>Regular, CNPJ com letras.</b> RECICLA SERRA DOURADA EMBALAGENS LTDA, Aparecida de Goiânia/GO, código <code>RG-2026-6C3D-81F5-2E70</code></td></tr>
+      <tr><td>Qualquer outro CNPJ de 14 caracteres</td><td>Não encontrado</td></tr>
       <tr><td>Um dos dois códigos acima</td><td>Documento autêntico, com o tipo derivado da situação</td></tr>
       <tr><td>Qualquer outro código</td><td>Documento não localizado</td></tr>
     </tbody>
@@ -1110,10 +1111,11 @@ tbody tr:hover{background:#FCFDFE}
     </tbody>
   </table></div>
 
-  <h3 class="sub">Quatro coisas do mock que não devem virar contrato</h3>
+  <h3 class="sub">Cinco coisas do mock que não devem virar contrato</h3>
   <ul class="lista">
     <li><b>Datas são texto</b>, no formato <code>DD/MM/AAAA às HH:MM</code>, montado no cliente na hora da consulta. Se a API devolver data em formato padrão, a formatação passa a ser da tela.</li>
     <li><b>O CNPJ já vem mascarado</b> no mock. Com dado real, provavelmente vem cru e a tela formata.</li>
+    <li><b>O protótipo não confere os dígitos verificadores</b>, nem do CNPJ antigo nem do alfanumérico. O sistema confere, com o cálculo novo da Receita: cada caractere vale o código dele menos 48 (os números seguem valendo o que valem; A vale 17, B vale 18 e assim por diante) e o módulo 11 é o mesmo de sempre.</li>
     <li><b>O contador de pendências está fixo no plural</b>: com uma pendência sairia "1 pendências". Com dado real isso aparece.</li>
     <li><b>O tipo do documento é derivado da situação</b>, não é campo separado. Regular gera certidão, pendência gera relatório.</li>
   </ul>
@@ -1236,7 +1238,7 @@ tbody tr:hover{background:#FCFDFE}
 
   <h4 class="rot">Busca</h4>
   <div class="check">
-    <label><input type="checkbox"><span>Máscara aplicada conforme se digita, travando em 14 dígitos</span></label>
+    <label><input type="checkbox"><span>Máscara aplicada conforme se digita, aceitando letras nas 12 primeiras posições e travando em 14 caracteres</span></label>
     <label><input type="checkbox"><span>Colar CNPJ com pontuação diferente funciona</span></label>
     <label><input type="checkbox"><span>CNPJ incompleto mostra a mensagem e o card treme</span></label>
     <label><input type="checkbox"><span>CNPJ completo sem captcha mostra a outra mensagem</span></label>
@@ -1477,9 +1479,17 @@ tbody tr:hover{background:#FCFDFE}
   var input = document.getElementById('d-cnpj');
   var cap = document.getElementById('d-cnpj-cap');
   var hint = document.getElementById('d-cnpj-hint');
-  function soDigitos(v) { return (v || '').replace(/\D/g, ''); }
+  // CNPJ alfanumérico: letra ou número nas 12 primeiras posições, só número nas 2 últimas.
+  function soDigitos(v) {
+    var limpo = (v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), d = '';
+    for (var k = 0; k < limpo.length && d.length < 14; k++) {
+      if (d.length >= 12 && !/[0-9]/.test(limpo[k])) continue;
+      d += limpo[k];
+    }
+    return d;
+  }
   function mascara(v) {
-    var d = soDigitos(v).slice(0, 14);
+    var d = soDigitos(v);
     if (d.length <= 2) return d;
     if (d.length <= 5) return d.slice(0, 2) + '.' + d.slice(2);
     if (d.length <= 8) return d.slice(0, 2) + '.' + d.slice(2, 5) + '.' + d.slice(5);
@@ -1492,11 +1502,11 @@ tbody tr:hover{background:#FCFDFE}
   });
   document.getElementById('d-cnpj-go').addEventListener('click', function () {
     var card = input.closest('.cf');
-    if (soDigitos(input.value).length !== 14) { hint.textContent = 'Digite o CNPJ completo (14 dígitos).'; tremer(card); return; }
+    if (soDigitos(input.value).length !== 14) { hint.textContent = 'Digite o CNPJ completo, com os 14 caracteres.'; tremer(card); return; }
     if (!cap.checked) { hint.textContent = 'Confirme que você não é um robô.'; tremer(card); return; }
     hint.textContent = '';
     var d = soDigitos(input.value);
-    var res = d === '12345678000190' ? 'empresa regular' : (d === '98765432000110' ? 'empresa com pendência' : 'CNPJ não encontrado, varredura curta');
+    var res = d === '12345678000190' ? 'empresa regular' : (d === '98765432000110' ? 'empresa com pendência' : d === 'A7K3M2P9000124' ? 'empresa regular, CNPJ com letras' : 'CNPJ não encontrado, varredura curta');
     hint.style.color = 'var(--brand-700)';
     hint.textContent = 'Válido. Neste CNPJ o protótipo abre: ' + res + '.';
     setTimeout(function () { hint.style.color = ''; }, 3000);

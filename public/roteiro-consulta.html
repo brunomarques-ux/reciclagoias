@@ -82,7 +82,7 @@
     <ul>
       <li>Abra <a href="https://reciclagoias.vercel.app/consulta" target="_blank" rel="noopener">reciclagoias.vercel.app/consulta</a>. Não há login: as duas telas são públicas.</li>
       <li>Os dados vivem <b>em memória</b>. Recarregar (F5) devolve tudo ao estado inicial.</li>
-      <li>A base tem <b>dois CNPJs</b>: <code>12.345.678/0001-90</code> (regular) e <code>98.765.432/0001-10</code> (com pendência). Qualquer outro de 14 dígitos cai em "não encontrado".</li>
+      <li>A base tem <b>três CNPJs</b>: <code>12.345.678/0001-90</code> (regular), <code>98.765.432/0001-10</code> (com pendência) e <code>A7.K3M.2P9/0001-24</code> (regular, com letras). Qualquer outro de 14 caracteres cai em "não encontrado".</li>
       <li>E <b>dois códigos</b> de documento: <code>RG-2026-4F8A-2C7B-90D1</code> e <code>RG-2026-9B12-7E44-AA03</code>.</li>
       <li>Para pular direto a um estado, use os atalhos <code>?demo=</code> listados no documento de entrega.</li>
     </ul>
@@ -97,8 +97,10 @@
     <ul class="passos"><li>Clique no campo e digite <code>12345678000190</code> devagar.</li></ul>
     <div class="esper"><b>Esperado</b>
       <label><input type="checkbox"> Os pontos, a barra e o hífen aparecem sozinhos conforme você digita</label>
-      <label><input type="checkbox"> Letras e símbolos não entram</label>
-      <label><input type="checkbox"> O campo trava em 14 dígitos: continuar digitando não muda nada</label>
+      <label><input type="checkbox"> Símbolos não entram (letra entra, porque o CNPJ novo tem letras)</label>
+      <label><input type="checkbox"> O campo trava em 14 caracteres: continuar digitando não muda nada</label>
+      <label><input type="checkbox"> Digite <b>a7k3m2p90001-24</b>: as letras entram em maiúscula e o campo mostra <b>A7.K3M.2P9/0001-24</b></label>
+      <label><input type="checkbox"> Uma letra digitada nas duas últimas posições não entra</label>
       <label><input type="checkbox"> Colar <code>12.345.678/0001-90</code> ou <code>12345678/000190</code> funciona igual</label>
     </div>
   </div>
@@ -109,7 +111,7 @@
       <li>Depois preencha o CNPJ completo, deixe o captcha desmarcado e clique de novo.</li>
     </ul>
     <div class="esper"><b>Esperado</b>
-      <label><input type="checkbox"> Vazio: o card treme e aparece <b>"Digite o CNPJ completo (14 dígitos)."</b></label>
+      <label><input type="checkbox"> Vazio: o card treme e aparece <b>"Digite o CNPJ completo, com os 14 caracteres."</b></label>
       <label><input type="checkbox"> CNPJ completo sem captcha: treme e aparece <b>"Confirme que você não é um robô."</b></label>
       <label><input type="checkbox"> Em nenhum dos dois casos a tela avança</label>
       <label><input type="checkbox"> Com leitor de tela, a mensagem é anunciada assim que aparece</label>
