@@ -183,7 +183,6 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
         v-if="lendoTermo && aceite && c.termo"
         :termo="c.termo"
         :aceito-em="aceite.em"
-        :declaracao="aceite.declaracao"
         @fechar="lendoTermo = false"
       />
     </Transition>
