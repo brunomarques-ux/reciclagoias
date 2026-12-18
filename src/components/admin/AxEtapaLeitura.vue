@@ -20,6 +20,7 @@ import RgButton from '@/components/RgButton.vue';
 import { useCadastroAtual } from '@/stores/complemento';
 
 import AxBotaoEditar from './AxBotaoEditar.vue';
+import { ICONE_DA_ETAPA } from './analise';
 
 const props = defineProps<{
   etapa: number;
@@ -118,7 +119,9 @@ function cancelar() {
           :aria-controls="idConteudo"
           @click="aberta = !aberta"
         >
-          <span class="ax-leitura__marcador" aria-hidden="true">·</span>
+          <span class="ax-leitura__marcador" :class="{ 'ax-leitura__marcador--problema': problema }" aria-hidden="true">
+            <v-icon :icon="ICONE_DA_ETAPA[etapa]" size="16" />
+          </span>
           <span class="ax-leitura__textos">
             <span class="ax-leitura__nome">{{ titulo }}</span>
             <span class="ax-leitura__resumo">{{ resumo }}</span>
@@ -243,9 +246,12 @@ function cancelar() {
   border-radius: var(--rg-radius-pill);
   background: var(--rg-color-surface-subtle);
   color: var(--rg-color-text-secondary);
-  font-size: 13px;
-  font-weight: var(--rg-font-weight-bold);
-  line-height: 16px;
+}
+
+/* Com problema apontado, a bolinha acompanha o aviso do resumo. */
+.ax-leitura__marcador--problema {
+  background: var(--rg-color-feedback-warning-soft);
+  color: var(--rg-primitive-amber-700);
 }
 
 .ax-leitura__textos {
