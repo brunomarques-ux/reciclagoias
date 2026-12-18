@@ -875,7 +875,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
           ...conferenciaDocVazia(),
           resposta: 'nao',
           motivo: 'nao-enviado',
-          texto: 'Documento não enviado. Registrado automaticamente, porque o operador informou que não possui o documento.',
+          texto: 'Registrado automaticamente, porque o operador informou que não possui o documento.',
           salvo: true,
         };
       else if (!atual) conferencia[d.id] = conferenciaDocVazia();
