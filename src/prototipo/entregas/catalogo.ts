@@ -128,6 +128,8 @@ export const ENTREGAS: readonly EntregaDoPrototipo[] = [
   },
   {
     id: 'validade-19nov',
+    // 18/12/2026: o prazo virou 30 dias e a fase virou pré-bloqueio (SEMAD, 11 e 16/12). Os textos desta entrega ficam
+    // como foram entregues; a tela mostra a regra nova.
     titulo: 'Validade: regras de 19/11',
     origem: 'Mensagem da Claudia no grupo HOMOLOGAÇÃO RECICLAGO, 19/11/2026 · os itens são os da mensagem',
     resumo:

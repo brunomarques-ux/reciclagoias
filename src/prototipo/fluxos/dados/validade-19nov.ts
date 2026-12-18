@@ -43,7 +43,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         observar: 'Saiu em 15/10. Diz qual documento vence, quando e o que acontece se vencer.',
         acoes: [
           { tipo: 'olhar', alvo: { papel: 'heading', nome: 'Documento vence em 60 dias' }, rotulo: 'Primeiro lembrete' },
-          { tipo: 'olhar', alvo: { texto: '10 dias corridos para regularização' }, rotulo: 'O que acontece se vencer' },
+          { tipo: 'olhar', alvo: { texto: 'pré-bloqueio por 30 dias corridos' }, rotulo: 'O que acontece se vencer' },
         ],
       },
       {
@@ -101,7 +101,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         fazer: 'Veja o aviso vermelho no topo da Minha Conta e abra Notas Fiscais no menu.',
         observar: 'Situação nova: parcialmente ativo. O menu continua funcionando.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Documento vencido: regularize até' }, rotulo: 'Parcialmente ativo' },
+          { tipo: 'olhar', alvo: { texto: 'Documento vencido: cadastro em pré-bloqueio até' }, rotulo: 'Pré-bloqueio' },
           { tipo: 'clicar', alvo: { papel: 'link', nome: 'Notas Fiscais' }, rotulo: 'Clique em Notas Fiscais' },
         ],
       },
@@ -201,8 +201,8 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         fazer: 'Veja a ficha da Recicla Cerrado com a situação Parcialmente ativo.',
         observar: 'Documento vencido dentro dos 10 dias. O rodapé diz até quando e a data do bloqueio. Ainda não há nada para conferir.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Parcialmente ativo · documento vencido' }, rotulo: 'Situação nova' },
-          { tipo: 'olhar', alvo: { texto: 'Parcialmente ativo até' }, rotulo: 'O prazo e o bloqueio' },
+          { tipo: 'olhar', alvo: { texto: 'Pré-bloqueio · documento vencido' }, rotulo: 'Situação nova' },
+          { tipo: 'olhar', alvo: { texto: 'Pré-bloqueio até' }, rotulo: 'O prazo e o bloqueio' },
         ],
       },
       {
@@ -219,7 +219,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         fazer: 'Confira a validade informada e responda Sim no alvará.',
         observar: 'O texto diz de onde a troca partiu: dentro dos 10 dias, com as notas fiscais suspensas.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'parcialmente ativo, sem inclusão de notas fiscais' }, rotulo: 'De onde veio a troca' },
+          { tipo: 'olhar', alvo: { texto: 'pré-bloqueio, sem inclusão de notas fiscais' }, rotulo: 'De onde veio a troca' },
           { tipo: 'olhar', alvo: { texto: 'Validade informada pelo operador' }, rotulo: 'A validade informada' },
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Sim', exato: true, dentro: ALVARA }, rotulo: 'Clique em Sim' },
           { tipo: 'olhar', alvo: { texto: 'Tudo conferido · documento atualizado em conformidade' }, rotulo: 'Pronto para aprovar' },
@@ -253,7 +253,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         observar: 'Diz qual documento vence, a data e o que acontece se vencer.',
         acoes: [
           { tipo: 'olhar', alvo: { papel: 'heading', nome: 'Documento vence em 60 dias' }, rotulo: 'Primeiro lembrete, 15/10' },
-          { tipo: 'olhar', alvo: { texto: '10 dias corridos para regularização' }, rotulo: 'O que acontece se vencer' },
+          { tipo: 'olhar', alvo: { texto: 'pré-bloqueio por 30 dias corridos' }, rotulo: 'O que acontece se vencer' },
         ],
       },
       // 2 · 14/11
@@ -302,7 +302,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
       {
         fazer: 'Na Minha Conta, o aviso vermelho: cadastro parcialmente ativo até 24/12.',
         observar: 'O menu continua funcionando.',
-        acoes: [{ tipo: 'olhar', alvo: { texto: 'Documento vencido: regularize até' }, rotulo: 'Parcialmente ativo' }],
+        acoes: [{ tipo: 'olhar', alvo: { texto: 'Documento vencido: cadastro em pré-bloqueio até' }, rotulo: 'Pré-bloqueio' }],
       },
       // 5 · os 10 dias
       {
@@ -372,8 +372,8 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         observar: 'Mesmo nome que o operador vê.',
         acoes: [
           { tipo: 'ir', rota: '/admin/cadastros/OPL-2026-00184?demo=regularizacao&perfil=admin', rotulo: 'Agora, o administrador' },
-          { tipo: 'olhar', alvo: { texto: 'Parcialmente ativo · documento vencido' }, rotulo: 'Situação nova' },
-          { tipo: 'olhar', alvo: { texto: 'Parcialmente ativo até' }, rotulo: 'O prazo e o bloqueio' },
+          { tipo: 'olhar', alvo: { texto: 'Pré-bloqueio · documento vencido' }, rotulo: 'Situação nova' },
+          { tipo: 'olhar', alvo: { texto: 'Pré-bloqueio até' }, rotulo: 'O prazo e o bloqueio' },
         ],
       },
       {
@@ -389,7 +389,7 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         fazer: 'A conferência diz de onde a troca partiu. O analista confere a validade e responde Sim no alvará.',
         observar: 'Só o documento trocado pede resposta.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'parcialmente ativo, sem inclusão de notas fiscais' }, rotulo: 'De onde veio a troca' },
+          { tipo: 'olhar', alvo: { texto: 'pré-bloqueio, sem inclusão de notas fiscais' }, rotulo: 'De onde veio a troca' },
           { tipo: 'olhar', alvo: { texto: 'Validade informada pelo operador' }, rotulo: 'A validade informada' },
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Sim', exato: true, dentro: ALVARA }, rotulo: 'Clique em Sim' },
         ],
@@ -400,9 +400,9 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         fazer: 'O analista aprova o cadastro.',
         observar: 'O operador é avisado por e-mail.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Aprovar cadastro' }, rotulo: 'Clique em Aprovar cadastro' },
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Aprovar cadastro', dentro: { papel: 'dialog', nome: 'Aprovar o cadastro?' } }, rotulo: 'Confirme' },
-          { tipo: 'olhar', alvo: { texto: 'Cadastro aprovado' }, rotulo: 'Aprovado' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ativar cadastro' }, rotulo: 'Clique em Ativar cadastro' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ativar cadastro', dentro: { papel: 'dialog', nome: 'Ativar o cadastro?' } }, rotulo: 'Confirme' },
+          { tipo: 'olhar', alvo: { texto: 'Cadastro ativado' }, rotulo: 'Ativo' },
         ],
       },
       {

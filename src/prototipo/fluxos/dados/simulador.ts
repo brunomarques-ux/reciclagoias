@@ -258,7 +258,7 @@ const OPERADOR: Fluxo[] = [
     resultado: 'O alvará novo vai para conferência, e você sabe o que fica suspenso até lá.',
     passos: {
       0: { observar: 'O e-mail dá o prazo para trocar e diz o que fica suspenso até lá.' },
-      1: { observar: 'O cadastro fica parcialmente ativo. O menu continua funcionando.' },
+      1: { observar: 'O cadastro entra em pré-bloqueio por 30 dias. O menu continua funcionando.' },
       5: { observar: 'Só o alvará aceita troca. As outras etapas ficam para consulta.' },
     },
   }),
@@ -274,6 +274,14 @@ const OPERADOR: Fluxo[] = [
       2: { observar: 'A janela diz qual campo falta e em qual etapa, e não envia.' },
       3: { observar: 'O campo aparece em vermelho, com o que preencher.' },
     },
+  }),
+  aPartirDe('operador-envio-sem-documento', {
+    id: 'sim-operador-sem-documento',
+    bloco: 'sim-operador',
+    momento: 'imprevisto',
+    titulo: 'A cooperativa não tem um dos documentos',
+    apresentacao: 'A prefeitura ainda não liberou o nosso alvará, mas quero enviar o cadastro assim mesmo.',
+    resultado: 'Você marca que não possui, explica o motivo e envia. A equipe vê o motivo na pré-análise.',
   }),
   aPartirDe('operador-envio-sem-concordar', {
     id: 'sim-operador-termo',
@@ -300,7 +308,7 @@ const OPERADOR: Fluxo[] = [
     momento: 'imprevisto',
     titulo: 'Meu cadastro foi bloqueado e quero voltar a operar',
     apresentacao: 'O prazo para trocar o alvará acabou e meu cadastro foi bloqueado. Quero mandar o documento novo.',
-    resultado: 'O alvará novo vai para conferência. O acesso volta quando a equipe aprovar.',
+    resultado: 'O alvará novo vai para conferência. O acesso volta quando a equipe conferir o documento.',
   }),
 ];
 
@@ -326,13 +334,13 @@ const ADMIN: Fluxo[] = [
     bloco: 'sim-admin',
     momento: 'dia-a-dia',
     titulo: 'Quero aprovar um cadastro que voltou corrigido',
-    apresentacao: 'A Recicla Cerrado corrigiu o que eu devolvi. Quero conferir de novo e aprovar.',
-    resultado: 'O cadastro fica Aprovado, e o operador ganha o acesso completo.',
+    apresentacao: 'A Recicla Cerrado corrigiu o que eu devolvi. Quero conferir de novo e ativar.',
+    resultado: 'O cadastro fica Ativo, e o operador ganha o acesso completo.',
     passos: {
       0: { observar: 'O cadastro voltou como Enviado, na data do reenvio.' },
       1: { observar: 'Os dados corrigidos ficam só para consulta. A conferência é a dos documentos.' },
       2: { observar: 'O arquivo novo aparece em destaque, junto do motivo anterior.' },
-      4: { observar: 'O operador recebe o e-mail de aprovação e ganha o acesso completo.' },
+      4: { observar: 'O operador recebe o e-mail de ativação e ganha o acesso completo.' },
     },
   }),
   aPartirDe('admin-abrir-documento', {

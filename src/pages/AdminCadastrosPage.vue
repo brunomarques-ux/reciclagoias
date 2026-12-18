@@ -4,7 +4,8 @@
  *
  * Figma: `Recicla Goiás - Figma`, seção do Admin (5901:10683), L1·1 e L4·1. Rodada
  * da planning de 16/10 (fechada em 18/10): coluna Analista, quatro situações
- * (Enviado, Em análise, Devolvido, Aprovado) e a seta virou o menu da linha.
+ * (Enviado, Em análise, Devolvido, Aprovado) e a seta virou o menu da linha. Desde 18/12, pelo pacote da
+ * SEMAD de 14 e 16/12: Pré-análise no lugar de Em análise, Ativo no lugar de Aprovado e Pré-bloqueio no vencido.
  * Visualizar abre o cadastro só para ler; Analisar (só em Enviado) põe Em análise,
  * atribui a quem clicou e abre a análise.
  *
@@ -34,11 +35,11 @@ type SituacaoFila =
   | 'enviado' | 'em-analise' | 'devolvido' | 'aprovado' | 'regularizacao' | 'bloqueado' | 'documento-atualizado';
 const SITUACOES: Record<SituacaoFila, { rotulo: string; tom: string }> = {
   enviado: { rotulo: 'Enviado', tom: 'neutro' },
-  'em-analise': { rotulo: 'Em análise', tom: 'info' },
+  'em-analise': { rotulo: 'Pré-análise', tom: 'info' },
   devolvido: { rotulo: 'Devolvido', tom: 'warning' },
-  aprovado: { rotulo: 'Aprovado', tom: 'success' },
-  // Regras de 19/11: documento vencido, dentro dos 10 dias. O nome da situação é o da regra, a confirmar com a SEMAD.
-  regularizacao: { rotulo: 'Parcialmente ativo', tom: 'warning' },
+  aprovado: { rotulo: 'Ativo', tom: 'success' },
+  // Documento vencido, dentro dos 30 dias (eram 10). Pré-bloqueio é o nome que a SEMAD usa (grupo, 16/12/2026).
+  regularizacao: { rotulo: 'Pré-bloqueio', tom: 'warning' },
   // Não desenhado no Figma: o cadastro bloqueado que ainda não mandou o documento novo.
   bloqueado: { rotulo: 'Bloqueado', tom: 'danger' },
   'documento-atualizado': { rotulo: 'Documento atualizado', tom: 'neutro' },
@@ -143,13 +144,13 @@ function escolher(l: Linha, acao: string) {
 <template>
   <GestoraShell secao-ativa="Cadastros de operador" :explorador="false">
     <nav class="ax-trilha" aria-label="Trilha">
-      <span>Recicla Admin</span><span aria-hidden="true">/</span><strong>Cadastros para análise</strong>
+      <span>Recicla Admin</span><span aria-hidden="true">/</span><strong>Cadastros para pré-análise</strong>
     </nav>
 
     <header>
       <h1 class="ax-titulo">Cadastros de operador logístico</h1>
       <p class="ax-sub">
-        Complementos de cadastro enviados para análise. Os que voltaram corrigidos ou com documento atualizado aparecem
+        Complementos de cadastro enviados para pré-análise. Os que voltaram corrigidos ou com documento atualizado aparecem
         no topo. Busque pelo nome, CNPJ ou protocolo.
       </p>
     </header>
@@ -182,7 +183,7 @@ function escolher(l: Linha, acao: string) {
 
     <div class="ax-tabela">
       <table>
-        <caption class="ax-oculto">Cadastros para análise, do mais recente para o mais antigo</caption>
+        <caption class="ax-oculto">Cadastros para pré-análise, do mais recente para o mais antigo</caption>
         <colgroup>
           <col class="ax-col-protocolo" />
           <col />

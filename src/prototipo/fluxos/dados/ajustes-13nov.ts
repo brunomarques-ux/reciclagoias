@@ -214,7 +214,7 @@ export const FLUXOS_AJUSTES_13NOV: Fluxo[] = [
         observar: 'O menu ganha as funções do operador. O aviso verde, as configurações da conta e as cinco etapas, com os campos travados.',
         acoes: [
           { tipo: 'olhar', alvo: { papel: 'navigation', nome: 'Seções do sistema' }, rotulo: 'O menu do operador aprovado' },
-          { tipo: 'olhar', alvo: { texto: 'Seu cadastro está aprovado.' }, rotulo: 'Cadastro aprovado' },
+          { tipo: 'olhar', alvo: { texto: 'Seu cadastro está ativo.' }, rotulo: 'Cadastro ativo' },
           { tipo: 'olhar', alvo: { papel: 'heading', nome: 'Configurações da conta' }, rotulo: 'Compartilhamento e senha' },
           { tipo: 'olhar', alvo: { papel: 'navigation', nome: 'Etapas do complemento de cadastro' }, rotulo: 'As mesmas cinco etapas' },
           { tipo: 'olhar', alvo: { texto: 'CNAEs', exato: true }, rotulo: 'CNAEs em chips, campos travados' },

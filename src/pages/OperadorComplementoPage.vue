@@ -76,11 +76,11 @@ const recemEnviado = ref<'enviado' | 'reenviado' | null>(null);
 
 // ---- Minha Conta (planning de 13/11): aprovado, bloqueado ou com documento em conferência ----
 const subtituloDaConta = computed(() => {
-  if (complemento.bloqueado) return 'Regularize o documento vencido para o cadastro voltar a ficar aprovado.';
+  if (complemento.bloqueado) return 'Regularize o documento vencido para o cadastro voltar a ficar ativo.';
   if (complemento.emRegularizacao)
-    return 'O cadastro está parcialmente ativo até a atualização do documento vencido.';
+    return 'O cadastro está em pré-bloqueio até a atualização do documento vencido.';
   if (complemento.emConferencia) return 'O documento atualizado está em análise. Enquanto isso, os dados ficam disponíveis apenas para consulta.';
-  return 'Consulte os dados do seu cadastro aprovado.';
+  return 'Consulte os dados do seu cadastro ativo.';
 });
 // O aviso da validade (lembrete, parcialmente ativo, bloqueio, documento em análise) mora em OxAvisoDaValidade.
 /** O menu acompanha o acesso: bloqueado, só a Minha Conta navega. */
@@ -198,12 +198,12 @@ const SITUACAO = {
     texto: 'Enquanto a análise não começar, você ainda pode corrigir pelo Editar de cada etapa. O resultado chega no e-mail cadastrado.',
   },
   'em-analise': {
-    chip: 'Em análise',
-    texto: 'A análise começou. Até o resultado, que chega no e-mail cadastrado, o cadastro fica só para consulta.',
+    chip: 'Pré-análise',
+    texto: 'A pré-análise começou. Até o resultado, que chega no e-mail cadastrado, o cadastro fica só para consulta.',
   },
   aprovado: {
-    chip: 'Aprovado',
-    texto: 'O cadastro foi aprovado e o acesso completo ao sistema está liberado. O e-mail de aprovação traz o manual do operador logístico.',
+    chip: 'Ativo',
+    texto: 'O cadastro foi ativado e o acesso completo ao sistema está liberado. O e-mail de ativação traz o manual do operador logístico.',
   },
 } as const;
 const situacaoVista = computed(() => SITUACAO[complemento.situacao as keyof typeof SITUACAO] ?? SITUACAO.enviado);
@@ -233,7 +233,7 @@ function cancelar() {
       <OxAviso
         v-if="complemento.situacao === 'aprovado'"
         tom="success"
-        titulo="Seu cadastro está aprovado."
+        titulo="Seu cadastro está ativo."
         :texto="
           complemento.trocaAberta
             ? 'Os dados não podem ser alterados. Somente o documento com data de vencimento próxima aceita atualização.'
@@ -263,7 +263,7 @@ function cancelar() {
       <footer v-if="complemento.bloqueado" class="ox-pagina__acoes ox-pagina__acoes--fim">
         <RgButton variant="primary" @click="enviarParaConferencia">Enviar para análise</RgButton>
       </footer>
-      <!-- Antes de vencer e nos 10 dias de regularização: as etapas seguem navegáveis e Documentos ganha o envio da troca. -->
+      <!-- Antes de vencer e nos 30 dias de pré-bloqueio: as etapas seguem navegáveis e Documentos ganha o envio da troca. -->
       <footer v-else-if="complemento.trocaAberta && complemento.etapa === 2" class="ox-pagina__acoes">
         <RgButton variant="secondary" @click="complemento.voltar()">Voltar</RgButton>
         <RgButton variant="primary" @click="enviarParaConferencia">Enviar para análise</RgButton>

@@ -227,6 +227,64 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
     ],
   },
   {
+    id: 'operador-envio-sem-documento',
+    bloco: 'operador',
+    tipo: 'alternativo',
+    titulo: 'Cooperativa envia sem um documento',
+    apresentacao:
+      'A cooperativa não tem o alvará. Ela marca que não possui, explica o motivo na observação e envia. O documento chega à pré-análise como não enviado.',
+    regras: [
+      { ref: 'SEMAD 11/12', texto: 'Sem trava de documento para cooperativa. O privado continua travado sem ele.' },
+      { ref: 'SEMAD 11/12', texto: 'A cooperativa pode colocar uma justificativa.' },
+    ],
+    inicio: { rota: '/operador?demo=pronto', perfil: 'operador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Abra a etapa Documentos e exclua o arquivo do alvará.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Excluir o arquivo de Alvará de funcionamento' }, rotulo: 'Exclua o alvará' },
+        ],
+      },
+      {
+        fazer: 'Marque que a cooperativa não possui o alvará.',
+        observar: 'O lugar do anexo some, e a observação passa a ser obrigatória: sem ela, o cadastro não vai.',
+        acoes: [
+          { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'A cooperativa não possui este documento: Alvará de funcionamento' }, rotulo: 'Não possui o alvará' },
+        ],
+      },
+      {
+        fazer: 'Explique o motivo na observação, no fim da etapa.',
+        acoes: [
+          {
+            tipo: 'digitar',
+            limpar: true,
+            alvo: { papel: 'textbox', nome: 'Observações sobre os documentos' },
+            texto: 'O alvará foi pedido à prefeitura em outubro e ainda não saiu. Mandamos assim que chegar.',
+            rotulo: 'Escreva o motivo',
+          },
+        ],
+      },
+      {
+        fazer: 'Envie o cadastro: concorde com o termo e confirme.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Revisão e envio' }, rotulo: 'Clique em Revisão e envio' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' },
+          LI_E_CONCORDO,
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+        ],
+      },
+      {
+        fazer: 'Abra Documentos no cadastro enviado.',
+        observar: 'O alvará aparece como um documento que a cooperativa não possui.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
+          { tipo: 'olhar', alvo: { texto: 'A cooperativa não possui' }, rotulo: 'Sem o alvará' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'operador-envio-sem-concordar',
     bloco: 'operador',
     tipo: 'excecao',
@@ -301,7 +359,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       {
         fazer: 'Veja o cadastro em análise.',
         observar: 'A situação Em análise no topo e nenhum Editar.',
-        acoes: [{ tipo: 'olhar', alvo: { texto: 'A análise começou.' }, rotulo: 'Só para consulta' }],
+        acoes: [{ tipo: 'olhar', alvo: { texto: 'A pré-análise começou.' }, rotulo: 'Só para consulta' }],
       },
     ],
   },

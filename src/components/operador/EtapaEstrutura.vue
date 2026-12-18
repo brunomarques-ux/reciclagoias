@@ -5,6 +5,10 @@
  * As duas perguntas do vidro (destinação e capacidade) só existem quando a
  * resposta de beneficiamento do vidro é "sim" — pergunta que não se aplica não
  * aparece. Radios são nativos, agrupados por `fieldset` com `name` próprio.
+ *
+ * Reunião de 09/12/2026 com a SEMAD: o operador privado usa o mesmo formulário sem a parte de estrutura ("a gente
+ * tiraria só essa parte aqui de estrutura e manteria o restante"). Some o cartão Área e instalações; triagem,
+ * capacidade e vidro continuam (leitura nossa: a capacidade foi citada como importante, a triagem não foi citada).
  */
 import { computed } from 'vue';
 
@@ -40,7 +44,7 @@ const estado = (id: string, oQue: string) => ({
   <fieldset class="ox-etapa" :disabled="bloqueada">
     <legend class="ox-visualmente-oculto-etapa">Estrutura e capacidade</legend>
     <OxNotaDaEtapa :etapa="4" />
-    <OxCartao titulo="Área e instalações">
+    <OxCartao v-if="!complemento.ehPrivado" titulo="Área e instalações">
       <fieldset class="ox-grupo">
         <legend class="ox-pergunta">Qual a situação da área onde a unidade se encontra?</legend>
         <div class="ox-grade">

@@ -16,7 +16,7 @@ import { useRouter } from 'vue-router';
 
 import OxAviso, { type ItemDoAviso } from '@/components/operador/OxAviso.vue';
 import { DOCUMENTOS_EXIGIDOS } from '@/data/mocks/operador';
-import { useComplementoStore } from '@/stores/complemento';
+import { DIAS_DE_PRE_BLOQUEIO, useComplementoStore } from '@/stores/complemento';
 
 const props = defineProps<{ onde: 'conta' | 'notas' | 'saldo' }>();
 
@@ -44,7 +44,7 @@ const aviso = computed<Aviso | null>(() => {
     return {
       tom: 'danger',
       titulo: 'Cadastro bloqueado por documentação vencida',
-      texto: `O ${minusculo.value} venceu em ${v} e o prazo de 10 dias para regularizar terminou em ${p?.prazoAte ?? ''}.`,
+      texto: `O ${minusculo.value} venceu em ${v} e o prazo de ${DIAS_DE_PRE_BLOQUEIO} dias para regularizar terminou em ${p?.prazoAte ?? ''}.`,
       itens: [
         { marca: 'nao', texto: 'Até a atualização do documento, nenhuma operação além da substituição do documento pode ser realizada no sistema.' },
       ],
@@ -74,7 +74,7 @@ const aviso = computed<Aviso | null>(() => {
               { marca: 'sim', texto: 'A transferência de créditos continua liberada.' },
             ]
           : origem === 'antecipada'
-            ? [{ marca: 'sim', texto: 'Durante a análise, o cadastro segue aprovado e nada muda no uso do sistema.' }]
+            ? [{ marca: 'sim', texto: 'Durante a análise, o cadastro segue ativo e nada muda no uso do sistema.' }]
             : [{ marca: 'nao', texto: 'O cadastro continua bloqueado até que seja realizada a análise do documento enviado.' }],
       fecho: 'O resultado da análise chegará no e-mail cadastrado.',
     };
@@ -100,7 +100,7 @@ const aviso = computed<Aviso | null>(() => {
       };
     return {
       tom: 'danger',
-      titulo: `Documento vencido: regularize até ${p?.prazoAte ?? ''}`,
+      titulo: `Documento vencido: cadastro em pré-bloqueio até ${p?.prazoAte ?? ''}`,
       texto: `Seu ${minusculo.value} venceu em ${v}. Até que a atualização seja realizada:`,
       itens: [
         { marca: 'nao', texto: 'A inclusão de novas notas fiscais está suspensa.' },

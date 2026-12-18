@@ -26,6 +26,10 @@
  * (lembretes de 60 e 30 dias) e nos 10 dias de regularização, cada fase com o
  * seu texto. O envio continua o mesmo.
  * O campo de validade é PROVISÓRIO: o definitivo vem do print da homologação.
+ *
+ * Reunião de 11/12/2026 com a SEMAD: a cooperativa pode enviar sem algum documento. Ela marca que não possui e
+ * explica o motivo na observação, que passa a ser obrigatória. O privado continua com todos obrigatórios. O nome do
+ * licenciamento ganha "dispensa de licença ou protocolo de renovação" (marcação da Thainá, 16/12).
  */
 import OxCampo from '@/components/operador/OxCampo.vue';
 import { computed } from 'vue';
@@ -57,11 +61,12 @@ const descricao = computed(() => {
   if (complemento.trocaAberta)
     return 'O documento perto do vencimento já pode ser atualizado. Os demais documentos permanecem válidos, sem necessidade de atualização neste momento.';
   if (complemento.emConferencia)
-    return 'O documento enviado está em análise. Os demais documentos permanecem válidos, sem necessidade de atualização neste momento.';
+    return 'O documento enviado está em análise. Os demais documentos não necessitam de atualização.';
   if (complemento.naMinhaConta) return 'Os documentos foram conferidos na análise do cadastro e ficam só para consulta.';
   if (complemento.emCorrecao)
     return 'Os documentos conferidos pela análise não podem ser alterados. No documento com pendência, o motivo aparece abaixo do nome.';
-  return 'Todos os documentos são obrigatórios. Anexe cada arquivo em PDF. Se a cooperativa ainda não tem algum documento, anexe no lugar dele o protocolo do pedido ou uma justificativa, e explique na observação, no fim da etapa.';
+  if (!complemento.aceitaSemDocumento) return 'Todos os documentos são obrigatórios. Anexe cada arquivo em PDF.';
+  return 'Anexe cada documento em PDF. Se a cooperativa não tiver algum deles, marque que não possui e explique o motivo na observação, no fim da etapa.';
 });
 
 /** O motivo no documento vencido: a recusa da conferência, se houve, ou o vencimento. */
@@ -86,23 +91,41 @@ const erroDaTroca = (qual: 'arquivo' | 'validade') => complemento.errosDaTroca.i
  */
 const paraIso = (v: string) => (/^\d{2}\/\d{2}\/\d{4}$/.test(v) ? v.split('/').reverse().join('-') : '');
 const deIso = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : '');
-const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.documentos[id]?.arquivo;
+const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.documentos[id]?.arquivo && !complemento.naoPossui(id);
+/** A observação vira obrigatória quando algum documento ficou sem arquivo. */
+const erroDaObservacao = computed(() =>
+  complemento.camposEmErro.includes('observacao-documentos') && complemento.faltaExplicar
+    ? 'Explique por que a cooperativa não possui os documentos marcados.'
+    : undefined,
+);
+const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !soConsulta.value && !f.documentos[id]?.arquivo;
 </script>
 
 <template>
   <OxCartao
-    titulo="Documentos da cooperativa"
+    :titulo="complemento.aceitaSemDocumento ? 'Documentos da cooperativa' : 'Documentos da empresa'"
     :descricao="descricao"
   >
     <ul class="ox-docs">
       <li v-for="doc in DOCUMENTOS_EXIGIDOS" :key="doc.id" class="ox-docs__item">
         <div class="ox-docs__cabeca">
           <span :id="`doc-${doc.id}`" class="ox-docs__rotulo">
-            {{ doc.rotulo }}<span v-if="!soConsulta" aria-hidden="true"> *</span>
+            {{ doc.rotulo }}<span v-if="!soConsulta && !complemento.aceitaSemDocumento" aria-hidden="true"> *</span>
           </span>
           <span v-if="emConferencia(doc.id)" class="ox-docs__em-conferencia">Em análise</span>
           <span v-else-if="conferido(doc.id)" class="ox-docs__conferido">Conferido</span>
         </div>
+
+        <!-- Declaração simplificada (SEMAD, 09/12): baixar o modelo, preencher e anexar. -->
+        <p v-if="doc.modelo && !soConsulta" class="ox-docs__modelo">
+          <span>Baixe o modelo, preencha, assine e anexe aqui.</span>
+          <a :href="complemento.aceitaSemDocumento ? doc.modelo.cooperativa : doc.modelo.empresa" class="ox-docs__baixar" download>
+            <v-icon icon="mdi-tray-arrow-down" size="16" aria-hidden="true" />
+            Baixar o modelo da declaração<span class="ox-oculto">
+              {{ complemento.aceitaSemDocumento ? '(cooperativas)' : '(operador privado)' }}</span
+            >
+          </a>
+        </p>
 
         <p
           v-if="vencido(doc.id)"
@@ -206,7 +229,12 @@ const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.docum
           travado
         />
 
-        <template v-else-if="!f.documentos[doc.id]?.arquivo">
+        <p v-else-if="complemento.naoPossui(doc.id) && soConsulta" class="ox-docs__sem">
+          <v-icon icon="mdi-file-hidden" size="16" aria-hidden="true" />
+          A cooperativa informou que não possui o documento.
+        </p>
+
+        <template v-else-if="!f.documentos[doc.id]?.arquivo && !complemento.naoPossui(doc.id)">
           <button
             type="button"
             class="ox-docs__anexar"
@@ -218,9 +246,23 @@ const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.docum
             <span class="ox-docs__anexar-acao">Arraste o arquivo em PDF aqui ou selecione do computador</span>
           </button>
           <p v-if="emErro(doc.id)" class="ox-docs__erro">
-            Anexe o documento, ou o protocolo do pedido, para enviar o cadastro.
+            {{ complemento.aceitaSemDocumento ? 'Anexe o documento ou marque que a cooperativa não possui.' : 'Anexe o documento para enviar o cadastro.' }}
           </p>
         </template>
+
+        <label v-if="podeMarcarNaoPossui(doc.id)" class="ox-docs__nao-possui">
+          <input
+            type="checkbox"
+            :aria-label="`A cooperativa não possui este documento: ${doc.rotulo}`"
+            :checked="!!f.documentos[doc.id]?.naoPossui"
+            @change="complemento.marcarNaoPossui(doc.id, ($event.target as HTMLInputElement).checked)"
+          />
+          <span>A cooperativa não possui este documento</span>
+        </label>
+        <p v-if="podeMarcarNaoPossui(doc.id) && f.documentos[doc.id]?.naoPossui" class="ox-docs__sem ox-docs__sem--dica">
+          <v-icon icon="mdi-arrow-down" size="16" aria-hidden="true" />
+          Explique o motivo na observação, no fim da etapa.
+        </p>
       </li>
     </ul>
 
@@ -231,9 +273,14 @@ const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.docum
       rotulo="Observações sobre os documentos"
       v-model="f.observacaoDocumentos"
       multilinha
-      opcional
+      :opcional="!complemento.documentosQueNaoPossui.length"
       :travado="soConsulta"
-      dica="Use para explicar o que foi anexado no lugar de um documento, como um protocolo ou uma justificativa. Se todos os documentos estão anexados, deixe em branco."
+      :erro="erroDaObservacao"
+      :dica="
+        complemento.documentosQueNaoPossui.length
+          ? 'Explique por que a cooperativa não possui os documentos marcados, como um pedido em andamento ou uma dificuldade com o órgão responsável.'
+          : 'Use para explicar o que foi anexado no lugar de um documento, como um protocolo. Se todos os documentos estão anexados, deixe em branco.'
+      "
     />
   </OxCartao>
 </template>
@@ -250,6 +297,74 @@ const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.docum
   flex-direction: column;
   gap: var(--rg-space-3);
   padding-block: var(--rg-space-4);
+}
+
+.ox-docs__nao-possui {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rg-space-2);
+  align-self: flex-start;
+  min-height: 32px;
+  font-size: var(--rg-font-size-sm, 14px);
+  color: var(--rg-color-text-secondary);
+  cursor: pointer;
+}
+
+.ox-docs__nao-possui input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--rg-color-action-primary);
+  cursor: pointer;
+}
+
+.ox-docs__modelo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rg-space-2) var(--rg-space-4);
+  margin: 0;
+  font-size: var(--rg-font-size-sm, 14px);
+  color: var(--rg-color-text-secondary);
+}
+
+.ox-docs__baixar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rg-space-1);
+  min-height: 32px;
+  font-weight: 600;
+  color: var(--rg-color-text-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ox-docs__baixar:hover {
+  color: var(--rg-color-action-primary);
+}
+
+.ox-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ox-docs__sem.ox-docs__sem--dica {
+  margin-top: calc(var(--rg-space-2) * -1);
+  padding-left: 26px;
+  color: var(--rg-color-text-muted);
+}
+
+.ox-docs__sem {
+  display: flex;
+  align-items: center;
+  gap: var(--rg-space-2);
+  margin: 0;
+  font-size: var(--rg-font-size-sm, 14px);
+  color: var(--rg-color-text-secondary);
 }
 
 .ox-docs__item + .ox-docs__item {

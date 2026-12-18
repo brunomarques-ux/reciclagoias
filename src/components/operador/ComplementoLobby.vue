@@ -17,9 +17,9 @@ const emit = defineEmits<{ (e: 'ver-enviado'): void; (e: 'reiniciar'): void }>()
 const complemento = useComplementoStore();
 
 const TEXTOS = {
-  'em-analise': { titulo: 'Cadastro em análise', chip: 'Em análise', icone: 'mdi-clock-outline', texto: 'A equipe responsável está conferindo os dados e os documentos da cooperativa. Você recebe um e-mail assim que a análise terminar. Enquanto isso, o complemento fica fechado para edição.' },
+  'em-analise': { titulo: 'Cadastro em pré-análise', chip: 'Pré-análise', icone: 'mdi-clock-outline', texto: 'A equipe responsável está conferindo os dados e os documentos da cooperativa. Você recebe um e-mail assim que a pré-análise terminar. Enquanto isso, o complemento fica fechado para edição.' },
   reenviado: { titulo: 'Cadastro em nova análise', chip: 'Em nova análise', icone: 'mdi-clock-outline', texto: 'A equipe responsável está conferindo os documentos atualizados. Você recebe um e-mail assim que a análise terminar. Enquanto isso, o complemento fica fechado para edição.' },
-  aprovado: { titulo: 'Cadastro aprovado', chip: 'Aprovado', icone: 'mdi-check', texto: 'O acesso completo ao sistema foi liberado. O e-mail de aprovação traz o manual de como incluir notas fiscais e fazer transferências.' },
+  aprovado: { titulo: 'Cadastro ativo', chip: 'Ativo', icone: 'mdi-check', texto: 'O acesso completo ao sistema foi liberado. O e-mail de ativação traz o manual de como incluir notas fiscais e fazer transferências.' },
 } as const;
 const t = computed(() => TEXTOS[complemento.situacao as keyof typeof TEXTOS] ?? TEXTOS['em-analise']);
 </script>
