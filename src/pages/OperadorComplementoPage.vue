@@ -93,9 +93,9 @@ function enviarParaConferencia() {
 
 const subtitulo = computed(() => {
   if (complemento.emCorrecao)
-    return 'Corrija as pendências indicadas pela análise e reenvie o cadastro. O que já foi conferido não pode ser alterado.';
+    return 'Corrija as pendências indicadas pela pré-análise e reenvie o cadastro. O que já foi conferido não pode ser alterado.';
   if (editando.value)
-    return 'Corrija o que precisar e salve. Enquanto a análise não começar, o cadastro ainda pode ser alterado.';
+    return 'Corrija o que precisar e salve. Enquanto a pré-análise não começar, o cadastro ainda pode ser alterado.';
   if (ultimaEtapa.value) return 'Confira tudo o que foi preenchido antes de enviar. Para mudar algo, use Editar no bloco da etapa.';
   return 'Informe os dados da operação e anexe os documentos. É possível avançar e voltar entre as etapas. Nada é enviado antes da revisão final.';
 });
@@ -109,7 +109,7 @@ const resumoCorrecao = computed(() => {
     .filter((x) => x.q > 0)
     .map((x) => `${x.q === 1 ? 'uma' : x.q} em ${NOMES_ETAPA[x.e - 1]}`);
   const lista = porEtapa.length > 1 ? `${porEtapa.slice(0, -1).join(', ')} e ${porEtapa.at(-1)}` : porEtapa[0];
-  return `A análise devolveu o cadastro com ${n} ${n === 1 ? 'pendência' : 'pendências'}: ${lista}. O motivo de cada uma está junto do campo. Corrija e reenvie o cadastro.`;
+  return `A pré-análise devolveu o cadastro com ${n} ${n === 1 ? 'pendência' : 'pendências'}: ${lista}. O motivo de cada uma está junto do campo. Corrija e reenvie o cadastro.`;
 });
 
 // ---- janelas ----
@@ -195,7 +195,7 @@ function verCadastro() {
 const SITUACAO = {
   enviado: {
     chip: 'Enviado',
-    texto: 'Enquanto a análise não começar, você ainda pode corrigir pelo Editar de cada etapa. O resultado chega no e-mail cadastrado.',
+    texto: 'Enquanto a pré-análise não começar, você ainda pode corrigir pelo Editar de cada etapa. O resultado chega no e-mail cadastrado.',
   },
   'em-analise': {
     chip: 'Pré-análise',
@@ -281,7 +281,7 @@ function cancelar() {
         <v-icon icon="mdi-check-circle" size="22" aria-hidden="true" />
         <div>
           <p class="ox-alerta__titulo">
-            {{ recemEnviado === 'reenviado' ? 'Cadastro reenviado para análise' : 'Cadastro enviado para análise' }}
+            {{ recemEnviado === 'reenviado' ? 'Cadastro reenviado para pré-análise' : 'Cadastro enviado para pré-análise' }}
           </p>
           <p class="ox-alerta__texto">
             Protocolo {{ complemento.protocolo }}. O resultado será enviado para o e-mail cadastrado.
@@ -322,7 +322,7 @@ function cancelar() {
         <div>
           <p class="ox-alerta__titulo">Correção pronta para reenvio</p>
           <p class="ox-alerta__texto ox-alerta__texto--neutro">
-            As pendências foram corrigidas. Confira na revisão e reenvie para uma nova análise.
+            As pendências foram corrigidas. Confira na revisão e reenvie para uma nova pré-análise.
           </p>
         </div>
       </div>
@@ -345,7 +345,7 @@ function cancelar() {
           </RgButton>
           <RgButton v-else-if="!ultimaEtapa" variant="primary" @click="complemento.avancar()">Salvar e avançar</RgButton>
           <RgButton v-else variant="primary" @click="pedirEnvio">
-            {{ complemento.emCorrecao ? 'Reenviar para análise' : 'Enviar cadastro' }}
+            {{ complemento.emCorrecao ? 'Reenviar para pré-análise' : 'Enviar cadastro' }}
           </RgButton>
         </template>
       </footer>
@@ -388,7 +388,7 @@ function cancelar() {
         </template>
 
         <template v-else>
-          <h2 id="ox-janela-titulo" class="ox-janela__titulo">A análise do cadastro começou</h2>
+          <h2 id="ox-janela-titulo" class="ox-janela__titulo">A pré-análise do cadastro começou</h2>
           <p id="ox-janela-texto" class="ox-janela__texto">
             Um analista começou a conferir o seu cadastro enquanto você editava. Esta alteração não foi salva. Até o
             resultado, que chega no e-mail cadastrado, o cadastro fica só para consulta.

@@ -140,7 +140,7 @@ const descricaoDocumentos = computed(() => {
   if (c.situacao === 'devolvido' || c.situacao === 'aprovado' || c.situacao === 'bloqueado' || c.situacao === 'regularizacao')
     return 'Análise concluída. Os documentos e os motivos ficam disponíveis apenas para consulta.';
   if (c.situacao === 'enviado') return 'Só para leitura. A conferência começa quando alguém clica em Analisar.';
-  if (visualizar.value || deOutroAnalista.value) return `Só para leitura: a análise está com ${c.analista ?? 'outra pessoa'}.`;
+  if (visualizar.value || deOutroAnalista.value) return `Só para leitura: a pré-análise está com ${c.analista ?? 'outra pessoa'}.`;
   return 'Abra cada documento e indique se está em conformidade. Para cada Não, descreva e salve o motivo, que é enviado ao operador no e-mail de correção. A ativação exige todos os documentos em conformidade.';
 });
 
@@ -194,7 +194,7 @@ const situacaoNoRodape = computed(() => {
     case 'aprovado':
       return `Ativado em ${dataPorExtenso(dataDoEvento('Cadastro ativado'))}. O acesso completo foi liberado.`;
     case 'enviado':
-      return `${c.reenvio ? 'Reenviado' : 'Enviado'} em ${dataPorExtenso(c.dataEnvio)}. Aguardando o início da análise.`;
+      return `${c.reenvio ? 'Reenviado' : 'Enviado'} em ${dataPorExtenso(c.dataEnvio)}. Aguardando o início da pré-análise.`;
     case 'documento-atualizado':
       return `Documento atualizado em ${dataPorExtenso(c.troca.enviadoEm)}. Aguardando o início da conferência.`;
     case 'bloqueado':
@@ -338,7 +338,7 @@ function aprovar() {
             Analisar
           </RgButton>
           <RgButton v-else-if="c.situacao === 'em-analise' && !deOutroAnalista" variant="secondary" @click="abrirAnalise">
-            Abrir a análise
+            Abrir a pré-análise
           </RgButton>
         </template>
       </footer>

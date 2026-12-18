@@ -20,7 +20,7 @@
   ["/operador?perfil=operador&fluxo=operador-preencher-e-enviar&modo=manual", "Preencher o complemento e enviar"],
   ["/operador?demo=devolvido&perfil=operador&fluxo=operador-corrigir-e-reenviar&modo=manual", "Corrigir o que a análise devolveu"],
   ["/operador?perfil=operador&fluxo=operador-envio-com-campo-faltando&modo=manual", "Envio com campo faltando"],
-  ["/operador?demo=enviado&simular=analise-comecou&perfil=operador&fluxo=operador-analise-comecou-na-edicao&modo=manual", "A análise começou"],
+  ["/operador?demo=enviado&simular=analise-comecou&perfil=operador&fluxo=operador-analise-comecou-na-edicao&modo=manual", "pré-análise começou"],
   ["/entrar?perfil=operador&confirmacao=ok", "E-mail confirmado"],
   ["/entrar?perfil=operador&confirmacao=ja", "já está confirmado"],
   ["/entrar?perfil=operador&confirmacao=expirado", "expirou"],

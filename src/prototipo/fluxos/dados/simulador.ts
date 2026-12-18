@@ -213,7 +213,7 @@ const OPERADOR: Fluxo[] = [
     id: 'sim-operador-enviar-cadastro',
     bloco: 'sim-operador',
     momento: 'dia-a-dia',
-    titulo: 'Quero completar meu cadastro e enviar para análise',
+    titulo: 'Quero completar meu cadastro e enviar para pré-análise',
     apresentacao: 'Fiz o pré-cadastro da empresa. Agora quero completar os dados e mandar para a análise.',
     resultado: 'O cadastro fica Enviado, e você ainda pode corrigir até a análise começar.',
     passos: {
@@ -231,7 +231,7 @@ const OPERADOR: Fluxo[] = [
     momento: 'dia-a-dia',
     titulo: 'Quero corrigir o que a análise me devolveu',
     apresentacao: 'A análise devolveu meu cadastro: o telefone está errado e o alvará foi recusado. Quero corrigir e reenviar.',
-    resultado: 'O cadastro volta para análise com o telefone e o alvará corrigidos.',
+    resultado: 'O cadastro volta para pré-análise com o telefone e o alvará corrigidos.',
     passos: {
       0: { observar: 'O motivo escrito pelo analista aparece junto do campo. O que já foi conferido fica travado.' },
       2: { observar: 'O arquivo recusado continua na lista para consulta. Os outros documentos já estão conferidos.' },
@@ -295,7 +295,7 @@ const OPERADOR: Fluxo[] = [
     id: 'sim-operador-analise-comecou',
     bloco: 'sim-operador',
     momento: 'imprevisto',
-    titulo: 'A análise começou enquanto eu editava',
+    titulo: 'A pré-análise começou enquanto eu editava',
     apresentacao: 'Estou mudando um dado do cadastro enviado, mas a equipe começa a análise antes de eu salvar.',
     resultado: 'Você entende por que a mudança não entrou e acompanha a análise.',
     passos: {

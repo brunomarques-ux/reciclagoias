@@ -62,9 +62,9 @@ const descricao = computed(() => {
     return 'O documento perto do vencimento já pode ser atualizado. Os demais documentos permanecem válidos, sem necessidade de atualização neste momento.';
   if (complemento.emConferencia)
     return 'O documento enviado está em análise. Os demais documentos não necessitam de atualização.';
-  if (complemento.naMinhaConta) return 'Os documentos foram conferidos na análise do cadastro e ficam só para consulta.';
+  if (complemento.naMinhaConta) return 'Os documentos foram conferidos na pré-análise do cadastro e ficam só para consulta.';
   if (complemento.emCorrecao)
-    return 'Os documentos conferidos pela análise não podem ser alterados. No documento com pendência, o motivo aparece abaixo do nome.';
+    return 'Os documentos conferidos pela pré-análise não podem ser alterados. No documento com pendência, o motivo aparece abaixo do nome.';
   if (!complemento.aceitaSemDocumento) return 'Todos os documentos são obrigatórios. Anexe cada arquivo em PDF.';
   return 'Anexe cada documento em PDF. Se a cooperativa não tiver algum deles, marque que não possui e explique o motivo na observação, no fim da etapa.';
 });

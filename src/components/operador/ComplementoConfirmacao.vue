@@ -17,7 +17,7 @@ const complemento = useComplementoStore();
       <v-icon icon="mdi-check" size="28" />
     </span>
 
-    <h2 id="ox-confirmacao-titulo" class="ox-painel__titulo">Cadastro enviado para análise</h2>
+    <h2 id="ox-confirmacao-titulo" class="ox-painel__titulo">Cadastro enviado para pré-análise</h2>
 
     <p class="ox-painel__protocolo">
       Protocolo {{ complemento.protocolo }} · enviado em {{ complemento.dataEnvio }}
@@ -30,7 +30,7 @@ const complemento = useComplementoStore();
     </p>
 
     <div class="ox-painel__acoes">
-      <RgButton variant="primary" @click="emit('acompanhar')">Acompanhar análise</RgButton>
+      <RgButton variant="primary" @click="emit('acompanhar')">Acompanhar pré-análise</RgButton>
     </div>
   </section>
 </template>
