@@ -12,7 +12,7 @@ import { computed, ref } from 'vue';
 
 import { useCadastroAtual } from '@/stores/complemento';
 
-import { juntarNomes, type Reanalise } from './analise';
+import { ICONE_DA_ETAPA, juntarNomes, type Reanalise } from './analise';
 import AxCampoConferencia from './AxCampoConferencia.vue';
 
 const props = defineProps<{
@@ -81,7 +81,7 @@ const idConteudo = computed(() => `ax-etapa-${props.etapa}`);
         <span class="ax-etapa__marcador" :class="`ax-etapa__marcador--${marcador}`" aria-hidden="true">
           <v-icon v-if="marcador === 'ok'" icon="mdi-check" size="16" />
           <template v-else-if="marcador === 'alerta'">!</template>
-          <template v-else>·</template>
+          <v-icon v-else :icon="ICONE_DA_ETAPA[etapa]" size="16" />
         </span>
         <span class="ax-etapa__textos">
           <span class="ax-etapa__nome">{{ titulo }}</span>

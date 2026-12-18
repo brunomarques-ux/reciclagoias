@@ -54,3 +54,13 @@ export interface ItemMenu {
   desabilitado?: boolean;
   destaque?: boolean;
 }
+
+/**
+ * O ícone de cada etapa do cadastro, na bolinha do bloco (Bruno, 17/12/2026: o ponto solto na bolinha parecia vazio).
+ * Dados gerais é a organização; Operação, o que ela faz com o resíduo; Estrutura e capacidade, o galpão.
+ */
+export const ICONE_DA_ETAPA: Record<number, string> = {
+  1: 'mdi-domain',
+  3: 'mdi-recycle-variant',
+  4: 'mdi-warehouse',
+};
