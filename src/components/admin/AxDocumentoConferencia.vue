@@ -130,7 +130,9 @@ function cancelar() {
         <span v-else-if="devolvidoAntes" class="ax-doc__selo">Corrigido em {{ reanalise?.corrigidoEm }}</span>
       </p>
 
-      <div class="ax-arquivo">
+      <!-- Como no sistema em homologação (print de 16/12): a cooperativa pode enviar sem o documento. -->
+      <p v-if="!arquivo && c.naoPossui(doc.id)" class="ax-doc__sem">O operador informou que a cooperativa não possui o documento.</p>
+      <div v-else class="ax-arquivo">
         <v-icon icon="mdi-paperclip" size="16" class="ax-arquivo__clipe" aria-hidden="true" />
         <span class="ax-arquivo__nome">{{ arquivo ?? 'Nenhum arquivo anexado' }}</span>
         <button
@@ -275,6 +277,13 @@ function cancelar() {
   font-size: var(--rg-font-size-xs);
   font-weight: var(--rg-font-weight-semibold);
   line-height: 16px;
+}
+
+.ax-doc__sem {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--rg-color-text-secondary);
 }
 
 .ax-arquivo {

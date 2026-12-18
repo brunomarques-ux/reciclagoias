@@ -21,12 +21,21 @@
  * Reunião de 26/11/2026 com a SEMAD: textos revisados pela Thainá ("análise" no lugar
  * de "conferência", "documento atualizado" no lugar de "novo") e um quinto e-mail, no
  * dia do bloqueio.
+ *
+ * Pacote de 14 e 16/12/2026 (documento "Atualizações no Sistema Operador Logístico" da Thainá; modelos de comunicados
+ * da SEMAD; prazos confirmados no grupo em 16/12):
+ * - "Aprovação" vira "ativação". O cadastro aprovado vira cadastro ativo.
+ * - Os e-mails de ativação e de pendências usam o texto dos modelos de comunicados. A pendência tem dois modelos: o da
+ *   cooperativa, que explica para que servem as informações, e o do privado, mais curto.
+ * - Vencido, o cadastro entra em pré-bloqueio por 30 dias (eram 10). Bloqueio total no 31º dia. O aviso de 5 dias
+ *   continua, no 26º dia (leitura nossa, a confirmar com a SEMAD).
+ * - Os passos encurtam: "Envie o documento.", "Faça o envio do documento.", "Envie o cadastro novamente."
  */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { DOCUMENTOS_EXIGIDOS, PRE_CADASTRO, VALIDADE_DEMO } from '@/data/mocks/operador';
-import { prazosDaValidade, useComplementoStore } from '@/stores/complemento';
+import { DOCUMENTOS_EXIGIDOS, CADASTROS_DE_EXEMPLO, PRE_CADASTRO, VALIDADE_DEMO } from '@/data/mocks/operador';
+import { DIAS_DE_PRE_BLOQUEIO, prazosDaValidade, useComplementoStore } from '@/stores/complemento';
 
 const route = useRoute();
 const router = useRouter();
@@ -35,6 +44,7 @@ const c = useComplementoStore();
 type Qual =
   | 'ativacao'
   | 'correcao'
+  | 'correcao-privado'
   | 'aprovado'
   | 'vence-60'
   | 'vencendo'
@@ -43,8 +53,9 @@ type Qual =
   | 'bloqueado';
 const QUAIS: { id: Qual; rotulo: string }[] = [
   { id: 'ativacao', rotulo: 'Ativação' },
-  { id: 'correcao', rotulo: 'Correção' },
-  { id: 'aprovado', rotulo: 'Aprovado' },
+  { id: 'correcao', rotulo: 'Pendências (cooperativa)' },
+  { id: 'correcao-privado', rotulo: 'Pendências (privado)' },
+  { id: 'aprovado', rotulo: 'Cadastro ativo' },
   { id: 'vence-60', rotulo: 'Vence em 60 dias' },
   { id: 'vencendo', rotulo: 'Vence em 30 dias' },
   { id: 'vencido', rotulo: 'Venceu hoje' },
@@ -55,11 +66,12 @@ const qual = computed<Qual>(() => QUAIS.find((q) => q.id === route.query.email)?
 
 const ASSUNTO: Record<Qual, string> = {
   ativacao: 'Confirme seu e-mail para continuar o cadastro',
-  correcao: 'Seu cadastro precisa de correção',
-  aprovado: 'Cadastro aprovado no Recicla Goiás',
+  correcao: 'Pendências no cadastro de operador logístico no RECICLA GOIÁS',
+  'correcao-privado': 'Pendências no cadastro de operador logístico no RECICLA GOIÁS',
+  aprovado: 'Ativação do cadastro de operador logístico no RECICLA GOIÁS',
   'vence-60': 'Documento vence em 60 dias no Recicla Goiás',
   vencendo: 'Documento vence em 30 dias no Recicla Goiás',
-  vencido: 'Documento vencido: 10 dias para regularizar no Recicla Goiás',
+  vencido: `Documento vencido: ${DIAS_DE_PRE_BLOQUEIO} dias para regularizar no Recicla Goiás`,
   'bloqueio-em-5-dias': 'Faltam 5 dias para o bloqueio do cadastro no Recicla Goiás',
   bloqueado: 'Cadastro bloqueado por documentação vencida no Recicla Goiás',
 };
@@ -72,6 +84,7 @@ const porExtenso = (data: string) => {
 const QUANDO = computed<Record<Qual, string>>(() => ({
   ativacao: '08:02 (há 34 minutos)',
   correcao: '4 de set. de 2026, 16:20',
+  'correcao-privado': '5 de set. de 2026, 11:40',
   aprovado: '8 de set. de 2026, 10:05',
   'vence-60': porExtenso(prazos.value.lembrete60),
   vencendo: porExtenso(prazos.value.lembrete30),
@@ -120,10 +133,17 @@ const itensCorrecao = computed(() => {
   }));
 });
 
-/** Data da aprovação no histórico; sem aprovação feita, a do exemplo do Figma. */
+/** Data da ativação no histórico; sem ativação feita, a do exemplo do Figma. */
 const aprovadoEm = computed(
-  () => c.historico.find((h) => h.titulo === 'Cadastro aprovado')?.data.split(',')[0] ?? '08/09/2026',
+  () => c.historico.find((h) => h.titulo === 'Cadastro ativado')?.data.split(',')[0] ?? '08/09/2026',
 );
+
+/** Pendências: a cooperativa é a Recicla Cerrado; o privado, uma empresa da lista do Admin (dados inventados). */
+const privado = computed(() => qual.value === 'correcao-privado');
+const EMPRESA_DE_EXEMPLO = CADASTROS_DE_EXEMPLO.find((p) => p.tipoOrganizacao === 'empresa')!;
+const orgDaPendencia = computed(() => (privado.value ? EMPRESA_DE_EXEMPLO : PRE_CADASTRO));
+/** Os modelos de comunicados assinam pelo Comitê; os demais e-mails, pela equipe do Recicla Goiás. */
+const doComite = computed(() => qual.value === 'aprovado' || qual.value === 'correcao' || privado.value);
 
 const PASTAS = ['Caixa de entrada', 'Com estrela', 'Adiados', 'Importante', 'Enviados', 'Rascunhos', 'Lixeira'];
 
@@ -203,38 +223,38 @@ function trocar(q: Qual) {
                 <ul><li v-for="d in DOCUMENTOS_EXIGIDOS" :key="d.id">{{ d.rotulo }}</li></ul>
               </div>
               <p><strong class="em__forte">Não é necessário enviar esses documentos por e-mail.</strong> O envio é feito pelo sistema, no complemento de cadastro, em arquivos PDF.</p>
-              <p>Para continuar, confirme o endereço de e-mail informado. O botão abre o módulo Operador Logístico; se o e-mail já estiver confirmado, ele leva direto ao acesso. Até a aprovação, o acesso fica restrito ao complemento de cadastro.</p>
+              <p>Para continuar, confirme o endereço de e-mail informado. O botão abre o módulo Operador Logístico; se o e-mail já estiver confirmado, ele leva direto ao acesso. Até a ativação, o acesso fica restrito ao complemento de cadastro.</p>
               <a class="em__botao" href="#" @click.prevent="confirmarEmail">Confirmar e-mail</a>
             </template>
 
-            <template v-else-if="qual === 'correcao'">
-              <h2 class="em__titulo">Seu cadastro precisa de correção</h2>
-              <p class="em__saudacao">Prezado(a) representante da {{ PRE_CADASTRO.razaoSocial }},</p>
-              <p>Após a análise, identificamos pendências no cadastro da organização como operador logístico.</p>
-              <dl class="em__resumo">
-                <div><dt>Organização</dt><dd>{{ PRE_CADASTRO.razaoSocial }}</dd></div>
-                <div><dt>CNPJ</dt><dd>{{ PRE_CADASTRO.cnpj }}</dd></div>
-                <div><dt>Protocolo</dt><dd>{{ c.protocolo }}</dd></div>
-              </dl>
+            <!-- Modelos 2 (cooperativas e associações) e 3 (operadores privados) dos comunicados da SEMAD, 14/12/2026.
+                 "Impedem sua aprovação" do modelo 2 virou "ativação", pela regra do mesmo pacote. -->
+            <template v-else-if="qual === 'correcao' || qual === 'correcao-privado'">
+              <h2 class="em__titulo">Pendências no cadastro</h2>
+              <p class="em__saudacao">Prezado(a),</p>
+              <p>O cadastro de operador logístico da {{ privado ? 'empresa' : 'organização' }} {{ orgDaPendencia.razaoSocial }}, inscrita no CNPJ sob o nº {{ orgDaPendencia.cnpj }}, consta no Sistema RECICLA GOIÁS com pendências que impedem sua ativação. O registro de notas fiscais eletrônicas e a transferência de massa ficarão indisponíveis até que sejam resolvidas as pendências indicadas abaixo.</p>
               <div class="em__caixa em__caixa--erro">
-                <strong>O que precisa ser corrigido</strong>
+                <strong>Pendências</strong>
                 <ul><li v-for="i in itensCorrecao" :key="i.nome"><b>{{ i.nome }}:</b> {{ i.motivo }}</li></ul>
               </div>
+              <template v-if="!privado">
+                <p>Ressaltamos que, embora o cadastro não possa ser ativado neste momento, o seu preenchimento representa uma etapa de grande importância. As informações fornecidas permitem ampliar o conhecimento sobre a realidade das cooperativas e associações de catadores em Goiás, possibilitando identificar suas principais fragilidades e necessidades. Esse diagnóstico constitui uma importante ferramenta para subsidiar o planejamento e a elaboração de políticas públicas, bem como direcionar ações de apoio, fortalecimento e desenvolvimento dessas organizações.</p>
+                <p>Agradecemos a colaboração da organização no preenchimento do cadastro.</p>
+              </template>
               <p class="em__saudacao">O que você deve fazer</p>
               <ol class="em__passos">
                 <li>Corrija os dados e providencie os documentos válidos e atualizados.</li>
                 <li>Atualize o cadastro no sistema.</li>
-                <li>Envie o cadastro novamente para uma nova análise.</li>
+                <li>Envie o cadastro novamente.</li>
               </ol>
               <RouterLink class="em__botao" to="/operador">Corrigir o cadastro</RouterLink>
-              <p>Após o reenvio, o cadastro é analisado novamente.</p>
             </template>
 
             <template v-else-if="qual === 'vence-60' || qual === 'vencendo'">
               <h2 class="em__titulo">Documento vence em {{ diasParaVencer }} dias</h2>
               <p class="em__saudacao">Prezado(a) representante da {{ PRE_CADASTRO.razaoSocial }},</p>
               <p><strong class="em__forte">O {{ rotuloMinusculo }} da cooperativa vence em {{ diasParaVencer }} dias.</strong></p>
-              <p>Para que seu cadastro continue regular, envie o documento atualizado antes do vencimento.</p>
+              <p>Para que seu cadastro continue ativo, envie o documento atualizado antes do vencimento.</p>
               <dl class="em__resumo">
                 <div><dt>Organização</dt><dd>{{ PRE_CADASTRO.razaoSocial }}</dd></div>
                 <div><dt>CNPJ</dt><dd>{{ PRE_CADASTRO.cnpj }}</dd></div>
@@ -245,12 +265,12 @@ function trocar(q: Qual) {
               <ol class="em__passos">
                 <li>Acesse o sistema e abra a etapa Documentos, em Minha Conta.</li>
                 <li>Anexe o {{ nomeCurto }} atualizado e informe a data de validade.</li>
-                <li>Envie o documento. Ele passará por análise para validação.</li>
+                <li>Envie o documento.</li>
               </ol>
               <a class="em__botao" href="/operador" @click.prevent="abrirDocumentos">Atualizar documento</a>
               <div class="em__caixa em__caixa--atencao">
                 <strong>Se o documento vencer</strong>
-                <p>Após a data de validade, o empreendimento tem 10 dias corridos para regularização. Caso não seja regularizado, o seu cadastro será bloqueado.</p>
+                <p>Após a data de validade, o cadastro entra em pré-bloqueio por {{ DIAS_DE_PRE_BLOQUEIO }} dias corridos, sem a inclusão de novas notas fiscais. Caso não seja regularizado nesse prazo, o seu cadastro será bloqueado.</p>
               </div>
               <p>Se o documento já foi atualizado, desconsidere este aviso.</p>
             </template>
@@ -259,7 +279,7 @@ function trocar(q: Qual) {
               <h2 class="em__titulo">Documento vencido</h2>
               <p class="em__saudacao">Prezado(a) representante da {{ PRE_CADASTRO.razaoSocial }},</p>
               <p><strong class="em__forte">O {{ rotuloMinusculo }} da cooperativa venceu hoje, {{ venceEm }}.</strong></p>
-              <p>Você tem 10 dias corridos, até {{ prazos.prazoAte }}, para enviar o documento atualizado.</p>
+              <p>O cadastro entrou em pré-bloqueio. Você tem {{ DIAS_DE_PRE_BLOQUEIO }} dias corridos, até {{ prazos.prazoAte }}, para enviar o documento atualizado.</p>
               <dl class="em__resumo">
                 <div><dt>Organização</dt><dd>{{ PRE_CADASTRO.razaoSocial }}</dd></div>
                 <div><dt>CNPJ</dt><dd>{{ PRE_CADASTRO.cnpj }}</dd></div>
@@ -268,7 +288,7 @@ function trocar(q: Qual) {
                 <div><dt>Prazo para regularizar</dt><dd>{{ prazos.prazoAte }}</dd></div>
               </dl>
               <div class="em__caixa em__caixa--atencao">
-                <strong>O que muda até {{ prazos.prazoAte }}</strong>
+                <strong>Pré-bloqueio até {{ prazos.prazoAte }}</strong>
                 <ul>
                   <li>A transferência de créditos continua em operação.</li>
                   <li>A inclusão de novas notas fiscais está suspensa.</li>
@@ -279,10 +299,10 @@ function trocar(q: Qual) {
               <ol class="em__passos">
                 <li>Acesse o sistema e abra a etapa Documentos, em Minha Conta.</li>
                 <li>Anexe o {{ nomeCurto }} atualizado e informe a data de validade.</li>
-                <li>A equipe realizará a análise do documento e, estando tudo regular, o sistema volta a disponibilizar todas as funcionalidades.</li>
+                <li>Faça o envio do documento.</li>
               </ol>
               <a class="em__botao" href="/operador" @click.prevent="abrirDocumentos">Atualizar documento</a>
-              <p>Os demais documentos permanecem válidos, sem necessidade de atualização neste momento.</p>
+              <p>Os demais documentos não necessitam de atualização.</p>
             </template>
 
             <template v-else-if="qual === 'bloqueio-em-5-dias'">
@@ -306,7 +326,7 @@ function trocar(q: Qual) {
               <ol class="em__passos">
                 <li>Acesse o sistema e abra a etapa Documentos, em Minha Conta.</li>
                 <li>Anexe o {{ nomeCurto }} atualizado e informe a data de validade.</li>
-                <li>Envie o documento. Ele passará por análise para validação.</li>
+                <li>Envie o documento.</li>
               </ol>
               <a class="em__botao" href="/operador" @click.prevent="abrirDocumentos">Atualizar documento</a>
               <p>Se o documento já foi enviado, desconsidere este aviso.</p>
@@ -318,7 +338,7 @@ function trocar(q: Qual) {
               <h2 class="em__titulo">Cadastro bloqueado</h2>
               <p class="em__saudacao">Prezado(a) representante da {{ PRE_CADASTRO.razaoSocial }},</p>
               <p><strong class="em__forte">O cadastro da cooperativa foi bloqueado em {{ prazos.bloqueioEm }}.</strong></p>
-              <p>O {{ rotuloMinusculo }} venceu em {{ venceEm }} e o prazo de 10 dias para regularização terminou em {{ prazos.prazoAte }}.</p>
+              <p>O {{ rotuloMinusculo }} venceu em {{ venceEm }} e o prazo de {{ DIAS_DE_PRE_BLOQUEIO }} dias para regularização terminou em {{ prazos.prazoAte }}.</p>
               <dl class="em__resumo">
                 <div><dt>Organização</dt><dd>{{ PRE_CADASTRO.razaoSocial }}</dd></div>
                 <div><dt>CNPJ</dt><dd>{{ PRE_CADASTRO.cnpj }}</dd></div>
@@ -336,30 +356,34 @@ function trocar(q: Qual) {
               <ol class="em__passos">
                 <li>Acesse o sistema e abra a etapa Documentos, em Minha Conta.</li>
                 <li>Anexe o {{ nomeCurto }} atualizado e informe a data de validade.</li>
-                <li>A equipe realizará a análise do documento e, estando tudo regular, o sistema volta a disponibilizar todas as funcionalidades.</li>
+                <li>Faça o envio do documento.</li>
               </ol>
               <a class="em__botao" href="/operador" @click.prevent="abrirDocumentos">Atualizar documento</a>
-              <p>Os demais documentos permanecem válidos, sem necessidade de atualização neste momento.</p>
+              <p>Os demais documentos não necessitam de atualização.</p>
             </template>
 
+            <!-- Modelo 1 dos comunicados da SEMAD, 14/12/2026. O título é o do documento da Thainá ("Cadastro ativo").
+                 A linha do manual em anexo continua, do e-mail anterior. -->
             <template v-else>
-              <h2 class="em__titulo">Cadastro aprovado</h2>
-              <p class="em__saudacao">Prezado(a) representante da {{ PRE_CADASTRO.razaoSocial }},</p>
-              <p><strong class="em__forte">O cadastro da cooperativa como operador logístico foi aprovado.</strong> A documentação enviada foi analisada e está de acordo com os requisitos para o cadastro.</p>
+              <h2 class="em__titulo">Cadastro ativo</h2>
+              <p class="em__saudacao">Prezado(a),</p>
+              <p><strong class="em__forte">O Comitê Estadual de Logística Reversa de Goiás informa que o cadastro de operador logístico da {{ PRE_CADASTRO.razaoSocial }}, inscrita no CNPJ sob o nº {{ PRE_CADASTRO.cnpj }}, foi ativado no Sistema RECICLA GOIÁS.</strong></p>
               <dl class="em__resumo">
                 <div><dt>Organização</dt><dd>{{ PRE_CADASTRO.razaoSocial }}</dd></div>
                 <div><dt>CNPJ</dt><dd>{{ PRE_CADASTRO.cnpj }}</dd></div>
                 <div><dt>Protocolo</dt><dd>{{ c.protocolo }}</dd></div>
-                <div><dt>Aprovado em</dt><dd>{{ aprovadoEm }}</dd></div>
+                <div><dt>Ativado em</dt><dd>{{ aprovadoEm }}</dd></div>
               </dl>
-              <p class="em__saudacao">Próximo passo</p>
-              <p>Já é possível acessar o sistema e usar as funcionalidades do operador logístico. O manual em anexo mostra, passo a passo, como incluir notas fiscais e fazer transferências. Se preferir, o mesmo passo a passo está no <a href="#" @click.prevent>tutorial em vídeo</a>.</p>
+              <p>Com a ativação do cadastro, a organização já pode registrar suas notas fiscais eletrônicas no Módulo Operador Logístico. O registro poderá ser realizado a qualquer momento do ano, enquanto as transferências de massa ocorrerão no período de entrega dos relatórios de resultados dos sistemas de logística reversa.</p>
+              <p>Ressaltamos que, conforme declarado no ato do cadastramento, a organização permanece responsável pela veracidade das informações fornecidas e pela autenticidade dos documentos apresentados.</p>
+              <p>O manual em anexo mostra, passo a passo, como incluir notas fiscais e fazer transferências. Se preferir, o mesmo passo a passo está no <a href="#" @click.prevent>tutorial em vídeo</a>.</p>
               <RouterLink class="em__botao" to="/operador">Acessar o sistema</RouterLink>
-              <p>Agradecemos a parceria e a contribuição para o fortalecimento da reciclagem e da gestão de resíduos sólidos em Goiás.</p>
+              <p>Agradecemos a participação da organização no sistema de logística reversa de embalagens em Goiás.</p>
             </template>
 
-            <p>Em caso de dúvidas ou dificuldades, entre em contato pelo canal de atendimento: <a href="#" @click.prevent>logisticareversa.meioambiente@goias.gov.br</a>.</p>
-            <p>Atenciosamente,<br />Equipe Recicla Goiás</p>
+            <p v-if="doComite">Em caso de dúvidas, entre em contato pelo WhatsApp institucional (62) 9 9975-4853 ou pelo e-mail <a href="#" @click.prevent>logisticareversa.meioambiente@goias.gov.br</a>.</p>
+            <p v-else>Em caso de dúvidas ou dificuldades, entre em contato pelo canal de atendimento: <a href="#" @click.prevent>logisticareversa.meioambiente@goias.gov.br</a>.</p>
+            <p>Atenciosamente,<br />{{ doComite ? 'Comitê Estadual de Logística Reversa de Goiás' : 'Equipe Recicla Goiás' }}</p>
             <p class="em__rodape">Mensagem automática, não é necessário responder.</p>
           </article>
         </div>

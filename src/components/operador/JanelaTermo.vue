@@ -114,7 +114,7 @@ onBeforeUnmount(() => vigia?.disconnect());
         <footer class="vj__rodape">
           <button type="button" class="vj-botao vj-botao--contorno" @click="emit('fechar')">Voltar e revisar</button>
           <button type="button" class="vj-botao vj-botao--cheio" @click="confirmar">
-            {{ reenvio ? 'Reenviar para análise' : 'Enviar para análise' }}
+            {{ reenvio ? 'Reenviar para pré-análise' : 'Enviar para pré-análise' }}
           </button>
         </footer>
       </template>

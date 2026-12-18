@@ -47,7 +47,7 @@ export const FLUXOS_ADMIN: Fluxo[] = [
         fazer: 'O telefone está errado: clique em Apontar problema no bloco Dados gerais.',
         observar: 'Os dados ficam só para consulta. O problema se aponta no bloco e abre a observação.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Em análise', exato: true }, rotulo: 'Situação Em análise' },
+          { tipo: 'olhar', alvo: { texto: 'Pré-análise', exato: true }, rotulo: 'Situação Pré-análise' },
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Apontar problema em Dados gerais' }, rotulo: 'Clique em Apontar problema' },
         ],
       },
@@ -132,17 +132,17 @@ export const FLUXOS_ADMIN: Fluxo[] = [
         acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Sim', exato: true, dentro: ALVARA }, rotulo: 'Clique em Sim' }],
       },
       {
-        fazer: 'Clique em Aprovar cadastro e confirme na janela.',
-        observar: 'A janela repete o nome e o CNPJ, para não aprovar a organização errada.',
+        fazer: 'Clique em Ativar cadastro e confirme na janela.',
+        observar: 'A janela repete o nome e o CNPJ, para não ativar a organização errada.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Aprovar cadastro' }, rotulo: 'Clique em Aprovar cadastro' },
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Aprovar cadastro', dentro: JANELA }, rotulo: 'Confirme a aprovação' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ativar cadastro' }, rotulo: 'Clique em Ativar cadastro' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Ativar cadastro', dentro: JANELA }, rotulo: 'Confirme a ativação' },
         ],
       },
       {
-        fazer: 'Veja o cadastro aprovado.',
-        observar: 'O e-mail de aprovação segue com o manual em anexo, e o operador ganha o acesso completo.',
-        acoes: [{ tipo: 'olhar', alvo: { texto: 'Aprovado' }, rotulo: 'Aprovado' }],
+        fazer: 'Veja o cadastro ativo.',
+        observar: 'O e-mail de ativação segue com o manual em anexo, e o operador ganha o acesso completo.',
+        acoes: [{ tipo: 'olhar', alvo: { texto: 'Ativo', exato: true }, rotulo: 'Ativo' }],
       },
     ],
   },

@@ -5,12 +5,14 @@
  * Razão social, nome fantasia, CNPJ, CNAE, e-mail e o tipo de organização vêm do
  * pré-cadastro de produção e aparecem travados (decisão do fluxo de 31/08: o
  * complemento não edita o que o registro já criou; correção é assunto de
- * suporte). O tipo condiciona o formulário: "número de cooperados" só existe
- * para cooperativa. O resto é o que só a organização sabe: contato, porte e
+ * suporte). O resto é o que só a organização sabe: contato, porte e
  * endereço da unidade.
  *
  * Planning de 13/11/2026 (Figma `6506:4386`, L5·1): dentro de Minha Conta, com o
  * cadastro aprovado, tudo fica travado e os CNAEs do CNPJ aparecem em chips.
+ *
+ * 16/12/2026 (marcação da Thainá no print do formulário; reunião de 09/12): o campo vira "Número de cooperados /
+ * colaboradores" e vale para os dois tipos. O privado informa quantos colaboradores tem.
  */
 import OxCampo from '@/components/operador/OxCampo.vue';
 import OxCartao from '@/components/operador/OxCartao.vue';
@@ -20,7 +22,6 @@ import { useComplementoStore } from '@/stores/complemento';
 
 const complemento = useComplementoStore();
 const f = complemento.formulario;
-const ehCooperativa = PRE_CADASTRO.tipoOrganizacao === 'cooperativa';
 
 /** Trava na correção (só o devolvido abre), erro do envio (L7) e o motivo da análise. */
 const estado = (id: string, oQue: string) => ({
@@ -71,11 +72,10 @@ const estado = (id: string, oQue: string) => ({
           travado
         />
         <OxCampo
-          v-if="ehCooperativa"
           class="ox-col-3"
-          rotulo="Número de cooperados"
+          rotulo="Número de cooperados / colaboradores"
           v-model="f.cooperados"
-          v-bind="estado('cooperados', 'o número de cooperados')"
+          v-bind="estado('cooperados', 'o número de cooperados ou colaboradores')"
         />
         <OxCampo class="ox-col-3" rotulo="Ano de criação" v-model="f.anoCriacao" v-bind="estado('ano-criacao', 'o ano de criação')" />
       </div>

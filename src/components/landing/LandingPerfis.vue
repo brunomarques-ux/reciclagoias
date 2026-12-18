@@ -256,6 +256,18 @@ onBeforeUnmount(() => {
                   {{ r }}
                 </li>
               </ul>
+              <a
+                v-if="activeProfile.download"
+                class="rg-perfis__download"
+                :href="activeProfile.download.arquivo"
+                download
+              >
+                <v-icon icon="mdi-file-download-outline" size="22" aria-hidden="true" />
+                <span>
+                  <strong>{{ activeProfile.download.rotulo }}</strong>
+                  <small>{{ activeProfile.download.detalhe }}</small>
+                </span>
+              </a>
             </div>
           </div>
         </Transition>
@@ -700,6 +712,51 @@ onBeforeUnmount(() => {
   letter-spacing: var(--rg-letter-spacing-wide);
   text-transform: uppercase;
   color: var(--rg-primitive-brand-700);
+}
+
+.rg-perfis__download {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rg-space-3);
+  margin-top: var(--rg-space-5);
+  padding: var(--rg-space-4);
+  border: 1px solid var(--rg-color-border-brand);
+  border-radius: var(--rg-radius-md);
+  background: var(--rg-color-surface-brand);
+  color: var(--rg-color-text-primary);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.rg-perfis__download .v-icon {
+  color: var(--rg-color-text-brand);
+}
+
+.rg-perfis__download span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rg-perfis__download strong {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rg-perfis__download small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--rg-color-text-secondary);
+}
+
+.rg-perfis__download:hover {
+  border-color: var(--rg-color-action-primary);
+}
+
+.rg-perfis__download:focus-visible {
+  outline: 2px solid var(--rg-color-action-primary);
+  outline-offset: 2px;
 }
 
 .rg-perfis__resp-list {

@@ -25,11 +25,13 @@
  * Regras de 19/11/2026 (Claudia, grupo HOMOLOGAÇÃO RECICLAGO; Figma: página
  * `Novembro 2026 · Validade e bloqueio · Regras de 19/11`, seção `6558:1924`),
  * que substituem o aviso único e o bloqueio no dia do vencimento:
- * - Lembretes 60 e 30 dias antes do vencimento. O cadastro segue aprovado.
- * - No vencimento, 10 dias corridos para trocar o documento, com o cadastro
- *   "parcialmente ativo" (situação `regularizacao`): transfere créditos, não
+ * - Lembretes 60 e 30 dias antes do vencimento. O cadastro segue ativo.
+ * - No vencimento, 30 dias corridos para trocar o documento, com o cadastro em
+ *   "pré-bloqueio" (situação `regularizacao`): transfere créditos, não
  *   inclui notas fiscais novas. A troca já pode ser feita nesse período.
- * - Sem a troca, bloqueio total a partir do 11º dia (`bloqueado`).
+ *   Eram 10 dias e "parcialmente ativo"; a SEMAD trocou por 30 e pelo nome
+ *   pré-bloqueio (reunião de 11/12 e grupo, 16/12/2026).
+ * - Sem a troca, bloqueio total a partir do 31º dia (`bloqueado`).
  * - O documento novo vai para o Admin; o acesso volta depois da conferência.
  *   Enquanto ela não termina, vale a restrição de onde a troca partiu.
  * - PROPOSTA para a SEMAD (`soDocumentos`): a análise confere só os documentos;
@@ -74,7 +76,7 @@ export type Situacao =
   | 'em-analise'
   | 'devolvido'
   | 'aprovado'
-  /** Regras de 19/11: documento vencido, 10 dias para trocar. Parcialmente ativo: sem nota fiscal nova. */
+  /** Documento vencido, 30 dias para trocar (16/12; eram 10). Pré-bloqueio: sem nota fiscal nova. */
   | 'regularizacao'
   /** Bloqueado por documentação vencida: só a etapa Documentos abre. */
   | 'bloqueado'
@@ -106,11 +108,11 @@ export interface PrazosDaValidade {
   lembrete60: string;
   lembrete30: string;
   venceEm: string;
-  /** Último dia para trocar: o 10º dia corrido depois do vencimento. */
+  /** Último dia para trocar: o 30º dia corrido depois do vencimento. */
   prazoAte: string;
   /** 5 dias antes do bloqueio (leitura nossa da regra, a confirmar com a SEMAD). */
   ultimoAviso: string;
-  /** O 11º dia: bloqueio total. */
+  /** O 31º dia: bloqueio total. */
   bloqueioEm: string;
 }
 
@@ -122,18 +124,22 @@ export function somarDias(data: string, n: number): string {
   return `${p(x.getDate())}/${p(x.getMonth() + 1)}/${x.getFullYear()}`;
 }
 
+/** Dias de pré-bloqueio depois do vencimento: eram 10 (regras de 19/11), viraram 30 (SEMAD, 11 e 16/12/2026). */
+export const DIAS_DE_PRE_BLOQUEIO = 30;
+
 /**
- * Os 10 dias contam a partir do dia seguinte ao vencimento (leitura nossa, em aberto para a reunião de 26/11): vence
- * 14/12, prazo até 24/12, aviso de 5 dias em 20/12, bloqueio em 25/12.
+ * Os dias contam a partir do dia seguinte ao vencimento (decidido em 26/11): vence 14/12, pré-bloqueio até 13/01,
+ * aviso de 5 dias em 09/01, bloqueio total em 14/01. O aviso de 5 dias continua com o prazo novo (leitura nossa,
+ * confirmada pelo Bruno em 18/12, a confirmar com a SEMAD).
  */
 export function prazosDaValidade(venceEm: string): PrazosDaValidade {
   return {
     lembrete60: somarDias(venceEm, -60),
     lembrete30: somarDias(venceEm, -30),
     venceEm,
-    prazoAte: somarDias(venceEm, 10),
-    ultimoAviso: somarDias(venceEm, 6),
-    bloqueioEm: somarDias(venceEm, 11),
+    prazoAte: somarDias(venceEm, DIAS_DE_PRE_BLOQUEIO),
+    ultimoAviso: somarDias(venceEm, DIAS_DE_PRE_BLOQUEIO - 4),
+    bloqueioEm: somarDias(venceEm, DIAS_DE_PRE_BLOQUEIO + 1),
   };
 }
 
@@ -146,6 +152,12 @@ export type Alerta = 'warning' | 'danger' | null;
 
 export interface EstadoDocumento {
   arquivo: string | null;
+  /**
+   * A cooperativa informou que não possui o documento (SEMAD, reunião de 11/12/2026: sem trava de documento para
+   * cooperativa; o privado continua obrigado). Igual ao sistema em homologação, que mostra "O operador informou que
+   * a cooperativa não possui o documento".
+   */
+  naoPossui?: boolean;
 }
 
 /** Um campo do formulário como a revisão e a análise o leem: rótulo e valor em texto. */
@@ -435,6 +447,8 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
 
   // ---- campos, como a revisão e a análise leem ----
   const ehCooperativa = identidade.tipoOrganizacao === 'cooperativa';
+  /** Empresa privada: sem a parte de estrutura (SEMAD, 09/12/2026) e com todos os documentos obrigatórios (11/12). */
+  const ehPrivado = identidade.tipoOrganizacao === 'empresa';
 
   /** Os campos de uma etapa (1, 3 ou 4), já com as perguntas condicionais resolvidas. */
   function campos(n: number): CampoLido[] {
@@ -452,7 +466,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
       add('email', g1, 'E-mail', identidade.email);
       add('telefone', g1, 'Telefone (com DDD)', f.telefone);
       add('tipo-organizacao', g1, 'Tipo de organização', ROTULO_TIPO[identidade.tipoOrganizacao]);
-      if (ehCooperativa) add('cooperados', g1, 'Número de cooperados', f.cooperados);
+      add('cooperados', g1, 'Número de cooperados / colaboradores', f.cooperados);
       add('ano-criacao', g1, 'Ano de criação', f.anoCriacao);
       const g2 = 'Endereço da unidade';
       add('cep', g2, 'CEP', f.cep);
@@ -479,12 +493,14 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
       add('parceria', g3, 'Parceria com o município', simNao(f.parceriaMunicipio), f.parceriaMunicipio);
       add('certificado', g3, 'Comercializa certificado', simNao(f.comercializaCertificado), f.comercializaCertificado);
     }
-    if (n === 4) {
+    if (n === 4 && !ehPrivado) {
       const g1 = 'Área e instalações';
       add('situacao-area', g1, 'Situação da área', f.situacaoArea === 'outro' ? f.situacaoOutra : rotuloDe(SITUACOES_AREA, f.situacaoArea), f.situacaoArea);
       if (f.situacaoArea === 'outro') add('situacao-outra', g1, 'Outra situação', f.situacaoOutra);
       add('areas', g1, 'Áreas da unidade', rotulos(AREAS_UNIDADE, f.areas, f.areaOutra), f.areas);
       if (f.areas.includes('outro')) add('area-outra', g1, 'Outra área', f.areaOutra);
+    }
+    if (n === 4) {
       const g2 = 'Triagem e capacidade';
       add('triagem', g2, 'Triagem dos resíduos', rotuloDe(MODOS_TRIAGEM, f.triagem), f.triagem);
       add('capacidade-operacional', g2, 'Capacidade operacional', f.capacidadeOperacional);
@@ -520,9 +536,25 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
   const documentosAnexados = computed(
     () => DOCUMENTOS_EXIGIDOS.filter((d) => !!formulario.documentos[d.id]?.arquivo).length,
   );
+  /** Só a cooperativa pode enviar sem documento (11/12/2026). A empresa privada continua travada sem ele. */
+  const aceitaSemDocumento = identidade.tipoOrganizacao === 'cooperativa';
+  const naoPossui = (id: string) => aceitaSemDocumento && !!formulario.documentos[id]?.naoPossui;
   const documentosSemArquivo = computed(() =>
-    DOCUMENTOS_EXIGIDOS.filter((d) => !formulario.documentos[d.id]?.arquivo),
+    DOCUMENTOS_EXIGIDOS.filter((d) => !formulario.documentos[d.id]?.arquivo && !naoPossui(d.id)),
   );
+  /** Os documentos que a cooperativa disse não ter: o motivo vai na observação, que passa a ser obrigatória. */
+  const documentosQueNaoPossui = computed(() => DOCUMENTOS_EXIGIDOS.filter((d) => naoPossui(d.id)));
+  const faltaExplicar = computed(
+    () => documentosQueNaoPossui.value.length > 0 && !formulario.observacaoDocumentos.trim(),
+  );
+
+  function marcarNaoPossui(idDocumento: string, valor: boolean) {
+    const doc = formulario.documentos[idDocumento];
+    if (!doc || !aceitaSemDocumento) return;
+    doc.naoPossui = valor;
+    if (valor) doc.arquivo = null;
+    camposEmErro.value = camposEmErro.value.filter((x) => x !== idDocumento);
+  }
 
   function anexarArquivo(idDocumento: string) {
     const doc = formulario.documentos[idDocumento];
@@ -533,6 +565,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
       return;
     }
     doc.arquivo = exigido.arquivoDemo;
+    doc.naoPossui = false;
     camposEmErro.value = camposEmErro.value.filter((x) => x !== idDocumento);
   }
 
@@ -553,6 +586,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     const itens: { id: string; etapa: number; rotulo: string }[] = [];
     for (const c of campos(1)) if (!c.ok) itens.push({ id: c.id, etapa: 1, rotulo: c.rotulo });
     for (const d of documentosSemArquivo.value) itens.push({ id: d.id, etapa: 2, rotulo: d.rotulo });
+    if (faltaExplicar.value) itens.push({ id: 'observacao-documentos', etapa: 2, rotulo: 'Observações sobre os documentos' });
     for (const n of [3, 4]) for (const c of campos(n)) if (!c.ok) itens.push({ id: c.id, etapa: n, rotulo: c.rotulo });
     return itens;
   });
@@ -583,7 +617,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     () => situacao.value === 'documento-atualizado' || (situacao.value === 'em-analise' && revalidacao.value),
   );
   const bloqueado = computed(() => situacao.value === 'bloqueado');
-  /** Regras de 19/11: vencido, dentro dos 10 dias para trocar. */
+  /** Vencido, dentro dos 30 dias de pré-bloqueio. */
   const emRegularizacao = computed(() => situacao.value === 'regularizacao');
   /**
    * O documento acompanhado aceita troca: antes de vencer (os lembretes pedem a troca antecipada), nos 10 dias de
@@ -604,8 +638,8 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
   /**
    * Até onde o operador usa o sistema (regras de 19/11):
    * - completo: aprovado, inclusive nos lembretes antes de vencer;
-   * - parcial: vencido nos 10 dias, transfere créditos e não inclui nota fiscal nova;
-   * - bloqueado: a partir do 11º dia, só a troca do documento.
+   * - parcial: pré-bloqueio, vencido nos 30 dias, transfere créditos e não inclui nota fiscal nova;
+   * - bloqueado: a partir do 31º dia, só a troca do documento.
    * Com o documento novo em conferência, vale a restrição de onde a troca partiu.
    */
   const acesso = computed<'completo' | 'parcial' | 'bloqueado' | null>(() => {
@@ -648,7 +682,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
 
   /**
    * Dia do vencimento (regras de 19/11, itens 2 e 4): a rotina de validade manda o aviso de vencido e o cadastro fica
-   * parcialmente ativo por 10 dias corridos. Nada de bloqueio ainda.
+   * em pré-bloqueio por 30 dias corridos. Nada de bloqueio total ainda.
    */
   function iniciarRegularizacao() {
     if (situacao.value !== 'aprovado' || !vencimento.value) return;
@@ -662,7 +696,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     });
   }
 
-  /** 11º dia sem a troca (regras de 19/11, item 3): bloqueio total, só a etapa Documentos abre. */
+  /** 31º dia sem a troca (era o 11º): bloqueio total, só a etapa Documentos abre. */
   function bloquearPorVencimento() {
     if (!(situacao.value === 'aprovado' || emRegularizacao.value) || !vencimento.value) return;
     vencimento.value.vencido = true;
@@ -671,7 +705,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     historico.unshift({
       data: quando(),
       titulo: 'Cadastro bloqueado',
-      desc: `${rotuloDoItem(vencimento.value.doc)} não foi trocado em 10 dias. Bloqueio total até a regularização.`,
+      desc: `${rotuloDoItem(vencimento.value.doc)} não foi trocado em ${DIAS_DE_PRE_BLOQUEIO} dias. Bloqueio total até a regularização.`,
       quem: 'Rotina de validade',
     });
   }
@@ -835,7 +869,16 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     }
     for (const d of DOCUMENTOS_EXIGIDOS) {
       const atual = conferencia[d.id];
-      if (!atual) conferencia[d.id] = conferenciaDocVazia();
+      // Como no sistema em homologação: o documento que a cooperativa disse não ter já chega como Não, motivo salvo.
+      if (!atual && naoPossui(d.id))
+        conferencia[d.id] = {
+          ...conferenciaDocVazia(),
+          resposta: 'nao',
+          motivo: 'nao-enviado',
+          texto: 'Registrado automaticamente, porque o operador informou que não possui o documento.',
+          salvo: true,
+        };
+      else if (!atual) conferencia[d.id] = conferenciaDocVazia();
       else if (reenvio.value) {
         if (devolvidos[d.id] !== undefined) conferencia[d.id] = conferenciaDocVazia();
         else atual.travado = atual.resposta === 'sim';
@@ -954,11 +997,22 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
       ...problemasNaConta.value.map((p) => `• ${p.rotulo}: ${p.texto.trim()}`),
       ...docsEmNao.value.map((d) => `• ${d.rotulo}: ${conferencia[d.id]?.texto.trim()}`),
     ].join('\n');
+    // Modelos 2 e 3 dos comunicados da SEMAD (14/12/2026): o da cooperativa explica para que servem as informações.
+    const empresa = identidade.tipoOrganizacao === 'empresa';
+    const abertura =
+      `O cadastro de operador logístico da ${empresa ? 'empresa' : 'organização'} ${identidade.razaoSocial}, inscrita no CNPJ sob o nº ${identidade.cnpj}, ` +
+      'consta no Sistema RECICLA GOIÁS com pendências que impedem sua ativação. O registro de notas fiscais eletrônicas e a ' +
+      'transferência de massa ficarão indisponíveis até que sejam resolvidas as pendências indicadas abaixo.';
+    const diagnostico = empresa
+      ? ''
+      : 'Ressaltamos que, embora o cadastro não possa ser ativado neste momento, o seu preenchimento representa uma etapa de ' +
+        'grande importância. As informações fornecidas permitem ampliar o conhecimento sobre a realidade das cooperativas e ' +
+        'associações de catadores em Goiás, possibilitando identificar suas principais fragilidades e necessidades.\n\n' +
+        'Agradecemos a colaboração da organização no preenchimento do cadastro.\n\n';
     return (
-      'Após a análise, identificamos pendências no cadastro da organização como operador logístico.\n\n' +
-      `O que precisa ser corrigido:\n${itens}\n\n` +
+      `${abertura}\n\nPendências:\n${itens}\n\n${diagnostico}` +
       'O que você deve fazer:\n1. Corrija os dados e providencie os documentos válidos e atualizados.\n' +
-      '2. Atualize o cadastro no sistema.\n3. Envie o cadastro novamente para uma nova análise.'
+      '2. Atualize o cadastro no sistema.\n3. Envie o cadastro novamente.'
     );
   });
   const mensagemEnviada = ref('');
@@ -1017,17 +1071,17 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
       historico.unshift({
         data: quando(),
         titulo: 'Documento conferido',
-        desc: 'Documento atualizado em conformidade. O cadastro voltou a ficar aprovado.',
+        desc: 'Documento atualizado em conformidade. O cadastro voltou a ficar ativo.',
         quem: analista.value ?? ANALISTA_DEMO,
       });
       return;
     }
     historico.unshift({
       data: quando(),
-      titulo: 'Cadastro aprovado',
+      titulo: 'Cadastro ativado',
       desc: soDocumentos.value
-        ? 'Todos os documentos em conformidade. E-mail de aprovação enviado com o manual em anexo.'
-        : 'Todos os campos corretos e os documentos em conformidade. E-mail de aprovação enviado com o manual em anexo.',
+        ? 'Todos os documentos em conformidade. E-mail de ativação enviado com o manual em anexo.'
+        : 'Todos os campos corretos e os documentos em conformidade. E-mail de ativação enviado com o manual em anexo.',
       quem: analista.value ?? ANALISTA_DEMO,
     });
   }
@@ -1087,6 +1141,12 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     totalDocumentos,
     documentosAnexados,
     documentosSemArquivo,
+    documentosQueNaoPossui,
+    aceitaSemDocumento,
+    ehPrivado,
+    naoPossui,
+    faltaExplicar,
+    marcarNaoPossui,
     anexarArquivo,
     removerArquivo,
     arquivoNovo,

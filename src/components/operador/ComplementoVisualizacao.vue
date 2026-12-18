@@ -75,6 +75,12 @@ function resumoDocumentos(): Pick<Bloco, 'resumo' | 'tom'> {
     };
   }
   const obs = c.formulario.observacaoDocumentos.trim() ? ' e a observação' : '';
+  const semDoc = c.documentosQueNaoPossui.length;
+  if (semDoc)
+    return {
+      resumo: `${c.documentosAnexados} de ${c.totalDocumentos} documentos anexados · ${semDoc} que a cooperativa não possui${obs}`,
+      tom: 'ok',
+    };
   return { resumo: `${c.totalDocumentos} documentos anexados${obs}`, tom: 'ok' };
 }
 
@@ -95,7 +101,8 @@ const blocos = computed<Bloco[]>(() => [
   { etapa: 4, titulo: 'Estrutura e capacidade', ...resumoCampos(4), grupos: agrupar(4) },
 ]);
 
-const arquivoDe = (id: string) => c.arquivoNovo(id) ?? c.formulario.documentos[id]?.arquivo ?? 'Não anexado';
+const arquivoDe = (id: string) =>
+  c.arquivoNovo(id) ?? c.formulario.documentos[id]?.arquivo ?? (c.naoPossui(id) ? 'A cooperativa não possui' : 'Não anexado');
 /** Na correção, só a etapa com devolução leva o Editar. */
 /** Antes do envio (ou do reenvio) o aceite ainda vai ser dado: a linha do termo só aparece depois. */
 const aceite = computed(() => (c.situacao === 'preenchendo' || c.situacao === 'devolvido' ? null : c.aceiteDoTermo));

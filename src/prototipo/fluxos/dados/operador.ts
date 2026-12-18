@@ -73,19 +73,19 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Leia o termo, marque que concorda e clique em Enviar para análise.',
+        fazer: 'Leia o termo, marque que concorda e clique em Enviar para pré-análise.',
         observar: 'Com tudo preenchido, o termo abre antes do envio. Sem marcar, o cadastro não vai.',
         acoes: [
           { tipo: 'olhar', alvo: { papel: 'region', nome: 'Texto do termo' }, rotulo: 'O termo inteiro, para ler' },
           LI_E_CONCORDO,
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para pré-análise', dentro: JANELA }, rotulo: 'Clique em Enviar para pré-análise' },
         ],
       },
       {
         fazer: 'Veja o cadastro enviado.',
         observar: 'A situação Enviado no topo e o Editar em cada bloco, enquanto a análise não começa.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Cadastro enviado para análise' }, rotulo: 'Confirmação do envio' },
+          { tipo: 'olhar', alvo: { texto: 'Cadastro enviado para pré-análise' }, rotulo: 'Confirmação do envio' },
           { tipo: 'olhar', alvo: { papel: 'button', nome: 'Editar Dados gerais' }, rotulo: 'Ainda dá para editar' },
           { tipo: 'olhar', alvo: { papel: 'button', nome: 'Ver termo' }, rotulo: 'O termo aceito, para reler' },
         ],
@@ -163,17 +163,17 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Clique em Reenviar para análise, marque que leu e concorda com o termo e confirme.',
+        fazer: 'Clique em Reenviar para pré-análise, marque que leu e concorda com o termo e confirme.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Reenviar para análise' }, rotulo: 'Clique em Reenviar' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Reenviar para pré-análise' }, rotulo: 'Clique em Reenviar' },
           LI_E_CONCORDO,
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Reenviar para análise', dentro: JANELA }, rotulo: 'Confirme o reenvio' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Reenviar para pré-análise', dentro: JANELA }, rotulo: 'Confirme o reenvio' },
         ],
       },
       {
         fazer: 'Veja o cadastro reenviado.',
-        observar: 'Volta a Enviado. Até a nova análise começar, ainda dá para editar.',
-        acoes: [{ tipo: 'olhar', alvo: { texto: 'Cadastro reenviado para análise' }, rotulo: 'Reenviado' }],
+        observar: 'Volta a Enviado. Até a nova pré-análise começar, ainda dá para editar.',
+        acoes: [{ tipo: 'olhar', alvo: { texto: 'Cadastro reenviado para pré-análise' }, rotulo: 'Reenviado' }],
       },
     ],
   },
@@ -221,7 +221,65 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         acoes: [
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' },
           LI_E_CONCORDO,
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para pré-análise', dentro: JANELA }, rotulo: 'Clique em Enviar para pré-análise' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'operador-envio-sem-documento',
+    bloco: 'operador',
+    tipo: 'alternativo',
+    titulo: 'Cooperativa envia sem um documento',
+    apresentacao:
+      'A cooperativa não tem o alvará. Ela marca que não possui, explica o motivo na observação e envia. O documento chega à pré-análise como não enviado.',
+    regras: [
+      { ref: 'SEMAD 11/12', texto: 'Sem trava de documento para cooperativa. O privado continua travado sem ele.' },
+      { ref: 'SEMAD 11/12', texto: 'A cooperativa pode colocar uma justificativa.' },
+    ],
+    inicio: { rota: '/operador?demo=pronto', perfil: 'operador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Abra a etapa Documentos e exclua o arquivo do alvará.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Excluir o arquivo de Alvará de funcionamento' }, rotulo: 'Exclua o alvará' },
+        ],
+      },
+      {
+        fazer: 'Marque que a cooperativa não possui o alvará.',
+        observar: 'O lugar do anexo some, e a observação passa a ser obrigatória: sem ela, o cadastro não vai.',
+        acoes: [
+          { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'A cooperativa não possui este documento: Alvará de funcionamento' }, rotulo: 'Não possui o alvará' },
+        ],
+      },
+      {
+        fazer: 'Explique o motivo na observação, no fim da etapa.',
+        acoes: [
+          {
+            tipo: 'digitar',
+            limpar: true,
+            alvo: { papel: 'textbox', nome: 'Observações sobre os documentos' },
+            texto: 'O alvará foi pedido à prefeitura em outubro e ainda não saiu. Mandamos assim que chegar.',
+            rotulo: 'Escreva o motivo',
+          },
+        ],
+      },
+      {
+        fazer: 'Envie o cadastro: concorde com o termo e confirme.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Revisão e envio' }, rotulo: 'Clique em Revisão e envio' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' },
+          LI_E_CONCORDO,
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para pré-análise', dentro: JANELA }, rotulo: 'Clique em Enviar para pré-análise' },
+        ],
+      },
+      {
+        fazer: 'Abra Documentos no cadastro enviado.',
+        observar: 'O alvará aparece como um documento que a cooperativa não possui.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
+          { tipo: 'olhar', alvo: { texto: 'A cooperativa não possui' }, rotulo: 'Sem o alvará' },
         ],
       },
     ],
@@ -244,10 +302,10 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' }],
       },
       {
-        fazer: 'Sem marcar nada, clique em Enviar para análise.',
+        fazer: 'Sem marcar nada, clique em Enviar para pré-análise.',
         observar: 'A mensagem aparece embaixo da caixinha e o cadastro continua aqui.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para pré-análise', dentro: JANELA }, rotulo: 'Clique em Enviar para pré-análise' },
           { tipo: 'olhar', alvo: { texto: 'Para enviar o cadastro, marque que leu' }, rotulo: 'O que falta' },
         ],
       },
@@ -255,7 +313,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         fazer: 'Marque que leu e concorda e envie.',
         acoes: [
           LI_E_CONCORDO,
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise', dentro: JANELA }, rotulo: 'Clique em Enviar para análise' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para pré-análise', dentro: JANELA }, rotulo: 'Clique em Enviar para pré-análise' },
         ],
       },
       {
@@ -272,7 +330,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
     id: 'operador-analise-comecou-na-edicao',
     bloco: 'operador',
     tipo: 'excecao',
-    titulo: 'A análise começou durante a edição',
+    titulo: 'A pré-análise começou durante a edição',
     apresentacao:
       'A organização abriu uma etapa para corrigir, mas um analista clicou em Analisar antes de ela salvar. A alteração não é gravada e a janela explica por quê.',
     regras: [
@@ -301,7 +359,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       {
         fazer: 'Veja o cadastro em análise.',
         observar: 'A situação Em análise no topo e nenhum Editar.',
-        acoes: [{ tipo: 'olhar', alvo: { texto: 'A análise começou.' }, rotulo: 'Só para consulta' }],
+        acoes: [{ tipo: 'olhar', alvo: { texto: 'A pré-análise começou.' }, rotulo: 'Só para consulta' }],
       },
     ],
   },

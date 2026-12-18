@@ -84,6 +84,8 @@ export interface SystemProfile {
   responsibilities: string[];
   /** Destaque legal/processual do perfil. */
   badge: ProfileBadge;
+  /** Modelo para baixar no painel do perfil (SEMAD, 14/12/2026: "Incluir na landing page do Recicla"). */
+  download?: { rotulo: string; detalhe: string; arquivo: string };
 }
 
 export const systemProfiles: SystemProfile[] = [
@@ -126,6 +128,11 @@ export const systemProfiles: SystemProfile[] = [
       text: 'Sistemas coletivos devem ser protocolados na SEMAD com antecedência mínima de 180 dias da entrega do relatório anual (art. 4º).',
       icon: 'mdi-calendar-clock',
       tone: 'amber',
+    },
+    download: {
+      rotulo: 'Declaração de Capacidade Operacional',
+      detalhe: 'Modelo em PDF, uma declaração por operador logístico, entregue todo ano (art. 5º, § 1º, IV, "e")',
+      arquivo: '/modelos/declaracao-de-capacidade-operacional.pdf',
     },
   },
   {

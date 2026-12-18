@@ -69,6 +69,11 @@ export interface DocumentoExigido {
   temValidade?: boolean;
   /** Como o texto chama o documento no meio da frase ("o alvará venceu em..."). */
   nomeCurto?: string;
+  /**
+   * Modelo para baixar, preencher e anexar (SEMAD, reunião de 09/12 e documentos de 14/12/2026). Um para cooperativa e
+   * outro para empresa privada, que pede também a licença ambiental. Os arquivos são os modelos em branco da SEMAD.
+   */
+  modelo?: { cooperativa: string; empresa: string };
 }
 
 /**
@@ -108,7 +113,7 @@ export const DOCUMENTOS_EXIGIDOS: DocumentoExigido[] = [
     arquivoDemo: 'certidao-simplificada.pdf',
   },
   { id: 'mtr', rotulo: 'Comprovante de Cadastro no MTR', arquivoDemo: 'cadastro-mtr.pdf' },
-  { id: 'licenca', rotulo: 'Licenciamento ambiental', arquivoDemo: 'licenca-ambiental-2025.pdf', temValidade: true, nomeCurto: 'licenciamento' },
+  { id: 'licenca', rotulo: 'Licenciamento ambiental, dispensa de licença ou protocolo de renovação', arquivoDemo: 'licenca-ambiental-2025.pdf', temValidade: true, nomeCurto: 'licenciamento' },
   { id: 'cartao-cnpj', rotulo: 'Cartão de CNPJ (ativo)', arquivoDemo: 'cartao-cnpj.pdf' },
   {
     id: 'identidade',
@@ -119,6 +124,10 @@ export const DOCUMENTOS_EXIGIDOS: DocumentoExigido[] = [
     id: 'capacidade',
     rotulo: 'Declaração de capacidade de operação/produção',
     arquivoDemo: 'declaracao-capacidade.pdf',
+    modelo: {
+      cooperativa: '/modelos/declaracao-simplificada-de-capacidade-cooperativas.docx',
+      empresa: '/modelos/declaracao-simplificada-de-capacidade-privado.docx',
+    },
   },
   {
     id: 'certidoes-fiscais',

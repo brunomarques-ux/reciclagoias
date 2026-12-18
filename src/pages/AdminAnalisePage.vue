@@ -19,6 +19,10 @@
  *   blocos de dados ficam em leitura (`AxEtapaLeitura`) e a contagem fala só de documentos.
  *
  * 17/12/2026: a lista de dados termina com o termo aceito pelo operador (`AxTermo`), só para consulta.
+ *
+ * Pacote de 14 e 16/12/2026 (SEMAD): "Em análise" vira "Pré-análise", "Aprovado" vira "Ativo" e a aprovação vira
+ * ativação; o caminho de páginas diz "Cadastros para pré-análise" (marcação da Thainá no print do formulário, 16/12).
+ * A fase depois do vencimento se chama pré-bloqueio (eram 10 dias "parcialmente ativo", agora 30).
  */
 import { computed, ref, provide } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -58,7 +62,7 @@ const nomeDoTrocado = computed(() => (c.vencimento ? c.rotuloDoItem(c.vencimento
 const reanalise = computed<Reanalise | null>(() => {
   if (c.revalidacao) {
     // Documento trocado: o resto foi conferido na aprovação do cadastro.
-    return { corrigidoEm: partesDaData(c.troca.enviadoEm)?.dia ?? '', conferidoEm: partesDaData(dataDoEvento('Cadastro aprovado'))?.dia ?? '' };
+    return { corrigidoEm: partesDaData(c.troca.enviadoEm)?.dia ?? '', conferidoEm: partesDaData(dataDoEvento('Cadastro ativado'))?.dia ?? '' };
   }
   if (!c.reenvio || c.situacao === 'devolvido' || c.situacao === 'preenchendo') return null;
   return {
@@ -71,17 +75,17 @@ const reanalise = computed<Reanalise | null>(() => {
 const selo = computed(() => {
   switch (c.situacao) {
     case 'em-analise':
-      return { rotulo: 'Em análise', tom: 'info', icone: c.reenvio || c.revalidacao ? 'mdi-sync' : 'mdi-clock-outline' };
+      return { rotulo: 'Pré-análise', tom: 'info', icone: c.reenvio || c.revalidacao ? 'mdi-sync' : 'mdi-clock-outline' };
     case 'documento-atualizado':
       return { rotulo: 'Documento atualizado', tom: 'neutro', icone: 'mdi-sync' };
     case 'bloqueado':
       return { rotulo: 'Bloqueado por documentação vencida', tom: 'warning', icone: 'mdi-alert-outline' };
     case 'regularizacao':
-      return { rotulo: 'Parcialmente ativo · documento vencido', tom: 'warning', icone: 'mdi-timer-sand' };
+      return { rotulo: 'Pré-bloqueio · documento vencido', tom: 'warning', icone: 'mdi-timer-sand' };
     case 'devolvido':
       return { rotulo: 'Devolvido para correção', tom: 'warning', icone: 'mdi-history' };
     case 'aprovado':
-      return { rotulo: 'Aprovado', tom: 'success', icone: 'mdi-check' };
+      return { rotulo: 'Ativo', tom: 'success', icone: 'mdi-check' };
     default:
       return { rotulo: 'Enviado', tom: 'neutro', icone: c.reenvio ? 'mdi-sync' : 'mdi-send-outline' };
   }
@@ -92,7 +96,7 @@ const linhaDoCabecalho = computed(() => {
   const quando = c.revalidacao
     ? `documento atualizado em ${partesDaData(c.troca.enviadoEm)?.data ?? ''}`
     : c.situacao === 'aprovado' || c.situacao === 'bloqueado' || c.situacao === 'regularizacao'
-      ? `aprovado em ${partesDaData(dataDoEvento('Cadastro aprovado'))?.data ?? ''}`
+      ? `ativado em ${partesDaData(dataDoEvento('Cadastro ativado'))?.data ?? ''}`
       : `${c.reenvio ? 'reenviado' : 'enviado'} em ${partesDaData(c.dataEnvio)?.data ?? ''}`;
   return `CNPJ ${PRE_CADASTRO.cnpj} · protocolo ${c.protocolo} · ${tipo} · ${quando}`;
 });
@@ -100,7 +104,7 @@ const linhaDoCabecalho = computed(() => {
 const descricaoDados = computed(() => {
   if (leitura.value && !c.revalidacao) return 'Dados enviados pela organização, só para consulta.';
   if (c.revalidacao)
-    return 'Dados já conferidos na aprovação do cadastro. Nesta conferência, só o documento trocado pede resposta.';
+    return 'Dados já conferidos na ativação do cadastro. Nesta conferência, só o documento trocado pede resposta.';
   if (proposta.value)
     return 'Dados para consulta, sem aceite campo a campo. A conferência é feita nos documentos, logo abaixo. Se algum dado estiver errado, use "Apontar problema" no bloco e descreva o que a organização precisa corrigir.';
   return 'Dados para consulta, sem aceite campo a campo. A conferência é feita nos documentos, logo abaixo.';
@@ -114,9 +118,9 @@ const fichaDaTroca = computed(() => {
   if (!c.revalidacao || !c.vencimento) return null;
   const situacao =
     c.troca.origem === 'antecipada'
-      ? 'Aprovado, sem restrição até a conferência'
+      ? 'Ativo, sem restrição até a conferência'
       : c.troca.origem === 'regularizacao'
-        ? 'Parcialmente ativo, sem inclusão de notas fiscais até a conferência'
+        ? 'Pré-bloqueio, sem inclusão de notas fiscais até a conferência'
         : 'Bloqueado até a conferência';
   return [
     { rotulo: 'Documento atualizado', valor: nomeDoTrocado.value },
@@ -136,8 +140,8 @@ const descricaoDocumentos = computed(() => {
   if (c.situacao === 'devolvido' || c.situacao === 'aprovado' || c.situacao === 'bloqueado' || c.situacao === 'regularizacao')
     return 'Análise concluída. Os documentos e os motivos ficam disponíveis apenas para consulta.';
   if (c.situacao === 'enviado') return 'Só para leitura. A conferência começa quando alguém clica em Analisar.';
-  if (visualizar.value || deOutroAnalista.value) return `Só para leitura: a análise está com ${c.analista ?? 'outra pessoa'}.`;
-  return 'Abra cada documento e indique se está em conformidade. Para cada Não, descreva e salve o motivo, que é enviado ao operador no e-mail de correção. A aprovação exige todos os documentos em conformidade.';
+  if (visualizar.value || deOutroAnalista.value) return `Só para leitura: a pré-análise está com ${c.analista ?? 'outra pessoa'}.`;
+  return 'Abra cada documento e indique se está em conformidade. Para cada Não, descreva e salve o motivo, que é enviado ao operador no e-mail de correção. A ativação exige todos os documentos em conformidade.';
 });
 
 // ---- rodapé ----
@@ -188,17 +192,17 @@ const situacaoNoRodape = computed(() => {
     case 'devolvido':
       return `Devolvido em ${dataPorExtenso(dataDoEvento('Devolvido para correção'))}. Aguardando o reenvio pelo operador.`;
     case 'aprovado':
-      return `Aprovado em ${dataPorExtenso(dataDoEvento('Cadastro aprovado'))}. O acesso completo foi liberado.`;
+      return `Ativado em ${dataPorExtenso(dataDoEvento('Cadastro ativado'))}. O acesso completo foi liberado.`;
     case 'enviado':
-      return `${c.reenvio ? 'Reenviado' : 'Enviado'} em ${dataPorExtenso(c.dataEnvio)}. Aguardando o início da análise.`;
+      return `${c.reenvio ? 'Reenviado' : 'Enviado'} em ${dataPorExtenso(c.dataEnvio)}. Aguardando o início da pré-análise.`;
     case 'documento-atualizado':
       return `Documento atualizado em ${dataPorExtenso(c.troca.enviadoEm)}. Aguardando o início da conferência.`;
     case 'bloqueado':
       return `Bloqueado por documentação vencida desde ${c.prazos?.bloqueioEm ?? ''}. Aguardando o documento novo.`;
     case 'regularizacao':
-      return `Documento vencido em ${c.vencimento?.venceEm ?? ''} · Parcialmente ativo até ${c.prazos?.prazoAte ?? ''} · Sem a atualização, bloqueio total em ${c.prazos?.bloqueioEm ?? ''}`;
+      return `Documento vencido em ${c.vencimento?.venceEm ?? ''} · Pré-bloqueio até ${c.prazos?.prazoAte ?? ''} · Sem a atualização, bloqueio total em ${c.prazos?.bloqueioEm ?? ''}`;
     default:
-      return `Em análise por ${c.analista ?? 'outra pessoa'}. Aberto só para leitura.`;
+      return `Em pré-análise com ${c.analista ?? 'outra pessoa'}. Aberto só para leitura.`;
   }
 });
 
@@ -215,7 +219,7 @@ function abrirAnalise() {
 const docVisto = ref<string | null>(null);
 const janela = ref<'mensagem' | 'aprovar' | null>(null);
 const mensagem = ref('');
-const aviso = ref<{ texto: string; email: 'correcao' | 'aprovado' | 'vencido' } | null>(null);
+const aviso = ref<{ texto: string; email: 'correcao' | 'correcao-privado' | 'aprovado' | 'vencido' } | null>(null);
 
 const arquivoVisto = computed(() => (docVisto.value ? c.formulario.documentos[docVisto.value]?.arquivo ?? '' : ''));
 
@@ -232,14 +236,17 @@ function devolver() {
   janela.value = null;
   aviso.value = doDocumento
     ? { texto: 'Documento recusado. O operador foi notificado por e-mail.', email: 'vencido' }
-    : { texto: 'Cadastro devolvido para correção. O operador foi notificado por e-mail.', email: 'correcao' };
+    : {
+        texto: 'Cadastro devolvido para correção. O operador foi notificado por e-mail.',
+        email: c.identidade.tipoOrganizacao === 'empresa' ? 'correcao-privado' : 'correcao',
+      };
   window.scrollTo({ top: 0 });
 }
 
 function aprovar() {
   c.aprovar();
   janela.value = null;
-  aviso.value = { texto: 'Cadastro aprovado. O operador foi notificado por e-mail.', email: 'aprovado' };
+  aviso.value = { texto: 'Cadastro ativado. O operador foi notificado por e-mail.', email: 'aprovado' };
   window.scrollTo({ top: 0 });
 }
 </script>
@@ -248,7 +255,7 @@ function aprovar() {
   <GestoraShell secao-ativa="Cadastros de operador" :explorador="false">
     <nav class="ax-trilha" aria-label="Trilha">
       <span>Recicla Admin</span><span aria-hidden="true">/</span>
-      <RouterLink to="/admin/cadastros">Cadastros para análise</RouterLink><span aria-hidden="true">/</span>
+      <RouterLink to="/admin/cadastros">Cadastros para pré-análise</RouterLink><span aria-hidden="true">/</span>
       <strong>{{ PRE_CADASTRO.nomeFantasia }}</strong>
     </nav>
 
@@ -315,7 +322,7 @@ function aprovar() {
       <footer class="ax-rodape" :class="{ 'ax-rodape--fixo': !leitura }">
         <template v-if="!leitura">
           <p class="ax-rodape__texto" aria-live="polite">{{ contagem }}</p>
-          <!-- Devolver é sempre o secundário; o primário da análise é Aprovar (Bruno, 16/11/2026) -->
+          <!-- Devolver é sempre o secundário; o primário da análise é Ativar, antes Aprovar (Bruno, 16/11/2026) -->
           <RgButton
             variant="secondary"
             :disabled="!c.podeDevolver"
@@ -323,7 +330,7 @@ function aprovar() {
           >
             Devolver para correção
           </RgButton>
-          <RgButton variant="primary" :disabled="!c.podeAprovar" @click="janela = 'aprovar'">Aprovar cadastro</RgButton>
+          <RgButton variant="primary" :disabled="!c.podeAprovar" @click="janela = 'aprovar'">Ativar cadastro</RgButton>
         </template>
         <template v-else>
           <p class="ax-rodape__texto">{{ situacaoNoRodape }}</p>
@@ -331,7 +338,7 @@ function aprovar() {
             Analisar
           </RgButton>
           <RgButton v-else-if="c.situacao === 'em-analise' && !deOutroAnalista" variant="secondary" @click="abrirAnalise">
-            Abrir a análise
+            Abrir a pré-análise
           </RgButton>
         </template>
       </footer>
@@ -374,17 +381,17 @@ function aprovar() {
       </template>
     </AxJanela>
 
-    <AxJanela v-else-if="janela === 'aprovar'" titulo="Aprovar o cadastro?" :largura="560" @fechar="janela = null">
+    <AxJanela v-else-if="janela === 'aprovar'" titulo="Ativar o cadastro?" :largura="560" @fechar="janela = null">
       <p class="ax-para">
         <strong>{{ PRE_CADASTRO.razaoSocial }}</strong><br />CNPJ {{ PRE_CADASTRO.cnpj }} · protocolo {{ c.protocolo }}
       </p>
       <p class="ax-desc">
-        O acesso completo ao sistema será liberado e o e-mail de aprovação, com o manual do operador logístico em anexo,
+        O acesso completo ao sistema será liberado e o e-mail de ativação, com o manual do operador logístico em anexo,
         será enviado para {{ PRE_CADASTRO.email }}.
       </p>
       <template #acoes>
         <RgButton variant="secondary" @click="janela = null">Cancelar</RgButton>
-        <RgButton variant="primary" @click="aprovar">Aprovar cadastro</RgButton>
+        <RgButton variant="primary" @click="aprovar">Ativar cadastro</RgButton>
       </template>
     </AxJanela>
     </Transition>
