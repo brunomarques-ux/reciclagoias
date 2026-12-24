@@ -54,7 +54,7 @@ defineExpose({ focusHeading });
         </h3>
         <p class="rg-premio-detail__when">
           <template v-if="award.eventName">{{ award.eventName }} · </template>
-          {{ award.date }} · {{ award.city }}
+          {{ award.date }}<template v-if="award.city"> · {{ award.city }}</template>
         </p>
       </header>
 
@@ -79,7 +79,7 @@ defineExpose({ focusHeading });
         <!-- Card da imagem (logo/certificado) — clique amplia no lightbox -->
         <button
           type="button"
-          class="rg-premio-detail__media"
+          :class="['rg-premio-detail__media', { 'rg-premio-detail__media--banner': award.imageBackground }]"
           :aria-label="`Ampliar: ${award.imageAlt}`"
           @click="lightboxOpen = true"
         >
@@ -404,6 +404,30 @@ defineExpose({ focusHeading });
      mede o DOM; sem isso a medição sai errada com a imagem ainda baixando. */
   aspect-ratio: 4 / 3;
   object-fit: contain;
+}
+
+/* Arte com fundo próprio: sem moldura clara, na proporção original. */
+.rg-premio-detail__media.rg-premio-detail__media--banner {
+  align-self: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Em cima à direita a arte é livre: embaixo a dica cobriria a frase. */
+.rg-premio-detail__media--banner .rg-premio-detail__zoom-hint {
+  top: var(--rg-space-3);
+  right: var(--rg-space-3);
+  bottom: auto;
+}
+
+.rg-premio-detail__media--banner picture {
+  display: block;
+  width: 100%;
+}
+
+.rg-premio-detail__media--banner .rg-premio-detail__image {
+  max-width: none;
+  aspect-ratio: 1339 / 736;
 }
 
 .rg-premio-detail__info {

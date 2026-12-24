@@ -365,7 +365,8 @@ export interface Award {
   organization: string;
   eventName?: string;
   date: string;
-  city: string;
+  /** Só quando a cidade da premiação foi divulgada. */
+  city?: string;
   /** Colocação/categoria curta — vira o chip do card. */
   placement: string;
   /** Texto da fita dourada sobre a imagem. */
@@ -373,6 +374,8 @@ export interface Award {
   imageSrc: string;
   imageWebp?: string;
   imageAlt: string;
+  /** Cor de fundo da arte, quando ela tem uma: a arte ocupa a largura toda e a cor completa a área. */
+  imageBackground?: string;
   /** Resumo curto exibido no card da listagem. */
   summary: string;
   detailTitle: string;
@@ -454,6 +457,36 @@ export const awards: Award[] = [
     externalLink: {
       label: 'Conhecer a SEMAD',
       href: 'https://www.meioambiente.go.gov.br/',
+    },
+  },
+  {
+    slug: 'inovacao-setor-publico-2026',
+    name: 'Prêmio de Inovação do Setor Público de Goiás',
+    organization: 'Estado de Goiás · SECTI',
+    eventName: '3ª edição: Do Espírito Inovador à Excelência Pública',
+    date: '2026',
+    placement: '4º lugar',
+    ribbonLabel: '4º LUGAR · 2026',
+    imageSrc: '/premio/premio-inovacao-2026.jpg',
+    imageWebp: '/premio/premio-inovacao-2026.webp',
+    imageAlt: 'Arte do 3º Prêmio de Inovação do Setor Público de Goiás',
+    imageBackground: '#2B32C0',
+    summary:
+      '4º lugar na categoria Melhor Solução de Inovação Estadual, na 3ª edição do prêmio.',
+    detailTitle: 'Sobre a premiação',
+    detailParagraphs: [
+      'O Prêmio de Inovação do Setor Público de Goiás é promovido pela Secretaria de Estado de Ciência, Tecnologia e Inovação (SECTI), por meio do Observatório de Inovação em Políticas Públicas.',
+      'Em 2026, o Recicla Goiás ficou em 4º lugar na categoria Melhor Solução de Inovação Estadual, entre as cinco soluções finalistas.',
+    ],
+    meta: [
+      { label: 'Colocação', value: '4º lugar' },
+      { label: 'Edição', value: '3ª edição · 2026' },
+      { label: 'Categoria', value: 'Melhor Solução de Inovação Estadual' },
+      { label: 'Outorga', value: 'SECTI · Governo de Goiás' },
+    ],
+    externalLink: {
+      label: 'Conhecer o prêmio',
+      href: 'https://goias.gov.br/observatoriodeinovacao/premios/',
     },
   },
 ];

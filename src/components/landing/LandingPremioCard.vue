@@ -15,7 +15,10 @@ const emit = defineEmits<{ (e: 'select'): void }>();
 
 <template>
   <article class="rg-premio-card" @click="emit('select')">
-    <div class="rg-premio-card__media">
+    <div
+      :class="['rg-premio-card__media', { 'rg-premio-card__media--banner': award.imageBackground }]"
+      :style="{ backgroundColor: award.imageBackground }"
+    >
       <img
         :src="award.imageSrc"
         :alt="award.imageAlt"
@@ -36,7 +39,7 @@ const emit = defineEmits<{ (e: 'select'): void }>();
       <p class="rg-premio-card__summary">{{ award.summary }}</p>
 
       <div class="rg-premio-card__footer">
-        <span class="rg-premio-card__when">{{ award.date }} · {{ award.city }}</span>
+        <span class="rg-premio-card__when">{{ award.date }}<template v-if="award.city"> · {{ award.city }}</template></span>
         <button
           type="button"
           class="rg-premio-card__btn"
@@ -95,6 +98,18 @@ const emit = defineEmits<{ (e: 'select'): void }>();
   max-width: 70%;
   max-height: 100%;
   object-fit: contain;
+}
+
+/* Arte com fundo próprio: ocupa a largura toda, inteira. A cor dela completa a
+   altura, e o esfumado nas bordas esconde a emenda. */
+.rg-premio-card__media--banner {
+  padding: 0;
+}
+
+.rg-premio-card__media--banner .rg-premio-card__image {
+  width: 100%;
+  max-width: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
 }
 
 /* Fita dourada — versão compacta da fita do showcase original. */
