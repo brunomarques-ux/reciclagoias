@@ -1,8 +1,9 @@
 /**
  * Consulta de Regularidade por CNPJ — dados mockados do protótipo.
  *
- * A "base" tem duas empresas fictícias (uma regular, uma com pendências);
- * qualquer outro CNPJ válido resulta em "não encontrado". As certidões
+ * A "base" tem três empresas fictícias (duas regulares, uma delas com o CNPJ
+ * de letras e números, e uma com pendências); qualquer outro CNPJ completo
+ * resulta em "não encontrado". As certidões
  * são indexadas pelo código de autenticação pra tela de validação
  * (/consulta/validar), que também recebe o código via QR (query ?codigo=).
  */
@@ -86,16 +87,49 @@ export const empresaPendencia: ConsultaEmpresa = {
   ],
 };
 
+/**
+ * CNPJ alfanumérico (Receita Federal, IN RFB 2.229/2024, em vigor desde julho de 2026).
+ * Continua com 14 posições e a mesma máscara 00.000.000/0000-00. As 12 primeiras
+ * aceitam letra ou número; as duas últimas (dígitos verificadores) seguem só número.
+ * Os CNPJs antigos, só com números, continuam valendo. Pedido da Cláudia na planning
+ * de 13/11/2026.
+ */
+export const empresaAlfanumerica: ConsultaEmpresa = {
+  cnpj: 'A7.K3M.2P9/0001-24',
+  razaoSocial: 'RECICLA SERRA DOURADA EMBALAGENS LTDA',
+  municipioUf: 'Aparecida de Goiânia/GO',
+  perfil: 'Empresa aderente',
+  status: 'regular',
+  codigoAutenticacao: 'RG-2026-6C3D-81F5-2E70',
+};
+
 // ============ Lookups ============
 
-/** Remove tudo que não é dígito — busca e comparação usam só números. */
-export function onlyDigits(value: string): string {
-  return value.replace(/\D/g, '');
+/**
+ * Deixa só letras e números, em caixa alta: busca e comparação usam o CNPJ sem pontuação.
+ * Letra digitada em minúscula vira maiúscula, como a Receita grava.
+ */
+export function limparCnpj(value: string): string {
+  return value.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-/** Aplica a máscara 00.000.000/0000-00 progressivamente (pra digitação). */
+/**
+ * Corta o que não cabe num CNPJ: até 12 letras ou números e, depois, só números
+ * nas duas últimas posições. Letra digitada nos dígitos verificadores não entra.
+ */
+export function caracteresDoCnpj(value: string): string {
+  let out = '';
+  for (const c of limparCnpj(value)) {
+    if (out.length >= 14) break;
+    if (out.length >= 12 && !/[0-9]/.test(c)) continue;
+    out += c;
+  }
+  return out;
+}
+
+/** Aplica a máscara 00.000.000/0000-00 progressivamente (pra digitação), com letras ou números. */
 export function maskCnpj(value: string): string {
-  const d = onlyDigits(value).slice(0, 14);
+  const d = caracteresDoCnpj(value);
   let out = d;
   if (d.length > 2) out = `${d.slice(0, 2)}.${d.slice(2)}`;
   if (d.length > 5) out = `${out.slice(0, 6)}.${d.slice(5)}`;
@@ -104,12 +138,12 @@ export function maskCnpj(value: string): string {
   return out;
 }
 
-const empresas: ConsultaEmpresa[] = [empresaRegular, empresaPendencia];
+const empresas: ConsultaEmpresa[] = [empresaRegular, empresaPendencia, empresaAlfanumerica];
 
 /** Busca por CNPJ (qualquer formatação). Null = não consta na base. */
 export function findEmpresaByCnpj(cnpj: string): ConsultaEmpresa | null {
-  const digits = onlyDigits(cnpj);
-  return empresas.find((e) => onlyDigits(e.cnpj) === digits) ?? null;
+  const limpo = limparCnpj(cnpj);
+  return empresas.find((e) => limparCnpj(e.cnpj) === limpo) ?? null;
 }
 
 /** Normaliza código de autenticação: caixa alta, sem espaços. */

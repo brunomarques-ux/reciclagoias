@@ -27,7 +27,9 @@ const lista = computed(() => {
   if (ano.value !== 2026) return [];
   const termo = buscado.value.trim().toLowerCase();
   return RELATORIOS_DAS_GESTORAS.filter((r) =>
-    admin.value ? `${r.cnpj} ${r.cnpj.replace(/\D/g, '')} ${r.fantasia}`.toLowerCase().includes(termo) : r.cnpj === CNPJ_DA_GESTORA,
+    admin.value
+      ? `${r.cnpj} ${r.cnpj.replace(/[^A-Za-z0-9]/g, '')} ${r.fantasia}`.toLowerCase().includes(termo)
+      : r.cnpj === CNPJ_DA_GESTORA,
   );
 });
 

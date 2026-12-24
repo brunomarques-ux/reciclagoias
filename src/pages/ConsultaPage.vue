@@ -19,6 +19,7 @@ import ConsultaResultPendencia from '@/components/consulta/ConsultaResultPendenc
 import ConsultaResultNaoEncontrado from '@/components/consulta/ConsultaResultNaoEncontrado.vue';
 import ConsultaCertidao from '@/components/consulta/ConsultaCertidao.vue';
 import {
+  empresaAlfanumerica,
   empresaPendencia,
   empresaRegular,
   findEmpresaByCnpj,
@@ -69,6 +70,7 @@ function abrirCertidao(tipo: 'certidao-regular' | 'relatorio-pendencias') {
  * sem passar pelo fluxo. Usados nos testes, na captura de telas e na
  * geração dos PDFs (headless print). Não fazem parte do produto final.
  *   regular | pendencia | nao-encontrado | varredura (congelada)
+ *   alfanumerico (empresa regular com o CNPJ de letras e números)
  *   certidao-regular | certidao-pendencias (abre o overlay A4)
  */
 const route = useRoute();
@@ -90,6 +92,9 @@ onMounted(() => {
       break;
     case 'pendencia':
       abrirResultado(empresaPendencia, empresaPendencia.cnpj);
+      break;
+    case 'alfanumerico':
+      abrirResultado(empresaAlfanumerica, empresaAlfanumerica.cnpj);
       break;
     case 'nao-encontrado':
       abrirResultado(null, '11.111.111/0001-11');

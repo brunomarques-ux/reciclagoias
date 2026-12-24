@@ -106,18 +106,19 @@ function limpar() {
   filtrar();
 }
 
-const soDigitos = (s: string) => s.replace(/\D/g, '');
+// CNPJ sem pontuação e em maiúscula: vale para o CNPJ só com números e para o alfanumérico.
+const semPontuacao = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const linhas = computed(() => {
   const termo = aplicado.busca.trim().toLowerCase();
   return todas.value.filter((l) => {
     if (aplicado.tipo && l.tipo !== aplicado.tipo) return false;
     if (aplicado.situacao && l.situacao !== aplicado.situacao) return false;
     if (!termo) return true;
-    const digitos = soDigitos(termo);
+    const cnpj = semPontuacao(termo);
     return (
       l.nome.toLowerCase().includes(termo) ||
       l.protocolo.toLowerCase().includes(termo) ||
-      (digitos.length > 0 && soDigitos(l.cnpj).includes(digitos))
+      (cnpj.length > 0 && semPontuacao(l.cnpj).includes(cnpj))
     );
   });
 });

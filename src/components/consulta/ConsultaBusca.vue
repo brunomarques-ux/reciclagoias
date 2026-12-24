@@ -4,13 +4,17 @@
  *
  * O captcha é 100% visual (clique → "verificando" → check verde); o real
  * precisa de provider/backend. O submit só libera com CNPJ completo
- * (14 dígitos) e captcha marcado; caso contrário o card balança (shake)
+ * (14 caracteres) e captcha marcado; caso contrário o card balança (shake)
  * e mostra a dica do que falta.
+ *
+ * O campo aceita o CNPJ alfanumérico (letras nas 12 primeiras posições, em vigor
+ * desde julho de 2026), pedido da Cláudia na planning de 13/11: teclado de texto
+ * no celular, letra vira maiúscula e a máscara é a mesma.
  */
 import { computed, ref } from 'vue';
 import RgButton from '@/components/RgButton.vue';
 import ConsultaCaptcha from '@/components/consulta/ConsultaCaptcha.vue';
-import { maskCnpj, onlyDigits } from '@/data/mocks/consulta';
+import { limparCnpj, maskCnpj } from '@/data/mocks/consulta';
 
 const emit = defineEmits<{ (e: 'consultar', cnpj: string): void }>();
 
@@ -19,7 +23,7 @@ const captchaOk = ref(false);
 const shake = ref(false);
 const hint = ref('');
 
-const cnpjCompleto = computed(() => onlyDigits(cnpj.value).length === 14);
+const cnpjCompleto = computed(() => limparCnpj(cnpj.value).length === 14);
 
 function onInput(ev: Event) {
   const input = ev.target as HTMLInputElement;
@@ -30,7 +34,7 @@ function onInput(ev: Event) {
 
 function submit() {
   if (!cnpjCompleto.value) {
-    hint.value = 'Digite o CNPJ completo (14 dígitos).';
+    hint.value = 'Digite o CNPJ completo, com os 14 caracteres.';
     bounce();
     return;
   }
@@ -73,13 +77,17 @@ function bounce() {
         <input
           id="cx-cnpj"
           type="text"
-          inputmode="numeric"
+          inputmode="text"
+          autocapitalize="characters"
           autocomplete="off"
+          spellcheck="false"
           placeholder="00.000.000/0000-00"
+          aria-describedby="cx-cnpj-ajuda"
           :value="cnpj"
           @input="onInput"
         />
       </div>
+      <p id="cx-cnpj-ajuda" class="cx-busca__ajuda">Vale o CNPJ só com números e o novo, com letras e números.</p>
 
       <!-- Captcha mock (visual): clique marca depois de um pequeno delay -->
       <ConsultaCaptcha v-model="captchaOk" />
@@ -213,6 +221,12 @@ function bounce() {
 
 .cx-busca__input input::placeholder {
   color: var(--rg-color-text-tertiary);
+}
+
+.cx-busca__ajuda {
+  margin: calc(-1 * var(--rg-space-2)) 0 0;
+  font-size: var(--rg-font-size-xs);
+  color: var(--rg-color-text-secondary);
 }
 
 .cx-busca__hint {
