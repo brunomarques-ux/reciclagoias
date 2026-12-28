@@ -335,7 +335,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       'A organização abriu uma etapa para corrigir, mas um analista clicou em Analisar antes de ela salvar. A alteração não é gravada e a janela explica por quê.',
     regras: [
       { ref: 'Planning 16/10', texto: 'Analisar atribui o cadastro ao analista e trava a edição da organização.' },
-      { ref: 'Decisão 18/10', texto: 'Em análise, a visualização perde o Editar: rótulo e valor, nada desativado.' },
+      { ref: 'Decisão 18/10', texto: 'Em pré-análise, a visualização perde o Editar: rótulo e valor, nada desativado.' },
     ],
     inicio: { rota: '/operador?demo=enviado&simular=analise-comecou', perfil: 'operador', limpar: LIMPAR },
     passos: [
@@ -357,8 +357,8 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Ver o cadastro', dentro: JANELA }, rotulo: 'Clique em Ver o cadastro' }],
       },
       {
-        fazer: 'Veja o cadastro em análise.',
-        observar: 'A situação Em análise no topo e nenhum Editar.',
+        fazer: 'Veja o cadastro em pré-análise.',
+        observar: 'A situação Pré-análise no topo e nenhum Editar.',
         acoes: [{ tipo: 'olhar', alvo: { texto: 'A pré-análise começou.' }, rotulo: 'Só para consulta' }],
       },
     ],

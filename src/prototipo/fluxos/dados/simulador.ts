@@ -204,6 +204,14 @@ const VERIFICADOR: Fluxo[] = [
     apresentacao: 'Sem perceber, vou cadastrar de novo uma nota que já está na minha listagem.',
     resultado: 'O campo avisa na hora e a nota não entra duas vezes.',
   }),
+  aPartirDe('verificador-dez-sair-sem-adicionar', {
+    id: 'sim-verificador-sair-sem-adicionar',
+    bloco: 'sim-verificador',
+    momento: 'imprevisto',
+    titulo: 'Preenchi a nota e cliquei em Concluir sem adicionar',
+    apresentacao: 'Digitei a nota inteira e fui direto em Concluir. Não quero perder o que preenchi.',
+    resultado: 'A janela avisa antes de fechar, e você salva a nota ali mesmo.',
+  }),
 ];
 
 // ── operador ───────────────────────────────────────────────────────────────────────────────────────

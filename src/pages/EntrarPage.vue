@@ -28,7 +28,7 @@ const perfilEscolhido = ref<PerfilId>(perfilDaUrl ?? 'gestora');
 const reenviado = ref(false);
 const AVISOS = {
   ok: { tom: 'sucesso', icone: 'mdi-check-circle', titulo: 'E-mail confirmado', texto: 'Entre com o e-mail e a senha do pré-cadastro para preencher o complemento de cadastro.' },
-  ja: { tom: 'info', icone: 'mdi-information', titulo: 'Este e-mail já está confirmado', texto: 'Não é preciso confirmar de novo. Entre para continuar o complemento de cadastro ou acompanhar a análise.' },
+  ja: { tom: 'info', icone: 'mdi-information', titulo: 'Este e-mail já está confirmado', texto: 'Não é preciso confirmar de novo. Entre para continuar o complemento de cadastro ou acompanhar a pré-análise.' },
   expirado: { tom: 'aviso', icone: 'mdi-clock-alert-outline', titulo: 'Este link de confirmação expirou', texto: 'O e-mail ainda não foi confirmado. Peça um novo link: ele chega no e-mail do pré-cadastro.' },
   reenviado: { tom: 'sucesso', icone: 'mdi-email-fast-outline', titulo: 'Enviamos um novo link de confirmação', texto: 'Confira a caixa de entrada e o spam de contato@reciclacerrado.org.br. O e-mail é o mesmo de ativação, com a lista de documentos.' },
 } as const;

@@ -59,21 +59,21 @@ export const FLUXOS_AJUSTES_13NOV: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Anexe o alvará atualizado, informe a validade 14/12/2027 e clique em Enviar para análise.',
+        fazer: 'Anexe o alvará atualizado, informe a validade 14/12/2027 e clique em Enviar para pré-análise.',
         observar: 'Situação nova. As outras etapas ficam fechadas e só o documento vencido aceita troca.',
         acoes: [
           { tipo: 'olhar', alvo: { texto: 'Cadastro bloqueado por documentação vencida' }, rotulo: 'Bloqueado por documentação vencida' },
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Anexe o documento corrigido' }, rotulo: 'Clique para anexar' },
           { tipo: 'digitar', alvo: { papel: 'textbox', nome: 'Validade do documento' }, texto: '14/12/2027', rotulo: 'Digite a validade' },
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise' }, rotulo: 'Clique em Enviar para análise' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para pré-análise' }, rotulo: 'Clique em Enviar para pré-análise' },
         ],
       },
       {
-        fazer: 'Veja o documento enviado para análise.',
+        fazer: 'Veja o documento enviado para pré-análise.',
         observar: 'O cadastro continua bloqueado até o Admin conferir. O documento fica só para consulta.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Documento enviado para análise' }, rotulo: 'Enviado para análise' },
-          { tipo: 'olhar', alvo: { texto: 'Em análise', exato: true }, rotulo: 'O documento novo' },
+          { tipo: 'olhar', alvo: { texto: 'Documento enviado para pré-análise' }, rotulo: 'Enviado para pré-análise' },
+          { tipo: 'olhar', alvo: { texto: 'Pré-análise', exato: true }, rotulo: 'O documento novo' },
         ],
       },
     ],

@@ -854,7 +854,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     situacao.value = 'em-analise';
     analista.value = quem;
     prepararConferencia();
-    historico.unshift({ data: quando(), titulo: 'Análise iniciada', desc: `Atribuída a ${quem}.`, quem });
+    historico.unshift({ data: quando(), titulo: 'Pré-análise iniciada', desc: `Atribuída a ${quem}.`, quem });
   }
 
   /** Na reanálise, o que já estava certo chega bloqueado e o devolvido abre de novo. */

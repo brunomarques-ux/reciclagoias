@@ -31,7 +31,8 @@ const CHAVE_NOVA = '5226 1108 4512 3700 0141 5500 1000 0188 0057 1190 2287';
 const CHAVE_DO_OPERADOR = '5226 1108 4512 3700 0141 5500 1000 0188 0042 7316 5521';
 const CHAVE_JA_NA_LISTA = '5226 1108 4512 3700 0141 5500 1000 0187 4419 0761 3385';
 
-const REGRA_SALVA = { ref: 'Bruno, 08/12', texto: 'Cada nota adicionada já fica salva na listagem. O rodapé tem só Concluir: sair no meio não perde nada.' };
+const REGRA_SALVA = { ref: 'Bruno, 08/12', texto: 'Cada nota adicionada já fica salva na listagem. O rodapé tem só Concluir.' };
+const REGRA_SAIDA = { ref: 'Homologação, 23/12', texto: 'Sair com uma nota preenchida e não adicionada não fecha a janela: o rodapé avisa e pergunta. Vale para Concluir, X, clique fora e Esc.' };
 const REGRA_AVISO = { ref: 'Decisão de 04/12 e Bruno, 08/12', texto: 'Nota já cadastrada por outro perfil entra, com aviso vermelho e texto completo. Não bloqueia.' };
 const REGRA_PROPRIA = { ref: 'Sarah, 07/12, ponto 4', texto: 'Chave que já está na listagem do próprio verificador mostra o erro no campo e não entra.' };
 
@@ -164,6 +165,37 @@ export const FLUXOS_VERIFICADOR_DEZ: Fluxo[] = [
           { tipo: 'clicar', alvo: BOTAO_NA_JANELA('Adicionar nota') },
           { tipo: 'olhar', alvo: { texto: 'Esta nota já está na sua listagem', dentro: JANELA }, rotulo: 'Erro no campo' },
           { tipo: 'olhar', alvo: { texto: 'Nenhuma nota adicionada', dentro: JANELA }, rotulo: 'A nota não entrou', ms: 2200 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'verificador-dez-sair-sem-adicionar',
+    bloco: 'verificador-dez',
+    tipo: 'excecao',
+    titulo: 'Concluir com uma nota preenchida e não adicionada',
+    apresentacao:
+      'Sou o Renaldo. Preenchi a nota e cliquei direto em Concluir, sem clicar em Adicionar nota. A janela me avisa antes de eu perder o que digitei.',
+    regras: [REGRA_SAIDA, REGRA_SALVA],
+    inicio: { rota: NOTAS, perfil: 'verificador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Abra a janela, digite a chave e a massa e clique em Concluir.',
+        observar: 'A janela continua aberta. O rodapé diz qual nota não foi adicionada e pergunta o que fazer.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Cadastrar Nota' } },
+          { tipo: 'digitar', alvo: NA_JANELA('Chave de acesso'), texto: CHAVE_NOVA, rotulo: 'Digite a chave de acesso' },
+          { tipo: 'digitar', alvo: NA_JANELA('Papel', true), texto: '8', rotulo: 'Papel: 8 t' },
+          { tipo: 'clicar', alvo: BOTAO_NA_JANELA('Concluir') },
+          { tipo: 'olhar', alvo: { texto: 'A nota 0057 1190 2287 ainda não foi adicionada', dentro: JANELA }, rotulo: 'O aviso' },
+        ],
+      },
+      {
+        fazer: 'Clique em Adicionar e concluir.',
+        observar: 'A nota é salva, a janela fecha e a nota está no topo da listagem.',
+        acoes: [
+          { tipo: 'clicar', alvo: BOTAO_NA_JANELA('Adicionar e concluir') },
+          { tipo: 'olhar', alvo: { texto: '1 nota adicionada à listagem' }, rotulo: 'A nota entrou' },
         ],
       },
     ],

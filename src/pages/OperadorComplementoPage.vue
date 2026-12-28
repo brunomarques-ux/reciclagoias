@@ -79,7 +79,7 @@ const subtituloDaConta = computed(() => {
   if (complemento.bloqueado) return 'Regularize o documento vencido para o cadastro voltar a ficar ativo.';
   if (complemento.emRegularizacao)
     return 'O cadastro está em pré-bloqueio até a atualização do documento vencido.';
-  if (complemento.emConferencia) return 'O documento atualizado está em análise. Enquanto isso, os dados ficam disponíveis apenas para consulta.';
+  if (complemento.emConferencia) return 'O documento atualizado está em pré-análise. Enquanto isso, os dados ficam disponíveis apenas para consulta.';
   return 'Consulte os dados do seu cadastro ativo.';
 });
 // O aviso da validade (lembrete, parcialmente ativo, bloqueio, documento em análise) mora em OxAvisoDaValidade.
@@ -261,12 +261,12 @@ function cancelar() {
       <component :is="componenteAtual" />
 
       <footer v-if="complemento.bloqueado" class="ox-pagina__acoes ox-pagina__acoes--fim">
-        <RgButton variant="primary" @click="enviarParaConferencia">Enviar para análise</RgButton>
+        <RgButton variant="primary" @click="enviarParaConferencia">Enviar para pré-análise</RgButton>
       </footer>
       <!-- Antes de vencer e nos 30 dias de pré-bloqueio: as etapas seguem navegáveis e Documentos ganha o envio da troca. -->
       <footer v-else-if="complemento.trocaAberta && complemento.etapa === 2" class="ox-pagina__acoes">
         <RgButton variant="secondary" @click="complemento.voltar()">Voltar</RgButton>
-        <RgButton variant="primary" @click="enviarParaConferencia">Enviar para análise</RgButton>
+        <RgButton variant="primary" @click="enviarParaConferencia">Enviar para pré-análise</RgButton>
       </footer>
       <footer v-else-if="!complemento.emConferencia" class="ox-pagina__acoes">
         <RgButton v-if="complemento.etapa === 1" variant="secondary" @click="cancelar">Cancelar</RgButton>

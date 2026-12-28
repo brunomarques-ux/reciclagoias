@@ -34,6 +34,7 @@ const C = {
   jaNaLista: '5226 1108 4512 3700 0141 5500 1000 0187 4419 0761 3385',
   nova: '5226 1108 4512 3700 0141 5500 1000 0188 0057 1190 2287',
   doOperador: '5226 1108 4512 3700 0141 5500 1000 0188 0042 7316 5521',
+  naoAdicionada: '5226 1108 4512 3700 0141 5500 1000 0188 0063 4402 1198',
   cadastradaComAviso: '5226 1009 7735 1200 0103 5500 1000 0012 8836 2290 4416',
 };
 
@@ -69,6 +70,8 @@ const preencher = (chave: string, papel: string): Acao[] => [
   { tipo: 'digitar', alvo: { papel: 'textbox', nome: 'Papel', exato: true, dentro: ADICIONAR }, texto: papel },
 ];
 const SALVAR: Acao = { tipo: 'clicar', alvo: { papel: 'button', nome: 'Adicionar nota', exato: true, dentro: ADICIONAR } };
+const CONCLUIR: Acao = { tipo: 'clicar', alvo: { papel: 'button', nome: 'Concluir', exato: true, dentro: ADICIONAR } };
+const EDITAR_A_NOVA: Acao = { tipo: 'clicar', alvo: { papel: 'button', nome: 'Editar a nota 0057 1190 2287', dentro: ADICIONAR } };
 const DUAS = [ABRIR_ADICIONAR, ...preencher(C.nova, '8'), SALVAR, ...preencher(C.doOperador, '12'), SALVAR];
 
 /* ---------- o resumo do relatório ---------- */
@@ -128,7 +131,7 @@ export const TELAS_DO_FIGMA: Record<string, TelaDoFigma> = {
   's04dez-vincular-2': tela(NOTAS, [...TRES_NOTAS, VINCULAR, ...DESTINO]),
   's04dez-cadastrar-1': tela(NOTAS),
   's04dez-cadastrar-2': tela(NOTAS, DUAS),
-  's04dez-cadastrar-3': tela(NOTAS, [...DUAS, { tipo: 'clicar', alvo: { papel: 'button', nome: 'Concluir', exato: true, dentro: ADICIONAR } }]),
+  's04dez-cadastrar-3': tela(NOTAS, [...DUAS, CONCLUIR]),
 
   // Retorno da Sarah, 07/12 (6684:2472)
   's07dez-l1': tela(NOTAS, [MENU_DA_ENVIADA]),
@@ -142,8 +145,13 @@ export const TELAS_DO_FIGMA: Record<string, TelaDoFigma> = {
   'j08dez-l1-1': tela(NOTAS, [ABRIR_ADICIONAR]),
   'j08dez-l1-2': tela(NOTAS, DUAS),
   'j08dez-l1-3': tela(NOTAS, [ABRIR_ADICIONAR, ...preencher(C.jaNaLista, '5'), SALVAR]),
-  'j08dez-l1-4': tela(NOTAS, [...DUAS, { tipo: 'clicar', alvo: { papel: 'button', nome: 'Editar a nota 0057 1190 2287', dentro: ADICIONAR } }]),
+  'j08dez-l1-4': tela(NOTAS, [...DUAS, EDITAR_A_NOVA]),
   'j08dez-l1-5': tela(NOTAS, [ABRIR_ADICIONAR, ...DOZE_CHAVES.flatMap((c, i) => [...preencher(c, String(3 + i)), SALVAR])]),
+
+  // Sair com uma nota não adicionada, 28/12 (6940:1554)
+  'a28dez-l2-1': tela(NOTAS, [...DUAS, ...preencher(C.naoAdicionada, '5'), CONCLUIR]),
+  'a28dez-l2-2': tela(NOTAS, [...DUAS, preencher(C.naoAdicionada, '5')[0]!, CONCLUIR]),
+  'a28dez-l2-3': tela(NOTAS, [...DUAS, EDITAR_A_NOVA, preencher(C.nova, '9')[1]!, CONCLUIR]),
 
   // Reunião com a Sarah, 14/12 (6776:3093)
   's14dez-l1-1': tela(NOTAS, [botao('Já cadastrada no operador')]),

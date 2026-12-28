@@ -20,9 +20,12 @@
  *   - chave já na listagem do próprio verificador: erro no campo e a nota não entra;
  *   - chave cadastrada por um operador ou por outro verificador: a nota entra, com o aviso vermelho e o texto completo;
  *   - para editar, a nota volta para o mesmo formulário, que vira "Editar nota" e fica marcada na lista;
- *   - com muitas notas, só a lista rola: formulário, total e Concluir ficam no lugar.
+ *   - com muitas notas, só a lista rola: formulário, total e Concluir ficam no lugar;
+ *   - sair com uma nota preenchida e não adicionada (ou com uma edição não salva) não fecha a janela: o rodapé avisa e
+ *     pergunta o que fazer. Vale para Concluir, X, clique fora e Esc. Com o formulário vazio, a janela fecha direto
+ *     (homologação, 23/12; Figma `05 · Rascunhos`, seção 6940:1554, linha L2, aprovada em 28/12).
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
 export type AvisoDaNota = 'operador' | 'verificador' | 'ambos' | null;
 export type SituacaoDaChave = 'propria' | Exclude<AvisoDaNota, null>;
@@ -102,6 +105,8 @@ const form = reactive({
   cdf: null as AnexoDaNota | null,
   mtr: null as AnexoDaNota | null,
 });
+const ERRO_DA_CHAVE = 'A chave de acesso tem 44 números.';
+const ERRO_DA_MASSA = 'Informe a massa de ao menos um material.';
 const erroDaChave = ref('');
 const erroDaMassa = ref('');
 const emEdicao = ref<string | null>(null);
@@ -155,25 +160,28 @@ function limparForm() {
   emEdicao.value = null;
 }
 
-async function enviar() {
-  if (ocupado.value) return;
+/** Salva a nota do formulário. Devolve true quando ela entrou (ou a edição foi salva). */
+async function enviar(): Promise<boolean> {
+  if (ocupado.value) return false;
   const chave = chaveLimpa.value;
   if (chave.length !== 44) {
-    erroDaChave.value = 'A chave de acesso tem 44 números.';
+    erroDaChave.value = ERRO_DA_CHAVE;
     campoChave.value?.focus();
-    return;
+    return false;
   }
   if (totalDoForm.value === 0) {
-    erroDaMassa.value = 'Informe a massa de ao menos um material.';
-    return;
+    erroDaMassa.value = ERRO_DA_MASSA;
+    return false;
   }
   ocupado.value = true;
   try {
     const situacao = await props.conferirChave(chave, emEdicao.value ?? undefined);
     if (situacao === 'propria') {
       erroDaChave.value = 'Esta nota já está na sua listagem. Não é possível cadastrá-la de novo.';
+      saindo.value = false;
+      await nextTick();
       campoChave.value?.focus();
-      return;
+      return false;
     }
     const dados: DadosDaNota = { chave, massas: { ...massasDoForm.value }, cdf: form.cdf, mtr: form.mtr };
     if (emEdicao.value) {
@@ -189,6 +197,7 @@ async function enviar() {
     }
     limparForm();
     campoChave.value?.focus();
+    return true;
   } finally {
     ocupado.value = false;
   }
@@ -203,6 +212,7 @@ function editar(nota: NotaDaJanela) {
   form.mtr = nota.mtr;
   erroDaChave.value = '';
   erroDaMassa.value = '';
+  comoEstava.value = retratoDoForm();
   aba.value = 'nota';
   void nextTick(() => campoChave.value?.focus());
 }
@@ -212,6 +222,73 @@ function cancelarEdicao() {
   limparForm();
   void nextTick(() => document.getElementById(id(`editar-${editada}`))?.focus());
 }
+
+/* ---------- sair com uma nota pela metade ---------- */
+
+/** O formulário como estava quando a edição começou: sem mudança, não há o que perder. */
+const comoEstava = ref('');
+const retratoDoForm = () => JSON.stringify([chaveLimpa.value, massasDoForm.value, form.cdf?.nome, form.mtr?.nome]);
+
+const temAlgoASalvar = () =>
+  emEdicao.value
+    ? retratoDoForm() !== comoEstava.value
+    : !!(chaveLimpa.value || MATERIAIS.some((m) => form.massas[m.id]) || form.cdf || form.mtr);
+
+/** Verdadeiro enquanto o rodapé pergunta o que fazer com a nota do formulário. */
+const saindo = ref(false);
+const botaoPrincipal = ref<HTMLButtonElement | null>(null);
+
+const faltaChave = computed(() => chaveLimpa.value.length !== 44);
+const faltaMassa = computed(() => totalDoForm.value === 0);
+const incompleta = computed(() => faltaChave.value || faltaMassa.value);
+
+const avisoDaSaida = computed(() => {
+  const nota = faltaChave.value ? 'A nota' : `A nota ${finalDaChave(chaveLimpa.value)}`;
+  if (incompleta.value) {
+    const chave = 'a chave de acesso com 44 números';
+    const massa = 'a massa de ao menos um material';
+    return {
+      titulo: `${nota} está incompleta.`,
+      texto: faltaChave.value && faltaMassa.value ? `Faltam ${chave} e ${massa}.` : `Falta ${faltaChave.value ? chave : massa}.`,
+    };
+  }
+  return emEdicao.value
+    ? {
+        titulo: `As alterações da nota ${finalDaChave(chaveLimpa.value)} não foram salvas.`,
+        texto: 'Se você sair agora, a nota fica como estava.',
+      }
+    : { titulo: `${nota} ainda não foi adicionada.`, texto: 'Se você sair agora, ela não entra na listagem.' };
+});
+
+/** Toda saída da janela passa por aqui: Concluir, X, clique fora e Esc. */
+function pedirSaida(como: 'concluir' | 'fechar') {
+  if (ocupado.value) return;
+  if (!temAlgoASalvar()) {
+    if (como === 'concluir') emit('concluir');
+    else emit('fechar');
+    return;
+  }
+  confirmandoExclusao.value = null;
+  if (faltaChave.value) erroDaChave.value = ERRO_DA_CHAVE;
+  if (faltaMassa.value) erroDaMassa.value = ERRO_DA_MASSA;
+  aba.value = 'nota';
+  saindo.value = true;
+  void nextTick(() => botaoPrincipal.value?.focus());
+}
+
+/** Fecha a pergunta e leva o foco ao campo que falta (Completar a nota) ou à chave (Esc). Nada se perde. */
+function voltarAoForm() {
+  const alvo = !faltaChave.value && faltaMassa.value ? id(MATERIAIS[0].id) : id('chave');
+  saindo.value = false;
+  void nextTick(() => document.getElementById(alvo)?.focus());
+}
+
+async function salvarESair() {
+  if (await enviar()) emit('concluir');
+}
+
+// o formulário segue aberto durante a pergunta: quem mexe nele continua a nota, e o rodapé volta a ter só Concluir
+watch(form, () => (saindo.value = false));
 
 /* ---------- anexos ---------- */
 
@@ -294,7 +371,8 @@ function teclas(ev: KeyboardEvent) {
   if (ev.key === 'Escape') {
     ev.stopPropagation();
     if (confirmandoExclusao.value) confirmandoExclusao.value = null;
-    else emit('fechar');
+    else if (saindo.value) voltarAoForm();
+    else pedirSaida('fechar');
     return;
   }
   if (ev.key !== 'Tab' || !janela.value) return;
@@ -323,7 +401,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="jan-nf__veu" @mousedown.self="emit('fechar')">
+  <div class="jan-nf__veu" @mousedown.self.prevent="pedirSaida('fechar')">
     <div
       ref="janela"
       class="jan-nf"
@@ -338,7 +416,7 @@ onBeforeUnmount(() => {
           <h2 :id="id('titulo')" class="jan-nf__titulo">Adicionar notas fiscais</h2>
           <p :id="id('plano')" class="jan-nf__plano">Plano: {{ plano }}</p>
         </div>
-        <button type="button" class="jan-nf__fechar" aria-label="Fechar a janela" @click="emit('fechar')">
+        <button type="button" class="jan-nf__fechar" aria-label="Fechar a janela" @click="pedirSaida('fechar')">
           <i class="mdi mdi-close" aria-hidden="true" />
         </button>
       </header>
@@ -418,11 +496,13 @@ onBeforeUnmount(() => {
                 <input
                   :id="id(mat.id)"
                   class="jan-nf__entrada jan-nf__entrada--massa"
+                  :class="{ 'jan-nf__entrada--erro': erroDaMassa }"
                   type="text"
                   inputmode="decimal"
                   autocomplete="off"
                   placeholder="0"
                   :value="form.massas[mat.id]"
+                  :aria-invalid="!!erroDaMassa"
                   @input="aoDigitarMassa(mat.id, $event)"
                 />
               </div>
@@ -586,8 +666,41 @@ onBeforeUnmount(() => {
         </section>
       </div>
 
-      <footer class="jan-nf__rodape">
-        <button type="button" class="jan-nf__botao jan-nf__botao--primario" @click="emit('concluir')">Concluir</button>
+      <footer v-if="saindo" class="jan-nf__rodape jan-nf__rodape--saida">
+        <div class="jan-nf__saida" role="alert">
+          <i class="mdi mdi-information-outline" aria-hidden="true" />
+          <p>
+            <strong>{{ avisoDaSaida.titulo }}</strong>
+            <span>{{ avisoDaSaida.texto }}</span>
+          </p>
+        </div>
+        <div class="jan-nf__saida-acoes">
+          <button type="button" class="jan-nf__botao jan-nf__botao--contorno-perigo" :disabled="ocupado" @click="emit('fechar')">
+            {{ emEdicao ? 'Sair sem salvar' : 'Sair sem adicionar' }}
+          </button>
+          <button
+            v-if="incompleta"
+            ref="botaoPrincipal"
+            type="button"
+            class="jan-nf__botao jan-nf__botao--primario"
+            @click="voltarAoForm"
+          >
+            Completar a nota
+          </button>
+          <button
+            v-else
+            ref="botaoPrincipal"
+            type="button"
+            class="jan-nf__botao jan-nf__botao--primario"
+            :disabled="ocupado"
+            @click="salvarESair"
+          >
+            {{ emEdicao ? 'Salvar e concluir' : 'Adicionar e concluir' }}
+          </button>
+        </div>
+      </footer>
+      <footer v-else class="jan-nf__rodape">
+        <button type="button" class="jan-nf__botao jan-nf__botao--primario" @click="pedirSaida('concluir')">Concluir</button>
       </footer>
 
       <p class="jan-nf__oculto" role="status" aria-live="polite">{{ aviso }}</p>
@@ -717,8 +830,8 @@ onBeforeUnmount(() => {
 .jan-nf__corpo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  flex: none;
   gap: 24px;
-  min-height: 0;
 }
 
 /* ---------- formulário ---------- */
@@ -1046,6 +1159,16 @@ onBeforeUnmount(() => {
   background: var(--jn-perigo-forte);
 }
 
+.jan-nf__botao--contorno-perigo {
+  border-color: var(--jn-perigo);
+  background: var(--jn-fundo);
+  color: var(--jn-perigo-forte);
+}
+
+.jan-nf__botao--contorno-perigo:hover:not(:disabled) {
+  background: var(--jn-perigo-suave);
+}
+
 .jan-nf__botao--pequeno {
   height: 32px;
   padding: 0 14px;
@@ -1291,9 +1414,75 @@ onBeforeUnmount(() => {
   padding: 0 8px;
 }
 
+/* Em tela baixa, a janela rola por trás do rodapé: Concluir e a pergunta estão sempre à vista. */
 .jan-nf__rodape {
+  position: sticky;
+  bottom: -28px;
+  z-index: 1;
   display: flex;
   justify-content: flex-end;
+  margin: -12px -28px -28px;
+  padding: 12px 28px 28px;
+  background: var(--jn-fundo);
+}
+
+/* A pergunta ocupa o lugar do Concluir, na mesma altura: a janela não pula. */
+.jan-nf__rodape--saida {
+  align-items: stretch;
+  gap: 12px;
+}
+
+.jan-nf__saida {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--jn-perigo-suave);
+  color: var(--jn-perigo-forte);
+  animation: jan-nf-pergunta 0.2s ease;
+}
+
+.jan-nf__saida .mdi {
+  font-size: 20px;
+}
+
+.jan-nf__saida p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.jan-nf__saida strong,
+.jan-nf__saida span {
+  display: block;
+}
+
+.jan-nf__saida strong {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.jan-nf__saida-acoes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.jan-nf__saida-acoes .jan-nf__botao {
+  white-space: nowrap;
+}
+
+@keyframes jan-nf-pergunta {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .jan-nf__oculto {
@@ -1360,7 +1549,7 @@ onBeforeUnmount(() => {
 
   .jan-nf__corpo {
     display: flex;
-    flex: 1;
+    flex: 1 0 auto;
     flex-direction: column;
   }
 
@@ -1377,13 +1566,42 @@ onBeforeUnmount(() => {
     grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   }
 
+  .jan-nf__rodape {
+    bottom: -20px;
+    margin: -4px -16px -20px;
+    padding: 12px 16px 20px;
+    border-top: 1px solid var(--jn-borda);
+  }
+
   .jan-nf__rodape .jan-nf__botao {
     flex: 1;
+  }
+
+  .jan-nf__rodape--saida {
+    flex-direction: column;
+  }
+}
+
+/* No celular, a ação principal ocupa a primeira linha e a outra, a segunda. */
+@media (max-width: 639px) {
+  .jan-nf__saida-acoes {
+    flex-wrap: wrap-reverse;
+    gap: 8px;
+  }
+
+  .jan-nf__saida-acoes .jan-nf__botao {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+  }
+
+  .jan-nf__saida-acoes .jan-nf__botao--primario {
+    flex-basis: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jan-nf__item {
+  .jan-nf__item,
+  .jan-nf__saida {
     animation: none;
   }
 

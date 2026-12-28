@@ -20,7 +20,7 @@ const MENU_DA_LINHA: Alvo = { papel: 'button', nome: 'Ações de Cooperativa de 
 const TROCAR_O_ALVARA = [
   { tipo: 'clicar', alvo: { papel: 'button', nome: 'Anexe o documento corrigido' }, rotulo: 'Clique para anexar' },
   { tipo: 'digitar', alvo: { papel: 'textbox', nome: 'Validade do documento' }, texto: '14/12/2027', rotulo: 'Digite a validade' },
-  { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para análise' }, rotulo: 'Clique em Enviar para análise' },
+  { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar para pré-análise' }, rotulo: 'Clique em Enviar para pré-análise' },
 ] as const;
 
 export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
@@ -64,10 +64,10 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Veja o documento enviado para análise.',
+        fazer: 'Veja o documento enviado para pré-análise.',
         observar: 'Enquanto a equipe confere, o cadastro segue aprovado e nada muda no uso do sistema.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Documento enviado para análise' }, rotulo: 'Enviado para análise' },
+          { tipo: 'olhar', alvo: { texto: 'Documento enviado para pré-análise' }, rotulo: 'Enviado para pré-análise' },
           { tipo: 'olhar', alvo: { texto: 'nada muda no uso do sistema' }, rotulo: 'Sem restrição' },
         ],
       },
@@ -132,15 +132,15 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Anexe o alvará atualizado, informe a validade 14/12/2027 e clique em Enviar para análise.',
+        fazer: 'Anexe o alvará atualizado, informe a validade 14/12/2027 e clique em Enviar para pré-análise.',
         observar: 'Só o alvará aceita troca. As outras etapas seguem abertas para consulta.',
         acoes: [...TROCAR_O_ALVARA],
       },
       {
-        fazer: 'Veja o documento enviado para análise.',
+        fazer: 'Veja o documento enviado para pré-análise.',
         observar: 'Até a equipe conferir, a inclusão de notas fiscais segue suspensa e os créditos seguem liberados.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Documento enviado para análise' }, rotulo: 'Enviado para análise' },
+          { tipo: 'olhar', alvo: { texto: 'Documento enviado para pré-análise' }, rotulo: 'Enviado para pré-análise' },
           { tipo: 'olhar', alvo: { texto: 'a inclusão de notas fiscais continua suspensa' }, rotulo: 'Ainda parcial' },
         ],
       },
@@ -169,15 +169,15 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         ],
       },
       {
-        fazer: 'Anexe o alvará atualizado, informe a validade 14/12/2027 e clique em Enviar para análise.',
+        fazer: 'Anexe o alvará atualizado, informe a validade 14/12/2027 e clique em Enviar para pré-análise.',
         observar: 'As outras etapas ficam fechadas. Só o alvará aceita troca.',
         acoes: [...TROCAR_O_ALVARA],
       },
       {
-        fazer: 'Veja o documento enviado para análise.',
+        fazer: 'Veja o documento enviado para pré-análise.',
         observar: 'O cadastro segue bloqueado até a equipe conferir.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Documento enviado para análise' }, rotulo: 'Enviado para análise' },
+          { tipo: 'olhar', alvo: { texto: 'Documento enviado para pré-análise' }, rotulo: 'Enviado para pré-análise' },
           { tipo: 'olhar', alvo: { texto: 'O cadastro continua bloqueado' }, rotulo: 'Ainda bloqueado' },
         ],
       },
@@ -280,10 +280,10 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         acoes: [...TROCAR_O_ALVARA],
       },
       {
-        fazer: 'O documento vai para análise, e nada fica restrito.',
+        fazer: 'O documento vai para pré-análise, e nada fica restrito.',
         observar: 'Enquanto a equipe confere, o cadastro segue aprovado e o uso do sistema não muda.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Documento enviado para análise' }, rotulo: 'Enviado para análise' },
+          { tipo: 'olhar', alvo: { texto: 'Documento enviado para pré-análise' }, rotulo: 'Enviado para pré-análise' },
           { tipo: 'olhar', alvo: { texto: 'nada muda no uso do sistema' }, rotulo: 'Sem restrição' },
         ],
       },
@@ -359,9 +359,9 @@ export const FLUXOS_VALIDADE_19NOV: Fluxo[] = [
         acoes: [...TROCAR_O_ALVARA],
       },
       {
-        fazer: 'Enviado, o cadastro segue bloqueado até a análise do documento.',
+        fazer: 'Enviado, o cadastro segue bloqueado até a pré-análise do documento.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: 'Documento enviado para análise' }, rotulo: 'Enviado para análise' },
+          { tipo: 'olhar', alvo: { texto: 'Documento enviado para pré-análise' }, rotulo: 'Enviado para pré-análise' },
           { tipo: 'olhar', alvo: { texto: 'O cadastro continua bloqueado' }, rotulo: 'Ainda bloqueado' },
         ],
       },
