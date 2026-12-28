@@ -6,6 +6,7 @@
 //   4. larguras   abre as telas da área logada no celular, no tablet e em 1440 e acusa o que estoura para o lado
 //   5. teclado    tira uma nota, desfaz e fecha a janela sem usar o mouse
 //   6. saida      tenta sair da janela Adicionar notas com a nota pela metade, por todos os caminhos, em três larguras
+//   7. documentos responde Sim e Não na etapa Documentos, como cooperativa e como operador privado, e segue até a pré-análise
 //
 // Um só: `pnpm robo telas`. Outro endereço: `pnpm robo tarefas http://localhost:4173`. Usa o Chrome instalado na máquina,
 // sem janela. O caminho pode vir na variável CHROME.
@@ -55,6 +56,99 @@ const dados = async (caminho, f) => {
 };
 
 const ROBOS = {
+  /** Sarah, 28/12/2026: cooperativa com Sim ou Não e justificativa em cada documento; privado com tudo obrigatório. */
+  async documentos() {
+    const LARGURAS = [{ width: 390, height: 844, hasTouch: true }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }];
+    const clicar = (pg, nome, sel = 'button,input[type=checkbox]') => pg.evaluate((nome, sel) => {
+      const n = (e) => (e.getAttribute('aria-label') || e.textContent || '').replace(/\s+/g, ' ').trim();
+      const e = [...document.querySelectorAll(sel)].filter((x) => x.offsetParent && !x.closest('[data-prototipo]')).find((x) => n(x).startsWith(nome));
+      e?.click();
+      return !!e;
+    }, nome, sel);
+    const responder = (pg, doc, r) => pg.evaluate((doc, r) => {
+      const g = [...document.querySelectorAll('.ox-docs [role=radiogroup]')].find((x) => x.getAttribute('aria-label').includes(doc));
+      [...g.children].find((b) => b.textContent.trim() === r).click();
+    }, doc, r);
+    const texto = (pg, sel = 'main') => pg.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, ' ') ?? '', sel);
+    const conta = (pg, sel) => pg.evaluate((sel) => document.querySelectorAll(sel).length, sel);
+    const tentarEnviar = async (pg) => {
+      await clicar(pg, 'Revisão e envio').then((ok) => ok || clicar(pg, '5'));
+      await esperar(250);
+      await clicar(pg, 'Enviar cadastro');
+      await esperar(350);
+      return texto(pg, '[role=dialog]');
+    };
+    const irAosDocumentos = async (pg) => { await clicar(pg, 'Documentos').then((ok) => ok || clicar(pg, '2')); await pg.waitForSelector('.ox-docs__item'); await esperar(200); };
+
+    await Promise.all(LARGURAS.map(async (medida) => {
+      const L = medida.width;
+      const { pg, fechar } = await pagina(medida);
+      await pg.goto(`${BASE}/operador?perfil=operador&demo=pronto`, { waitUntil: 'networkidle2' });
+      await pg.waitForSelector('main h1');
+      await irAosDocumentos(pg);
+      linha((await conta(pg, '.ox-docs [role=radiogroup]')) === 11, `${L}: cooperativa, Sim ou Não nos 11 documentos`);
+      linha(!(await texto(pg)).includes('Observações sobre os documentos'), `${L}: cooperativa, a observação do fim da etapa saiu`);
+
+      await responder(pg, 'Alvará', 'Não');
+      await responder(pg, 'Cartão de CNPJ', 'Não');
+      await esperar(150);
+      linha((await conta(pg, '.ox-docs__justificativa')) === 2, `${L}: dois Não, duas justificativas, uma em cada documento`);
+      const falta = await tentarEnviar(pg);
+      linha(falta.includes('Justificativa: Alvará') && falta.includes('Justificativa: Cartão de CNPJ'), `${L}: sem justificativa, não envia e diz de qual documento falta`);
+      await pg.evaluate(() => document.querySelector('[role=dialog] button:last-of-type, .ox-janela__acoes button:last-child').click());
+      await esperar(300);
+      linha((await conta(pg, '.ox-docs__justificativa [aria-invalid=true]')) === 2, `${L}: volta à etapa com as duas justificativas em vermelho`);
+
+      await responder(pg, 'Cartão de CNPJ', 'Sim');
+      await esperar(150);
+      linha((await texto(pg)).includes('cartao-cnpj.pdf'), `${L}: voltar para Sim devolve o arquivo que já estava anexado`);
+      await pg.type('.ox-docs__justificativa textarea', 'Pedido à prefeitura em outubro.');
+      await pg.evaluate(() => {
+        const li = [...document.querySelectorAll('.ox-docs__item')].find((x) => x.textContent.includes('Estatuto'));
+        const i = li.querySelector('input[type=date]');
+        i.value = '2028-03-15';
+        i.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      // teclado: as setas trocam a resposta
+      await pg.evaluate(() => [...document.querySelectorAll('.ox-docs [role=radiogroup]')].find((x) => x.getAttribute('aria-label').includes('MTR')).children[0].focus());
+      await pg.keyboard.press('ArrowRight');
+      await esperar(100);
+      const comSeta = await conta(pg, '.ox-docs__justificativa');
+      await pg.keyboard.press('ArrowLeft');
+      await esperar(100);
+      linha(comSeta === 2 && (await conta(pg, '.ox-docs__justificativa')) === 1, `${L}: no teclado, as setas trocam a resposta`);
+
+      const termo = await tentarEnviar(pg);
+      const revisao = await pg.evaluate(() => { const b = [...document.querySelectorAll('.ox-vis__alternar')].find((x) => x.textContent.includes('Documentos')); if (b.getAttribute('aria-expanded') !== 'true') b.click(); return new Promise((r) => setTimeout(() => r(b.closest('li').innerText.replace(/\s+/g, ' ')), 200)); });
+      linha(revisao.includes('Justificativa: Pedido à prefeitura em outubro.') && revisao.includes('Validade: 15/03/2028'), `${L}: a revisão mostra a justificativa e a validade`);
+      linha(/concordo/i.test(termo), `${L}: com a justificativa, o termo abre`);
+      await clicar(pg, '', '[role=dialog] input[type=checkbox]');
+      await esperar(150);
+      await clicar(pg, 'Enviar para pré-análise', '[role=dialog] button');
+      await esperar(500);
+      await pg.goto(`${BASE}/admin/cadastros/OPL-2026-00184?perfil=admin`, { waitUntil: 'networkidle2' });
+      await pg.waitForSelector('main h1');
+      await clicar(pg, 'Iniciar');
+      await esperar(500);
+      const analista = await texto(pg);
+      linha(analista.includes('Justificativa: Pedido à prefeitura em outubro.') && analista.includes('Validade informada pelo operador: 15/03/2028'), `${L}: a pré-análise lê a justificativa e a validade no documento`);
+      linha(!pg.erros.length, `${L}: cooperativa sem erro ${pg.erros.join(' | ')}`);
+      await fechar();
+
+      const p = await pagina(medida);
+      await p.pg.goto(`${BASE}/operador?perfil=operador&demo=pronto&tipo=empresa`, { waitUntil: 'networkidle2' });
+      await p.pg.waitForSelector('main h1');
+      await irAosDocumentos(p.pg);
+      linha((await conta(p.pg, '.ox-docs [role=radiogroup]')) === 0 && (await conta(p.pg, '.ox-docs__justificativa')) === 0, `${L}: privado, sem Sim ou Não e sem justificativa`);
+      linha((await conta(p.pg, '.ox-docs input[type=date]')) === 11, `${L}: privado, validade nos 11 documentos`);
+      await clicar(p.pg, 'Excluir o arquivo de Alvará');
+      const faltaP = await tentarEnviar(p.pg);
+      linha(faltaP.includes('Alvará de funcionamento') && !/concordo/i.test(faltaP), `${L}: privado, sem o documento não envia`);
+      linha(!p.pg.erros.length, `${L}: privado sem erro ${p.pg.erros.join(' | ')}`);
+      await p.fechar();
+    }));
+  },
+
   async tarefas() {
     const { pg, fechar } = await pagina();
     await pg.goto(`${BASE}/simulador`, { waitUntil: 'networkidle2' });
