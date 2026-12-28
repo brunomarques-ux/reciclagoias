@@ -61,7 +61,7 @@ const descricao = computed(() => {
   if (complemento.trocaAberta)
     return 'O documento perto do vencimento já pode ser atualizado. Os demais documentos permanecem válidos, sem necessidade de atualização neste momento.';
   if (complemento.emConferencia)
-    return 'O documento enviado está em análise. Os demais documentos não necessitam de atualização.';
+    return 'O documento enviado está em pré-análise. Os demais documentos não necessitam de atualização.';
   if (complemento.naMinhaConta) return 'Os documentos foram conferidos na pré-análise do cadastro e ficam só para consulta.';
   if (complemento.emCorrecao)
     return 'Os documentos conferidos pela pré-análise não podem ser alterados. No documento com pendência, o motivo aparece abaixo do nome.';
@@ -112,7 +112,7 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
           <span :id="`doc-${doc.id}`" class="ox-docs__rotulo">
             {{ doc.rotulo }}<span v-if="!soConsulta && !complemento.aceitaSemDocumento" aria-hidden="true"> *</span>
           </span>
-          <span v-if="emConferencia(doc.id)" class="ox-docs__em-conferencia">Em análise</span>
+          <span v-if="emConferencia(doc.id)" class="ox-docs__em-conferencia">Pré-análise</span>
           <span v-else-if="conferido(doc.id)" class="ox-docs__conferido">Conferido</span>
         </div>
 
@@ -208,7 +208,7 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
               <span>Anexe o documento corrigido em PDF: arraste o arquivo aqui ou selecione do computador</span>
             </button>
             <p v-if="erroDaTroca('arquivo')" class="ox-docs__erro" role="alert">
-              Anexe o documento atualizado para enviar para análise.
+              Anexe o documento atualizado para enviar para pré-análise.
             </p>
           </template>
           <OxCampo

@@ -48,7 +48,7 @@ const aviso = computed<Aviso | null>(() => {
       itens: [
         { marca: 'nao', texto: 'Até a atualização do documento, nenhuma operação além da substituição do documento pode ser realizada no sistema.' },
       ],
-      fecho: 'Anexe o documento atualizado, informe a validade e envie para análise.',
+      fecho: 'Anexe o documento atualizado, informe a validade e envie para pré-análise.',
       acao: true,
     };
 
@@ -58,25 +58,25 @@ const aviso = computed<Aviso | null>(() => {
       return {
         tom: 'danger',
         titulo: 'Inclusão de notas fiscais suspensa',
-        texto: 'O documento atualizado está em análise.',
+        texto: 'O documento atualizado está em pré-análise.',
         itens: [{ marca: 'sim', texto: 'A transferência de créditos continua liberada.' }],
-        fecho: `A inclusão volta assim que a equipe aprovar o ${minusculo.value}.`,
+        fecho: 'A inclusão volta quando o cadastro voltar a ficar ativo.',
       };
     if (!naConta && origem !== 'regularizacao') return null;
     return {
       tom: 'info',
-      titulo: 'Documento enviado para análise',
+      titulo: 'Documento enviado para pré-análise',
       texto: `Recebemos o ${minusculo.value} atualizado em ${c.troca.enviadoEm?.split(',')[0] ?? ''}.`,
       itens:
         origem === 'regularizacao'
           ? [
-              { marca: 'nao', texto: 'A inclusão de notas fiscais continua suspensa até a análise do documento enviado.' },
+              { marca: 'nao', texto: 'A inclusão de notas fiscais continua suspensa até a pré-análise do documento enviado.' },
               { marca: 'sim', texto: 'A transferência de créditos continua liberada.' },
             ]
           : origem === 'antecipada'
-            ? [{ marca: 'sim', texto: 'Durante a análise, o cadastro segue ativo e nada muda no uso do sistema.' }]
-            : [{ marca: 'nao', texto: 'O cadastro continua bloqueado até que seja realizada a análise do documento enviado.' }],
-      fecho: 'O resultado da análise chegará no e-mail cadastrado.',
+            ? [{ marca: 'sim', texto: 'Durante a pré-análise, o cadastro segue ativo e nada muda no uso do sistema.' }]
+            : [{ marca: 'nao', texto: 'O cadastro continua bloqueado até que seja realizada a pré-análise do documento enviado.' }],
+      fecho: 'O resultado da pré-análise chegará no e-mail cadastrado.',
     };
   }
 

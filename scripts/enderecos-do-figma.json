@@ -9,7 +9,7 @@
   ["/operador?perfil=operador&demo=vencendo", "vence"],
   ["/operador?perfil=operador&demo=regularizacao", "pré-bloqueio"],
   ["/operador?perfil=operador&demo=vencido", "bloqueado"],
-  ["/operador?perfil=operador&demo=atualizado", "em análise"],
+  ["/operador?perfil=operador&demo=atualizado", "em pré-análise"],
   ["/operador?perfil=operador&demo=aprovado", "Minha conta"],
   ["/operador?perfil=operador&demo=pronto", "Enviar cadastro"],
   ["/operador?perfil=operador&demo=pronto&fluxo=operador-envio-sem-concordar&modo=manual", "Envio sem concordar com o termo"],
