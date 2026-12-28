@@ -18,6 +18,7 @@ import { registrarSemeadorDeExemplos } from '@/stores/complemento';
 import { useSessaoStore } from '@/stores/sessao';
 
 import { aplicarCenario, ehCenario, ligarGanchoDaSimulacao, semearExemplo, simulandoAnalise } from './cenarios/complemento';
+import { definirTipo, retomarTipo } from './cenarios/tipo';
 import { mudancaPorId } from './entregas/catalogo';
 import RealceDaMudanca from './entregas/RealceDaMudanca.vue';
 import { telaDoFigma, type TelaDoFigma } from './entregas/telas-do-figma';
@@ -79,6 +80,7 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
   // 00. o realce de uma mudança: o estado sai antes de as stores lerem o armazenamento
   const mudanca = lerMudancaDoEndereco();
   const tela = lerTelaDoEndereco();
+  retomarTipo(); // cooperativa ou operador privado, antes de a store do complemento nascer
 
   // 0. ?perfil=<id> entra na sessão antes do guard de perfil do roteador (um link de jornada abre direto na tela)
   const perfil = new URLSearchParams(window.location.search).get('perfil');
@@ -140,18 +142,22 @@ export function instalarPrototipo({ app, router, pinia }: { app: App; router: Ro
     if (demoDaTela) {
       const nome = demoDaTela;
       demoDaTela = undefined;
+      definirTipo(to.query.tipo);
       await aplicarCenario(pinia, nome);
     }
     // a consulta pública tem os próprios estados no ?demo= (regular, pendencia...): esses passam direto
     if (to.query.demo !== undefined && !ehCenario(to.query.demo)) return true;
-    const { demo, simular, mudanca: _mudanca, tela: _tela, ...resto } = to.query;
+    const { demo, simular, tipo, mudanca: _mudanca, tela: _tela, ...resto } = to.query;
     // o ?mudanca= e o ?tela= já foram lidos na instalação: o roteador guardou o endereço antes, então saem daqui também
     if ((_mudanca !== undefined || _tela !== undefined) && demo === undefined && simular === undefined) {
       return { path: to.path, query: resto, hash: to.hash, replace: true };
     }
     if (demo === undefined && simular === undefined) return true;
     const mesmaTela = from.matched.length > 0 && from.path === to.path;
-    if (ehCenario(demo)) await aplicarCenario(pinia, demo);
+    if (ehCenario(demo)) {
+      definirTipo(tipo);
+      await aplicarCenario(pinia, demo);
+    }
     if (simular === 'analise-comecou') {
       ligarGanchoDaSimulacao(pinia);
       simulandoAnalise.value = true;

@@ -74,14 +74,13 @@ function resumoDocumentos(): Pick<Bloco, 'resumo' | 'tom'> {
       tom: 'warning',
     };
   }
-  const obs = c.formulario.observacaoDocumentos.trim() ? ' e a observação' : '';
   const semDoc = c.documentosQueNaoPossui.length;
   if (semDoc)
     return {
-      resumo: `${c.documentosAnexados} de ${c.totalDocumentos} documentos anexados · ${semDoc} que a cooperativa não possui${obs}`,
+      resumo: `${c.documentosAnexados} de ${c.totalDocumentos} documentos anexados · ${semDoc} que a cooperativa não possui`,
       tom: 'ok',
     };
-  return { resumo: `${c.totalDocumentos} documentos anexados${obs}`, tom: 'ok' };
+  return { resumo: `${c.totalDocumentos} documentos anexados`, tom: 'ok' };
 }
 
 function agrupar(n: number) {
@@ -148,16 +147,20 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
             <div v-for="d in DOCUMENTOS_EXIGIDOS" :key="d.id" class="ox-vis__doc">
               <dt>{{ d.rotulo }}</dt>
               <dd>
-                <v-icon icon="mdi-paperclip" size="14" aria-hidden="true" />
-                {{ arquivoDe(d.id) }}
+                <v-icon :icon="c.naoPossui(d.id) ? 'mdi-file-hidden' : 'mdi-paperclip'" size="14" aria-hidden="true" />
+                <span class="ox-vis__resposta">
+                  {{ arquivoDe(d.id) }}
+                  <span v-if="c.justificativaDe(d.id)" class="ox-vis__detalhe">
+                    <strong>Justificativa:</strong> {{ c.justificativaDe(d.id) }}
+                  </span>
+                  <span v-else-if="c.formulario.documentos[d.id]?.arquivo && c.formulario.documentos[d.id]?.validade" class="ox-vis__detalhe">
+                    Validade: {{ c.formulario.documentos[d.id]?.validade }}
+                  </span>
+                </span>
                 <span v-if="c.situacao === 'devolvido' && c.corrigidos[d.id]" class="ox-vis__selo">Corrigido</span>
               </dd>
             </div>
           </dl>
-          <div v-if="c.formulario.observacaoDocumentos.trim()" class="ox-vis__obs">
-            <span class="ox-vis__rotulo">Observações sobre os documentos</span>
-            <p>{{ c.formulario.observacaoDocumentos }}</p>
-          </div>
         </template>
 
         <section v-for="g in b.grupos" v-else :key="g.titulo" class="ox-vis__grupo">
@@ -391,7 +394,7 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
 
 .ox-vis__doc dd {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--rg-space-2);
   margin: 0;
   color: var(--rg-color-text-primary);
@@ -407,11 +410,26 @@ const mostraEditar = (n: number) => props.editavel && (c.situacao !== 'devolvido
   font-weight: var(--rg-font-weight-semibold);
 }
 
-.ox-vis__obs p {
-  margin: var(--rg-space-1) 0 0;
-  font-size: var(--rg-font-size-sm);
+.ox-vis__doc dd > .v-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.ox-vis__resposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rg-space-1);
+  min-width: 0;
+}
+
+.ox-vis__detalhe {
+  font-size: var(--rg-font-size-xs);
   line-height: var(--rg-line-height-base);
-  color: var(--rg-color-text-primary);
+  color: var(--rg-color-text-secondary);
+}
+
+.ox-vis__detalhe strong {
+  font-weight: var(--rg-font-weight-semibold);
 }
 
 .ox-oculto {

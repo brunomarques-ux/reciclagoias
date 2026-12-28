@@ -2,10 +2,10 @@
 /**
  * Etapa 2 · Documentos — os 11 itens do formulário da SIC, um anexo por item.
  *
- * Planning de 16/10: todos os documentos são obrigatórios e o "possui? Sim/Não"
- * saiu da tela do operador (fica só na conferência do analista). Sem o
- * documento, a organização anexa no lugar dele o protocolo do pedido ou uma
- * justificativa e explica na observação, no fim da etapa.
+ * Sarah, 28/12/2026, a última definição: na cooperativa os documentos não são obrigatórios. Cada um pergunta "Possui o
+ * documento?", Sim ou Não; em Não, abre a justificativa daquele documento, obrigatória. O operador privado não tem a
+ * pergunta nem a justificativa, e todos os documentos são obrigatórios. A observação única do fim da etapa saiu.
+ * A data de validade fica ao lado do arquivo e é opcional (reunião de 16/12).
  *
  * Anexo simulado: clicar no Dropzone anexa um arquivo de demonstração. O
  * FileRow da biblioteca tem baixar e lixeira, por ícone (nada de "substituir":
@@ -27,14 +27,13 @@
  * seu texto. O envio continua o mesmo.
  * O campo de validade é PROVISÓRIO: o definitivo vem do print da homologação.
  *
- * Reunião de 11/12/2026 com a SEMAD: a cooperativa pode enviar sem algum documento. Ela marca que não possui e
- * explica o motivo na observação, que passa a ser obrigatória. O privado continua com todos obrigatórios. O nome do
- * licenciamento ganha "dispensa de licença ou protocolo de renovação" (marcação da Thainá, 16/12).
+ * O nome do licenciamento ganha "dispensa de licença ou protocolo de renovação" (marcação da Thainá, 16/12).
  */
 import OxCampo from '@/components/operador/OxCampo.vue';
 import { computed } from 'vue';
 
 import OxCartao from '@/components/operador/OxCartao.vue';
+import OxEscolhaSimNao from '@/components/operador/OxEscolhaSimNao.vue';
 import { DOCUMENTOS_EXIGIDOS } from '@/data/mocks/operador';
 import { useComplementoStore } from '@/stores/complemento';
 
@@ -66,7 +65,7 @@ const descricao = computed(() => {
   if (complemento.emCorrecao)
     return 'Os documentos conferidos pela pré-análise não podem ser alterados. No documento com pendência, o motivo aparece abaixo do nome.';
   if (!complemento.aceitaSemDocumento) return 'Todos os documentos são obrigatórios. Anexe cada arquivo em PDF.';
-  return 'Anexe cada documento em PDF. Se a cooperativa não tiver algum deles, marque que não possui e explique o motivo na observação, no fim da etapa.';
+  return 'Em cada documento, informe se a cooperativa possui. Em Sim, anexe o arquivo em PDF. Em Não, escreva a justificativa.';
 });
 
 /** O motivo no documento vencido: a recusa da conferência, se houve, ou o vencimento. */
@@ -92,13 +91,18 @@ const erroDaTroca = (qual: 'arquivo' | 'validade') => complemento.errosDaTroca.i
 const paraIso = (v: string) => (/^\d{2}\/\d{2}\/\d{4}$/.test(v) ? v.split('/').reverse().join('-') : '');
 const deIso = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : '');
 const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.documentos[id]?.arquivo && !complemento.naoPossui(id);
-/** A observação vira obrigatória quando algum documento ficou sem arquivo. */
-const erroDaObservacao = computed(() =>
-  complemento.camposEmErro.includes('observacao-documentos') && complemento.faltaExplicar
-    ? 'Explique por que a cooperativa não possui os documentos marcados.'
-    : undefined,
-);
-const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !soConsulta.value && !f.documentos[id]?.arquivo;
+/** "Possui o documento?" só aparece para a cooperativa, enquanto o cadastro está aberto para preencher. */
+const pergunta = computed(() => complemento.aceitaSemDocumento && !soConsulta.value);
+/** O anexo e a validade: sempre no operador privado; na cooperativa, quando a resposta é Sim. */
+const pedeArquivo = (id: string) => !pergunta.value || f.documentos[id]?.possui === 'sim';
+const textoDoErro = (id: string) => {
+  if (!complemento.aceitaSemDocumento) return 'Anexe o documento para enviar o cadastro.';
+  return f.documentos[id]?.possui ? 'Anexe o documento ou marque Não, se a cooperativa não possui.' : 'Responda Sim ou Não.';
+};
+const erroDaJustificativa = (id: string) =>
+  complemento.camposEmErro.includes(complemento.chaveDaJustificativa(id)) && !complemento.justificativaDe(id)
+    ? 'Escreva por que a cooperativa não possui este documento.'
+    : undefined;
 </script>
 
 <template>
@@ -108,16 +112,24 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
   >
     <ul class="ox-docs">
       <li v-for="doc in DOCUMENTOS_EXIGIDOS" :key="doc.id" class="ox-docs__item">
-        <div class="ox-docs__cabeca">
+        <div class="ox-docs__cabeca" :class="{ 'ox-docs__cabeca--pergunta': pergunta }">
           <span :id="`doc-${doc.id}`" class="ox-docs__rotulo">
             {{ doc.rotulo }}<span v-if="!soConsulta && !complemento.aceitaSemDocumento" aria-hidden="true"> *</span>
           </span>
           <span v-if="emConferencia(doc.id)" class="ox-docs__em-conferencia">Pré-análise</span>
           <span v-else-if="conferido(doc.id)" class="ox-docs__conferido">Conferido</span>
+          <div v-if="pergunta" class="ox-docs__pergunta">
+            <span aria-hidden="true">Possui o documento?</span>
+            <OxEscolhaSimNao
+              :rotulo="`Possui o documento? ${doc.rotulo}`"
+              :model-value="f.documentos[doc.id]?.possui ?? null"
+              @update:model-value="complemento.responderPossui(doc.id, $event)"
+            />
+          </div>
         </div>
 
         <!-- Declaração simplificada (SEMAD, 09/12): baixar o modelo, preencher e anexar. -->
-        <p v-if="doc.modelo && !soConsulta" class="ox-docs__modelo">
+        <p v-if="doc.modelo && !soConsulta && pedeArquivo(doc.id)" class="ox-docs__modelo">
           <span>Baixe o modelo, preencha, assine e anexe aqui.</span>
           <a :href="complemento.aceitaSemDocumento ? doc.modelo.cooperativa : doc.modelo.empresa" class="ox-docs__baixar" download>
             <v-icon icon="mdi-tray-arrow-down" size="16" aria-hidden="true" />
@@ -142,22 +154,61 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
           <span><strong>Motivo:</strong> {{ complemento.devolvidos[doc.id] }}</span>
         </p>
 
-        <div v-if="f.documentos[doc.id]?.arquivo" class="ox-docs__arquivo">
-          <v-icon icon="mdi-paperclip" size="16" aria-hidden="true" />
-          <span class="ox-docs__nome">{{ f.documentos[doc.id]?.arquivo }}</span>
-          <button type="button" class="ox-docs__icone" :aria-label="`Baixar ${f.documentos[doc.id]?.arquivo}`">
-            <v-icon icon="mdi-tray-arrow-down" size="16" aria-hidden="true" />
-          </button>
-          <button
-            v-if="!soConsulta"
-            type="button"
-            class="ox-docs__icone ox-docs__icone--remover"
-            :aria-label="`Excluir o arquivo de ${doc.rotulo}`"
-            @click="complemento.removerArquivo(doc.id)"
-          >
-            <v-icon icon="mdi-trash-can-outline" size="16" aria-hidden="true" />
-          </button>
+        <!-- Preenchendo: o arquivo e, ao lado, a data de validade. -->
+        <div v-if="!soConsulta && pedeArquivo(doc.id)" class="ox-docs__envio">
+          <div class="ox-docs__envio-arquivo">
+            <span class="ox-docs__legenda" aria-hidden="true">Arquivo em PDF</span>
+            <div v-if="f.documentos[doc.id]?.arquivo" class="ox-docs__arquivo">
+              <v-icon icon="mdi-paperclip" size="16" aria-hidden="true" />
+              <span class="ox-docs__nome">{{ f.documentos[doc.id]?.arquivo }}</span>
+              <button type="button" class="ox-docs__icone" :aria-label="`Baixar ${f.documentos[doc.id]?.arquivo}`">
+                <v-icon icon="mdi-tray-arrow-down" size="16" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="ox-docs__icone ox-docs__icone--remover"
+                :aria-label="`Excluir o arquivo de ${doc.rotulo}`"
+                @click="complemento.removerArquivo(doc.id)"
+              >
+                <v-icon icon="mdi-trash-can-outline" size="16" aria-hidden="true" />
+              </button>
+            </div>
+            <button
+              v-else
+              type="button"
+              class="ox-docs__anexar"
+              :class="{ 'ox-docs__anexar--erro': emErro(doc.id) }"
+              :aria-describedby="`doc-${doc.id}`"
+              @click="complemento.anexarArquivo(doc.id)"
+            >
+              <v-icon icon="mdi-tray-arrow-up" size="18" aria-hidden="true" />
+              <span class="ox-docs__anexar-acao">Arraste o arquivo aqui ou selecione do computador</span>
+            </button>
+            <p v-if="emErro(doc.id)" class="ox-docs__erro">{{ textoDoErro(doc.id) }}</p>
+          </div>
+          <OxCampo
+            class="ox-docs__validade"
+            rotulo="Data de validade (opcional)"
+            tipo="date"
+            opcional
+            :model-value="paraIso(f.documentos[doc.id]?.validade ?? '')"
+            @update:model-value="f.documentos[doc.id]!.validade = deIso($event)"
+          />
         </div>
+
+        <!-- Só consulta: o arquivo com o Baixar e a validade informada. -->
+        <template v-else-if="f.documentos[doc.id]?.arquivo">
+          <div class="ox-docs__arquivo">
+            <v-icon icon="mdi-paperclip" size="16" aria-hidden="true" />
+            <span class="ox-docs__nome">{{ f.documentos[doc.id]?.arquivo }}</span>
+            <button type="button" class="ox-docs__icone" :aria-label="`Baixar ${f.documentos[doc.id]?.arquivo}`">
+              <v-icon icon="mdi-tray-arrow-down" size="16" aria-hidden="true" />
+            </button>
+          </div>
+          <p v-if="f.documentos[doc.id]?.validade && !vencido(doc.id) && !emConferencia(doc.id)" class="ox-docs__sem">
+            Validade: {{ f.documentos[doc.id]?.validade }}
+          </p>
+        </template>
 
         <template v-if="devolvido(doc.id)">
           <div v-if="complemento.arquivoNovo(doc.id)" class="ox-docs__arquivo ox-docs__arquivo--novo">
@@ -231,57 +282,26 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
 
         <p v-else-if="complemento.naoPossui(doc.id) && soConsulta" class="ox-docs__sem">
           <v-icon icon="mdi-file-hidden" size="16" aria-hidden="true" />
-          A cooperativa informou que não possui o documento.
+          <span>
+            A cooperativa informou que não possui o documento.
+            <template v-if="complemento.justificativaDe(doc.id)">Justificativa: {{ complemento.justificativaDe(doc.id) }}</template>
+          </span>
         </p>
 
-        <template v-else-if="!f.documentos[doc.id]?.arquivo && !complemento.naoPossui(doc.id)">
-          <button
-            type="button"
-            class="ox-docs__anexar"
-            :class="{ 'ox-docs__anexar--erro': emErro(doc.id) }"
-            :aria-describedby="`doc-${doc.id}`"
-            @click="complemento.anexarArquivo(doc.id)"
-          >
-            <v-icon icon="mdi-tray-arrow-up" size="18" aria-hidden="true" />
-            <span class="ox-docs__anexar-acao">Arraste o arquivo em PDF aqui ou selecione do computador</span>
-          </button>
-          <p v-if="emErro(doc.id)" class="ox-docs__erro">
-            {{ complemento.aceitaSemDocumento ? 'Anexe o documento ou marque que a cooperativa não possui.' : 'Anexe o documento para enviar o cadastro.' }}
-          </p>
-        </template>
+        <OxCampo
+          v-else-if="complemento.naoPossui(doc.id)"
+          class="ox-docs__justificativa"
+          rotulo="Justificativa"
+          multilinha
+          :model-value="f.documentos[doc.id]!.justificativa"
+          :erro="erroDaJustificativa(doc.id)"
+          dica="Explique por que a cooperativa não possui este documento, como um pedido em andamento."
+          @update:model-value="f.documentos[doc.id]!.justificativa = $event"
+        />
 
-        <label v-if="podeMarcarNaoPossui(doc.id)" class="ox-docs__nao-possui">
-          <input
-            type="checkbox"
-            :aria-label="`A cooperativa não possui este documento: ${doc.rotulo}`"
-            :checked="!!f.documentos[doc.id]?.naoPossui"
-            @change="complemento.marcarNaoPossui(doc.id, ($event.target as HTMLInputElement).checked)"
-          />
-          <span>A cooperativa não possui este documento</span>
-        </label>
-        <p v-if="podeMarcarNaoPossui(doc.id) && f.documentos[doc.id]?.naoPossui" class="ox-docs__sem ox-docs__sem--dica">
-          <v-icon icon="mdi-arrow-down" size="16" aria-hidden="true" />
-          Explique o motivo na observação, no fim da etapa.
-        </p>
+        <p v-else-if="!pedeArquivo(doc.id) && emErro(doc.id)" class="ox-docs__erro">{{ textoDoErro(doc.id) }}</p>
       </li>
     </ul>
-
-    <!-- Nos frames do bloqueio e da conferência (L1·4 e L1·5) a observação não aparece. -->
-    <OxCampo
-      v-if="!complemento.trocaAberta && !complemento.emConferencia"
-      class="ox-docs__observacao"
-      rotulo="Observações sobre os documentos"
-      v-model="f.observacaoDocumentos"
-      multilinha
-      :opcional="!complemento.documentosQueNaoPossui.length"
-      :travado="soConsulta"
-      :erro="erroDaObservacao"
-      :dica="
-        complemento.documentosQueNaoPossui.length
-          ? 'Explique por que a cooperativa não possui os documentos marcados, como um pedido em andamento ou uma dificuldade com o órgão responsável.'
-          : 'Use para explicar o que foi anexado no lugar de um documento, como um protocolo. Se todos os documentos estão anexados, deixe em branco.'
-      "
-    />
   </OxCartao>
 </template>
 
@@ -297,25 +317,6 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
   flex-direction: column;
   gap: var(--rg-space-3);
   padding-block: var(--rg-space-4);
-}
-
-.ox-docs__nao-possui {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rg-space-2);
-  align-self: flex-start;
-  min-height: 32px;
-  font-size: var(--rg-font-size-sm, 14px);
-  color: var(--rg-color-text-secondary);
-  cursor: pointer;
-}
-
-.ox-docs__nao-possui input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--rg-color-action-primary);
-  cursor: pointer;
 }
 
 .ox-docs__modelo {
@@ -350,12 +351,6 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-.ox-docs__sem.ox-docs__sem--dica {
-  margin-top: calc(var(--rg-space-2) * -1);
-  padding-left: 26px;
-  color: var(--rg-color-text-muted);
 }
 
 .ox-docs__sem {
@@ -518,8 +513,61 @@ const podeMarcarNaoPossui = (id: string) => complemento.aceitaSemDocumento && !s
   color: var(--rg-primitive-amber-700);
 }
 
-.ox-docs__observacao {
-  padding-top: var(--rg-space-5);
-  border-top: 1px solid var(--rg-color-border-subtle);
+/* Sim ou Não à direita do nome, com a pergunta ao lado. */
+.ox-docs__pergunta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--rg-space-3);
+  font-size: var(--rg-font-size-xs);
+  font-weight: var(--rg-font-weight-medium);
+  color: var(--rg-color-text-secondary);
+}
+
+.ox-docs__envio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rg-space-4);
+}
+
+.ox-docs__envio-arquivo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--rg-space-1);
+  min-width: 0;
+}
+
+.ox-docs__envio .ox-docs__validade {
+  flex-shrink: 0;
+}
+
+/* A mesma altura do campo de data ao lado. */
+.ox-docs__envio .ox-docs__arquivo,
+.ox-docs__envio .ox-docs__anexar {
+  min-height: 44px;
+}
+
+.ox-docs__legenda {
+  font-size: var(--rg-font-size-xs);
+  font-weight: var(--rg-font-weight-medium);
+  color: var(--rg-color-text-secondary);
+}
+
+@media (max-width: 720px) {
+  .ox-docs__cabeca--pergunta,
+  .ox-docs__envio {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--rg-space-3);
+  }
+
+  .ox-docs__pergunta {
+    justify-content: space-between;
+  }
+
+  .ox-docs__envio .ox-docs__validade {
+    width: 100%;
+  }
 }
 </style>

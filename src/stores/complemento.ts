@@ -67,7 +67,7 @@ import {
 } from '@/data/mocks/operador';
 import { termoDaOrganizacao } from '@/data/mocks/termo-operador';
 
-export const CHAVE_COMPLEMENTO = 'rg:complemento:v2';
+export const CHAVE_COMPLEMENTO = 'rg:complemento:v3';
 
 export type RespostaSimNao = 'sim' | 'nao' | null;
 export type Situacao =
@@ -153,11 +153,16 @@ export type Alerta = 'warning' | 'danger' | null;
 export interface EstadoDocumento {
   arquivo: string | null;
   /**
-   * A cooperativa informou que não possui o documento (SEMAD, reunião de 11/12/2026: sem trava de documento para
-   * cooperativa; o privado continua obrigado). Igual ao sistema em homologação, que mostra "O operador informou que
-   * a cooperativa não possui o documento".
+   * "Possui o documento?", só para cooperativa (SEMAD, 11/12/2026: sem trava de documento para ela; o privado continua
+   * obrigado). Sarah, 28/12/2026: Sim ou Não em cada documento, como no sistema em homologação.
    */
-  naoPossui?: boolean;
+  possui: RespostaSimNao;
+  /** Em Não, por que a cooperativa não possui este documento. Uma por documento, obrigatória. */
+  justificativa: string;
+  /** Data de validade (DD/MM/AAAA), opcional (reunião de 16/12/2026). */
+  validade: string;
+  /** O arquivo que estava anexado quando a resposta virou Não: volta se ela voltar para Sim. */
+  guardado?: string | null;
 }
 
 /** Um campo do formulário como a revisão e a análise o leem: rótulo e valor em texto. */
@@ -206,7 +211,6 @@ export interface FormularioComplemento {
   estado: string;
   municipio: string;
   documentos: Record<string, EstadoDocumento>;
-  observacaoDocumentos: string;
   coleta: RespostaSimNao;
   beneficiamentos: string[];
   beneficiamentoOutro: string;
@@ -273,13 +277,12 @@ export const ANALISTA_DEMO = 'Ana Ribeiro';
 
 /**
  * Estado de demonstração, igual aos frames do Figma (rodada de 18/10): os 11
- * documentos anexados, a licença no lugar do protocolo de renovação com a
- * observação explicando, e a capacidade do vidro em branco (o envio da L7).
+ * documentos anexados, com o protocolo de renovação no lugar da licença, e a capacidade do vidro em branco (o envio da L7).
  */
 function formularioPadrao(): FormularioComplemento {
   const documentos: Record<string, EstadoDocumento> = {};
-  for (const doc of DOCUMENTOS_EXIGIDOS) documentos[doc.id] = { arquivo: doc.arquivoDemo };
-  documentos.licenca = { arquivo: 'protocolo-renovacao-licenca.pdf' };
+  for (const doc of DOCUMENTOS_EXIGIDOS) documentos[doc.id] = { arquivo: doc.arquivoDemo, possui: 'sim', justificativa: '', validade: '' };
+  documentos.licenca!.arquivo = 'protocolo-renovacao-licenca.pdf';
 
   return {
     telefone: '(62) 3555-0142',
@@ -291,8 +294,6 @@ function formularioPadrao(): FormularioComplemento {
     estado: 'Goiás',
     municipio: 'Aparecida de Goiânia',
     documentos,
-    observacaoDocumentos:
-      'No Licenciamento ambiental foi anexado o protocolo de renovação nº 2026.004517, em análise na SEMAD. A licença será anexada assim que sair.',
     coleta: 'sim',
     beneficiamentos: ['triagem', 'trituracao', 'outro'],
     beneficiamentoOutro: 'Oficinas de educação ambiental nas escolas do município',
@@ -538,22 +539,29 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
   );
   /** Só a cooperativa pode enviar sem documento (11/12/2026). A empresa privada continua travada sem ele. */
   const aceitaSemDocumento = identidade.tipoOrganizacao === 'cooperativa';
-  const naoPossui = (id: string) => aceitaSemDocumento && !!formulario.documentos[id]?.naoPossui;
+  const naoPossui = (id: string) => aceitaSemDocumento && formulario.documentos[id]?.possui === 'nao';
   const documentosSemArquivo = computed(() =>
     DOCUMENTOS_EXIGIDOS.filter((d) => !formulario.documentos[d.id]?.arquivo && !naoPossui(d.id)),
   );
-  /** Os documentos que a cooperativa disse não ter: o motivo vai na observação, que passa a ser obrigatória. */
+  /** Os documentos que a cooperativa disse não ter, cada um com a sua justificativa. */
   const documentosQueNaoPossui = computed(() => DOCUMENTOS_EXIGIDOS.filter((d) => naoPossui(d.id)));
-  const faltaExplicar = computed(
-    () => documentosQueNaoPossui.value.length > 0 && !formulario.observacaoDocumentos.trim(),
-  );
+  const justificativaDe = (id: string) => (naoPossui(id) ? formulario.documentos[id]!.justificativa.trim() : '');
+  const semJustificativa = computed(() => documentosQueNaoPossui.value.filter((d) => !justificativaDe(d.id)));
+  const chaveDaJustificativa = (id: string) => `justificativa-${id}`;
 
-  function marcarNaoPossui(idDocumento: string, valor: boolean) {
+  /** Sim ou Não. Trocar a resposta não perde nada: o arquivo fica guardado e a justificativa escrita também. */
+  function responderPossui(idDocumento: string, resposta: RespostaSimNao) {
     const doc = formulario.documentos[idDocumento];
-    if (!doc || !aceitaSemDocumento) return;
-    doc.naoPossui = valor;
-    if (valor) doc.arquivo = null;
-    camposEmErro.value = camposEmErro.value.filter((x) => x !== idDocumento);
+    if (!doc || !aceitaSemDocumento || doc.possui === resposta) return;
+    doc.possui = resposta;
+    if (resposta === 'nao') {
+      doc.guardado = doc.arquivo;
+      doc.arquivo = null;
+    } else if (doc.guardado) {
+      doc.arquivo = doc.guardado;
+      doc.guardado = null;
+    }
+    camposEmErro.value = camposEmErro.value.filter((x) => x !== idDocumento && x !== chaveDaJustificativa(idDocumento));
   }
 
   function anexarArquivo(idDocumento: string) {
@@ -565,7 +573,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
       return;
     }
     doc.arquivo = exigido.arquivoDemo;
-    doc.naoPossui = false;
+    doc.possui = 'sim';
     camposEmErro.value = camposEmErro.value.filter((x) => x !== idDocumento);
   }
 
@@ -586,7 +594,8 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     const itens: { id: string; etapa: number; rotulo: string }[] = [];
     for (const c of campos(1)) if (!c.ok) itens.push({ id: c.id, etapa: 1, rotulo: c.rotulo });
     for (const d of documentosSemArquivo.value) itens.push({ id: d.id, etapa: 2, rotulo: d.rotulo });
-    if (faltaExplicar.value) itens.push({ id: 'observacao-documentos', etapa: 2, rotulo: 'Observações sobre os documentos' });
+    for (const d of semJustificativa.value)
+      itens.push({ id: chaveDaJustificativa(d.id), etapa: 2, rotulo: `Justificativa: ${d.rotulo}` });
     for (const n of [3, 4]) for (const c of campos(n)) if (!c.ok) itens.push({ id: c.id, etapa: n, rotulo: c.rotulo });
     return itens;
   });
@@ -720,7 +729,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     errosDaTroca.value = erros;
     if (erros.length) return false;
 
-    formulario.documentos[v.doc] = { arquivo: troca.arquivo };
+    formulario.documentos[v.doc] = { arquivo: troca.arquivo, possui: 'sim', justificativa: '', validade: troca.validade };
     troca.origem = bloqueado.value ? 'bloqueio' : emRegularizacao.value ? 'regularizacao' : 'antecipada';
     troca.enviadoEm = quando();
     troca.recusa = null;
@@ -786,7 +795,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     historico.unshift({
       data: dataEnvio.value,
       titulo: 'Complemento enviado',
-      desc: `Enviado pelo operador, com os ${totalDocumentos} documentos anexados${termo ? ' e o termo de autodeclaração aceito' : ''}.`,
+      desc: `Enviado pelo operador, com ${documentosAnexados.value} de ${totalDocumentos} documentos anexados${termo ? ' e o termo de autodeclaração aceito' : ''}.`,
       quem: identidade.nomeFantasia,
     });
   }
@@ -796,7 +805,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     const n = idsDevolvidos.value.length;
     // A correção vira o dado do cadastro: o arquivo novo entra no lugar do recusado.
     for (const id of idsDevolvidos.value) {
-      if (ehDocumento(id) && corrigidos[id]) formulario.documentos[id] = { arquivo: arquivoCorrigido(id) };
+      if (ehDocumento(id) && corrigidos[id]) formulario.documentos[id] = { arquivo: arquivoCorrigido(id), possui: 'sim', justificativa: '', validade: '' };
     }
     situacao.value = 'enviado';
     reenvio.value = true;
@@ -1145,8 +1154,9 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
     aceitaSemDocumento,
     ehPrivado,
     naoPossui,
-    faltaExplicar,
-    marcarNaoPossui,
+    justificativaDe,
+    chaveDaJustificativa,
+    responderPossui,
     anexarArquivo,
     removerArquivo,
     arquivoNovo,

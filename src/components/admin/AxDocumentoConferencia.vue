@@ -31,6 +31,7 @@ const emit = defineEmits<{ (e: 'ver', id: string): void }>();
 const c = useCadastroAtual(); // o cadastro aberto na página da análise
 
 const arquivo = computed(() => c.formulario.documentos[props.doc.id]?.arquivo ?? null);
+const validade = computed(() => c.formulario.documentos[props.doc.id]?.validade ?? '');
 const conf = computed(() => c.conferencia[props.doc.id]);
 const resposta = computed(() => conf.value?.resposta ?? null);
 const travado = computed(() => !!conf.value?.travado);
@@ -131,7 +132,12 @@ function cancelar() {
       </p>
 
       <!-- Como no sistema em homologação (print de 16/12): a cooperativa pode enviar sem o documento. -->
-      <p v-if="!arquivo && c.naoPossui(doc.id)" class="ax-doc__sem">O operador informou que a cooperativa não possui o documento.</p>
+      <template v-if="!arquivo && c.naoPossui(doc.id)">
+        <p class="ax-doc__sem">O operador informou que a cooperativa não possui o documento.</p>
+        <p v-if="c.justificativaDe(doc.id)" class="ax-doc__sem">
+          <strong>Justificativa:</strong> {{ c.justificativaDe(doc.id) }}
+        </p>
+      </template>
       <div v-else class="ax-arquivo">
         <v-icon icon="mdi-paperclip" size="16" class="ax-arquivo__clipe" aria-hidden="true" />
         <span class="ax-arquivo__nome">{{ arquivo ?? 'Nenhum arquivo anexado' }}</span>
@@ -146,6 +152,7 @@ function cancelar() {
         </button>
       </div>
 
+      <p v-if="arquivo && validade && !atualizado" class="ax-doc__anterior">Validade informada pelo operador: {{ validade }}</p>
       <p v-if="atualizado" class="ax-doc__anterior">
         Validade informada pelo operador: {{ c.troca.validade }}. O documento anterior venceu em
         {{ c.vencimento?.venceEm }}.
@@ -284,6 +291,11 @@ function cancelar() {
   font-size: 14px;
   line-height: 20px;
   color: var(--rg-color-text-secondary);
+}
+
+.ax-doc__sem strong {
+  font-weight: var(--rg-font-weight-semibold);
+  color: var(--rg-color-text-primary);
 }
 
 .ax-arquivo {

@@ -289,7 +289,7 @@ const OPERADOR: Fluxo[] = [
     momento: 'imprevisto',
     titulo: 'A cooperativa não tem um dos documentos',
     apresentacao: 'A prefeitura ainda não liberou o nosso alvará, mas quero enviar o cadastro assim mesmo.',
-    resultado: 'Você marca que não possui, explica o motivo e envia. A equipe vê o motivo na pré-análise.',
+    resultado: 'Você responde Não, escreve a justificativa e envia. A equipe lê a justificativa na pré-análise.',
   }),
   aPartirDe('operador-envio-sem-concordar', {
     id: 'sim-operador-termo',

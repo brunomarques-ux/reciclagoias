@@ -3,7 +3,7 @@
 //
 // Um fluxo por linha da seção do operador no Figma (arquivo Recicla Goiás - Figma, página Complemento de Cadastro -
 // Operador Logístico), na rodada da planning de 16/10 fechada em 18/10. O estado do complemento vive na chave
-// rg:complemento:v2; cada fluxo limpa e parte de um cenário conhecido (?demo= da store complemento).
+// rg:complemento:v3; cada fluxo limpa e parte de um cenário conhecido (?demo= da store complemento).
 import type { Acao, Alvo, BlocoDeFluxos, Fluxo } from '../tipos';
 
 export const BLOCO_OPERADOR: BlocoDeFluxos = {
@@ -28,7 +28,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       'A organização completa o cadastro em cinco etapas. Tudo é obrigatório, cada etapa fica salva ao avançar e só o envio final confere se falta alguma coisa.',
     regras: [
       { ref: 'Planning 16/10', texto: 'Todos os campos e os 11 documentos são obrigatórios.' },
-      { ref: 'Planning 16/10', texto: 'Sem o documento, anexa o protocolo ou uma justificativa e explica na observação.' },
+      { ref: 'SIC 28/12', texto: 'Na cooperativa, cada documento pergunta se ela possui: Sim abre o anexo, Não abre a justificativa.' },
       { ref: 'Planning 16/10', texto: 'Salvamento por etapa: avançar é livre, só o envio trava.' },
       { ref: 'Decisão 18/10', texto: 'A revisão é visualização em acordeão, rótulo e valor, nunca campo desativado.' },
       { ref: 'SEMAD 16/12', texto: 'Antes do envio, a pessoa lê o termo de autodeclaração e responsabilidade, marca que concorda e confirma.' },
@@ -45,10 +45,10 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       },
       {
         fazer: 'Veja os documentos anexados e clique em Salvar e avançar.',
-        observar: 'Sem o Sim/Não: um anexo por documento. A licença foi trocada pelo protocolo, explicado na observação.',
+        observar: 'Cada documento pergunta se a cooperativa possui, Sim ou Não. No lugar da licença vai o protocolo de renovação.',
         acoes: [
           { tipo: 'olhar', alvo: { texto: 'protocolo-renovacao-licenca.pdf' }, rotulo: 'Protocolo no lugar da licença' },
-          { tipo: 'olhar', alvo: { papel: 'textbox', nome: 'Observações sobre os documentos' }, rotulo: 'A observação explica' },
+          { tipo: 'olhar', alvo: { css: '[role=radiogroup][aria-label*="Licenciamento ambiental"]' }, rotulo: 'Sim ou Não em cada documento' },
           { tipo: 'clicar', alvo: AVANCAR, rotulo: 'Clique em Salvar e avançar' },
         ],
       },
@@ -68,7 +68,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
         fazer: 'Confira a revisão e clique em Enviar cadastro.',
         observar: 'Um bloco por etapa, em acordeão, com o Editar que leva à etapa.',
         acoes: [
-          { tipo: 'olhar', alvo: { texto: '11 documentos anexados e a observação' }, rotulo: 'Resumo do bloco' },
+          { tipo: 'olhar', alvo: { texto: '11 documentos anexados' }, rotulo: 'Resumo do bloco' },
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' },
         ],
       },
@@ -232,36 +232,37 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
     tipo: 'alternativo',
     titulo: 'Cooperativa envia sem um documento',
     apresentacao:
-      'A cooperativa não tem o alvará. Ela marca que não possui, explica o motivo na observação e envia. O documento chega à pré-análise como não enviado.',
+      'A cooperativa não tem o alvará. Ela responde Não, escreve a justificativa ali mesmo e envia. A equipe lê a justificativa junto do documento, na pré-análise.',
     regras: [
       { ref: 'SEMAD 11/12', texto: 'Sem trava de documento para cooperativa. O privado continua travado sem ele.' },
-      { ref: 'SEMAD 11/12', texto: 'A cooperativa pode colocar uma justificativa.' },
+      { ref: 'SIC 28/12', texto: 'Em Não, abre a justificativa daquele documento.' },
     ],
     inicio: { rota: '/operador?demo=pronto', perfil: 'operador', limpar: LIMPAR },
     passos: [
       {
-        fazer: 'Abra a etapa Documentos e exclua o arquivo do alvará.',
+        fazer: 'Abra a etapa Documentos.',
+        acoes: [{ tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' }],
+      },
+      {
+        fazer: 'No alvará, responda Não.',
+        observar: 'O arquivo e a validade saem, e abre a justificativa do alvará: sem ela, o cadastro não vai.',
         acoes: [
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
-          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Excluir o arquivo de Alvará de funcionamento' }, rotulo: 'Exclua o alvará' },
+          {
+            tipo: 'clicar',
+            alvo: { papel: 'radio', nome: 'Não', exato: true, dentro: { css: '[role=radiogroup][aria-label*="Alvará de funcionamento"]' } },
+            rotulo: 'Clique em Não',
+          },
         ],
       },
       {
-        fazer: 'Marque que a cooperativa não possui o alvará.',
-        observar: 'O lugar do anexo some, e a observação passa a ser obrigatória: sem ela, o cadastro não vai.',
-        acoes: [
-          { tipo: 'marcar', alvo: { papel: 'checkbox', nome: 'A cooperativa não possui este documento: Alvará de funcionamento' }, rotulo: 'Não possui o alvará' },
-        ],
-      },
-      {
-        fazer: 'Explique o motivo na observação, no fim da etapa.',
+        fazer: 'Escreva a justificativa do alvará.',
         acoes: [
           {
             tipo: 'digitar',
             limpar: true,
-            alvo: { papel: 'textbox', nome: 'Observações sobre os documentos' },
+            alvo: { papel: 'textbox', nome: 'Justificativa' },
             texto: 'O alvará foi pedido à prefeitura em outubro e ainda não saiu. Mandamos assim que chegar.',
-            rotulo: 'Escreva o motivo',
+            rotulo: 'Escreva a justificativa',
           },
         ],
       },
@@ -276,10 +277,39 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       },
       {
         fazer: 'Abra Documentos no cadastro enviado.',
-        observar: 'O alvará aparece como um documento que a cooperativa não possui.',
+        observar: 'O alvará aparece como um documento que a cooperativa não possui, com a justificativa.',
         acoes: [
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
           { tipo: 'olhar', alvo: { texto: 'A cooperativa não possui' }, rotulo: 'Sem o alvará' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'operador-privado-documento-obrigatorio',
+    bloco: 'operador',
+    tipo: 'excecao',
+    titulo: 'Operador privado sem um documento',
+    apresentacao:
+      'No operador privado, todos os documentos são obrigatórios. A tela não pergunta Sim ou Não nem pede justificativa: sem o arquivo, o cadastro não é enviado.',
+    regras: [{ ref: 'SIC 28/12', texto: 'Operador privado: todos os documentos são obrigatórios, sem Sim ou Não e sem justificativa.' }],
+    inicio: { rota: '/operador?demo=pronto&tipo=empresa', perfil: 'operador', limpar: LIMPAR },
+    passos: [
+      {
+        fazer: 'Abra a etapa Documentos e exclua o arquivo do alvará.',
+        observar: 'Cada documento tem só o arquivo e a data de validade.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Excluir o arquivo de Alvará de funcionamento' }, rotulo: 'Exclua o alvará' },
+        ],
+      },
+      {
+        fazer: 'Tente enviar o cadastro.',
+        observar: 'A janela diz qual documento falta e não envia.',
+        acoes: [
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Revisão e envio' }, rotulo: 'Clique em Revisão e envio' },
+          { tipo: 'clicar', alvo: { papel: 'button', nome: 'Enviar cadastro' }, rotulo: 'Clique em Enviar cadastro' },
+          { tipo: 'olhar', alvo: { texto: 'Alvará de funcionamento', dentro: JANELA }, rotulo: 'Falta o alvará' },
         ],
       },
     ],
