@@ -40,6 +40,32 @@ const DUAS_NOTAS: Acao[] = [
 
 export const MUDANCAS_VERIFICADOR: DiaDeMudancas[] = [
   {
+    data: '28/12/2026',
+    titulo: 'Ajuste da homologação de 23/12',
+    resumo: 'A janela Adicionar notas avisa antes de fechar com uma nota que ainda não foi adicionada. Figma: página 05, seção Ajustes pedidos pela homologação, linha L2.',
+    mudancas: [
+      {
+        id: 'h1-sair-sem-adicionar',
+        codigo: 'H1',
+        titulo: 'A janela avisa antes de perder a nota',
+        pedido: 'Sarah e Flávio, 23/12',
+        antes: 'Quem preenchia a nota e clicava em Concluir, sem clicar em Adicionar nota, perdia o que digitou. A janela fechava sem avisar.',
+        depois:
+          'A janela continua aberta. O rodapé diz qual nota não foi adicionada e oferece Adicionar e concluir ou Sair sem adicionar. O formulário segue aberto: quem mexe nele continua a nota. Vale também para o X, o clique fora, a tecla Esc e a edição não salva.',
+        imagem: {
+          src: `${IMG}/h1-janela-antes.png`,
+          alt: 'Janela Adicionar notas fiscais com uma nota preenchida e só o botão Concluir no rodapé',
+          marcas: [{ n: 1, x: 87, y: 88.5, w: 11.5, h: 9 }],
+          foco: 100,
+        },
+        tela: {
+          ...TELAS_DO_FIGMA['a28dez-l2-1']!,
+          destaques: [{ alvo: { texto: 'ainda não foi adicionada', dentro: JANELA }, rotulo: 'O aviso, no lugar do Concluir' }],
+        },
+      },
+    ],
+  },
+  {
     data: '15/12/2026',
     titulo: 'Reunião com a Sarah de 14/12',
     resumo:

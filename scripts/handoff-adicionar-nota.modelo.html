@@ -172,7 +172,8 @@ td code{white-space:nowrap}
   <h2><span class="n">1</span>As regras da janela</h2>
   <p class="intro">Substitui a janela Cadastrar Nota Fiscal de hoje. Nasceu da reunião de 02/12, das decisões de 04/12, do retorno da Sarah de 07/12 e da escolha de 08/12 entre três propostas.</p>
   <div class="regras">
-    <div class="regra"><b>Cada nota já fica salva</b><p>Ao clicar em Adicionar nota, a nota vai para a listagem na hora. Por isso o rodapé tem só Concluir, que fecha a janela. Sair no meio não perde nada.</p><span class="regra__ref">Escolha de 08/12</span></div>
+    <div class="regra"><b>Cada nota já fica salva</b><p>Ao clicar em Adicionar nota, a nota vai para a listagem na hora. Por isso o rodapé tem só Concluir, que fecha a janela.</p><span class="regra__ref">Escolha de 08/12</span></div>
+    <div class="regra"><b>Sair não perde a nota do formulário</b><p>Se há uma nota preenchida e não adicionada, ou uma edição não salva, a janela não fecha: o rodapé avisa e pergunta o que fazer. Vale para Concluir, X, clique fora e Esc. Com o formulário vazio, a janela fecha direto.</p><span class="regra__ref">Homologação, 23/12</span></div>
     <div class="regra"><b>Nota de outro perfil entra, com aviso</b><p>Se um operador ou outro verificador já cadastrou a chave, a nota entra assim mesmo, com o selo e o aviso vermelho no topo da lista. O sistema não diz quem cadastrou.</p><span class="regra__ref">Decisões de 04/12</span></div>
     <div class="regra"><b>Nota da própria listagem não entra</b><p>Se a chave já está na listagem deste verificador, o erro aparece no campo e a nota não entra.</p><span class="regra__ref">Retorno da Sarah, 07/12, ponto 4</span></div>
     <div class="regra"><b>Editar sem sair da janela</b><p>O lápis leva a nota de volta ao mesmo formulário, que vira Editar nota. A nota fica marcada na lista até salvar ou cancelar.</p><span class="regra__ref">Escolha de 08/12</span></div>
@@ -208,6 +209,7 @@ td code{white-space:nowrap}
     <div class="estado"><b>Com notas, uma delas com aviso</b><p>A nota de outro perfil fica com a linha tingida, o selo e o aviso vermelho no topo da lista.</p><a href="/verificador/notas-fiscais?perfil=verificador&amp;mudanca=d4-aviso-ao-cadastrar" target="_blank" rel="noopener">Abrir neste estado</a></div>
     <div class="estado"><b>Chave já na listagem</b><p>Erro no campo da chave. A nota não entra. O sistema já faz assim (confirmado em 09/12).</p><a href="/verificador/notas-fiscais?perfil=verificador&amp;mudanca=l7-chave-repetida" target="_blank" rel="noopener">Abrir neste estado</a></div>
     <div class="estado"><b>Editando uma nota</b><p>O formulário fica verde-claro com borda de marca, o título vira Editar nota e os botões viram Cancelar edição e Salvar alterações.</p></div>
+    <div class="estado"><b>Sair com a nota não adicionada</b><p>O aviso e os botões ocupam o lugar do Concluir, na mesma altura. Na nota incompleta, os campos que faltam ficam em vermelho e o botão principal é Completar a nota.</p><a href="/verificador/notas-fiscais?perfil=verificador&amp;mudanca=h1-sair-sem-adicionar" target="_blank" rel="noopener">Abrir neste estado</a></div>
     <div class="estado"><b>Muitas notas</b><p>Só a lista rola. Total e Concluir ficam visíveis.</p></div>
     <div class="estado"><b>De 1000 a 1279 pixels</b><p>As duas colunas continuam; a lista fica com 416 pixels e a chave pode quebrar entre grupos.</p></div>
     <div class="estado"><b>Abaixo de 1000 pixels</b><p>Tela cheia, com Nova nota e Notas adicionadas em duas abas. Proposta nossa, sem desenho no Figma.</p></div>
@@ -225,6 +227,9 @@ td code{white-space:nowrap}
       <tr><td>Anexos</td><td><span class="copy">CDF · Certificado de Destinação Final</span> · <span class="copy">MTR · Manifesto de Transporte de Resíduos</span> · <span class="copy">Nenhum arquivo anexado</span> · <span class="copy">Anexar</span></td></tr>
       <tr><td>Botões</td><td><span class="copy">Adicionar nota</span> · <span class="copy">Cancelar edição</span> · <span class="copy">Salvar alterações</span> · <span class="copy">Concluir</span></td></tr>
       <tr><td>Erros no formulário</td><td><span class="copy">A chave de acesso tem 44 números.</span> · <span class="copy">Informe a massa de ao menos um material.</span> · <span class="copy">Esta nota já está na sua listagem. Não é possível cadastrá-la de novo.</span></td></tr>
+      <tr><td>Sair com a nota não adicionada</td><td><span class="copy">A nota {últimos 12 números} ainda não foi adicionada.</span> <span class="copy">Se você sair agora, ela não entra na listagem.</span> Botões: <span class="copy">Sair sem adicionar</span> · <span class="copy">Adicionar e concluir</span></td></tr>
+      <tr><td>Sair com a nota incompleta</td><td><span class="copy">A nota {últimos 12 números} está incompleta.</span> <span class="copy">Falta a massa de ao menos um material.</span> Sem a chave completa: <span class="copy">A nota está incompleta.</span> <span class="copy">Falta a chave de acesso com 44 números.</span> Botões: <span class="copy">Sair sem adicionar</span> · <span class="copy">Completar a nota</span></td></tr>
+      <tr><td>Sair com a edição não salva</td><td><span class="copy">As alterações da nota {últimos 12 números} não foram salvas.</span> <span class="copy">Se você sair agora, a nota fica como estava.</span> Botões: <span class="copy">Sair sem salvar</span> · <span class="copy">Salvar e concluir</span></td></tr>
       <tr><td>Lista</td><td><span class="copy">Notas adicionadas</span> · <span class="copy">Nenhuma nota adicionada</span> · <span class="copy">Total</span></td></tr>
       <tr><td>Aviso no topo da lista</td><td><span class="copy">1 nota já foi cadastrada por um operador. Você pode concluir mesmo assim.</span> No plural: <span class="copy">{n} notas já foram cadastradas</span>. A origem muda para <span class="copy">por outro verificador</span> ou <span class="copy">em outro lugar</span> quando há mais de uma origem.</td></tr>
       <tr><td>Selo na nota</td><td><span class="chip chip--danger">Já cadastrada por um operador</span> <span class="chip chip--danger">Já cadastrada por outro verificador</span> <span class="chip chip--danger">Já cadastrada por um operador e por outro verificador</span></td></tr>
@@ -275,8 +280,8 @@ td code{white-space:nowrap}
       <tr><td><code>salvar</code></td><td><code>(id, dados) =&gt; void</code></td><td>Salva a edição de uma nota que já entrou.</td></tr>
       <tr><td><code>excluir</code></td><td><code>(id) =&gt; void</code></td><td>Tira a nota da lista e da listagem (depois da confirmação na própria linha).</td></tr>
       <tr><td><code>escolherArquivo</code></td><td><code>(tipo) =&gt; AnexoDaNota | null</code></td><td>Opcional. Sem ela, a janela abre o seletor de arquivos do navegador, só PDF, e devolve o <code>File</code> em <code>anexo.arquivo</code>.</td></tr>
-      <tr><td><code>@concluir</code></td><td>evento</td><td>Clique em Concluir. Fechem a janela e atualizem a listagem.</td></tr>
-      <tr><td><code>@fechar</code></td><td>evento</td><td>X ou <kbd>Esc</kbd>. Mesmo efeito: as notas já estão salvas.</td></tr>
+      <tr><td><code>@concluir</code></td><td>evento</td><td>Clique em Concluir, Adicionar e concluir ou Salvar e concluir. Fechem a janela e atualizem a listagem.</td></tr>
+      <tr><td><code>@fechar</code></td><td>evento</td><td>X, clique fora, <kbd>Esc</kbd> ou Sair sem adicionar. Mesmo efeito: as notas da lista já estão salvas. A janela só emite depois de conferir se há nota no formulário.</td></tr>
     </tbody>
   </table>
   <h3 class="sub">Os tipos exportados</h3>
@@ -300,7 +305,8 @@ td code{white-space:nowrap}
   <ul class="lista">
     <li>É um <code>role="dialog"</code> com <code>aria-modal</code>, título e subtítulo ligados por <code>aria-labelledby</code> e <code>aria-describedby</code>.</li>
     <li>Ao abrir, o foco vai para o campo da chave; ao fechar, volta para quem abriu. O <kbd>Tab</kbd> fica preso dentro da janela.</li>
-    <li><kbd>Esc</kbd> cancela a confirmação de exclusão, se estiver aberta; senão, fecha a janela.</li>
+    <li><kbd>Esc</kbd> cancela a confirmação de exclusão, se estiver aberta; no aviso de saída, volta ao formulário; senão, fecha a janela.</li>
+    <li>O aviso de saída é um <code>role="alert"</code> e o foco vai para o botão principal.</li>
     <li>Os erros ficam ligados ao campo por <code>aria-describedby</code>, com <code>aria-invalid</code>.</li>
     <li>Cada nota adicionada, salva ou tirada é anunciada para leitor de tela (<code>aria-live</code>).</li>
     <li>Os botões de ícone têm nome com a nota: <span class="copy">Editar a nota 0057 1190 2287</span>.</li>
@@ -314,6 +320,7 @@ td code{white-space:nowrap}
   <h3 class="sub">Contrato (vem do desenho aprovado)</h3>
   <ul class="lista">
     <li>Cada nota salva ao entrar; rodapé só com Concluir.</li>
+    <li>Nenhuma saída descarta a nota do formulário sem perguntar.</li>
     <li>Nota de outro perfil entra, com o selo e o aviso vermelho; o sistema não diz quem cadastrou.</li>
     <li>Nota da própria listagem não entra, com o erro no campo.</li>
     <li>Duas colunas, só a lista rola, edição no mesmo formulário.</li>
@@ -355,9 +362,11 @@ td code{white-space:nowrap}
       <tr><td>9</td><td>O lápis leva a nota ao formulário em modo de edição; Salvar alterações devolve à lista</td><td>clique</td></tr>
       <tr><td>10</td><td>A lixeira pede confirmação na própria linha antes de tirar a nota</td><td>clique</td></tr>
       <tr><td>11</td><td>Com 12 notas, só a lista rola; total e Concluir continuam à vista</td><td>adicionar várias</td></tr>
-      <tr><td>12</td><td>Concluir, X e Esc fecham; o foco volta para Cadastrar Nota</td><td>teclado</td></tr>
+      <tr><td>12</td><td>Com o formulário vazio, Concluir, X e Esc fecham; o foco volta para Cadastrar Nota</td><td>teclado</td></tr>
       <tr><td>13</td><td>O Tab não sai da janela</td><td>teclado</td></tr>
       <tr><td>14</td><td>Abaixo de 1000 pixels a janela ocupa a tela e mostra as duas abas</td><td>redimensionar</td></tr>
+      <tr><td>15</td><td>Com uma nota preenchida e não adicionada, Concluir, X, clique fora e Esc avisam em vez de fechar</td><td>clique e teclado</td></tr>
+      <tr><td>16</td><td>Adicionar e concluir salva e fecha; Sair sem adicionar descarta e fecha; mexer em um campo fecha o aviso e mantém tudo preenchido</td><td>clique</td></tr>
     </tbody>
   </table>
   <div class="aviso aviso--ok"><span class="aviso__i">✓</span><div><b>Onde ver funcionando</b>Na Listagem de Notas Fiscais do protótipo publicado, perfil Verificador de Resultados, botão Cadastrar Nota. As jornadas guiadas estão em <a href="/fluxos/verificador-nota-ja-cadastrada" target="_blank" rel="noopener">Jornadas do protótipo</a>.</div></div>
