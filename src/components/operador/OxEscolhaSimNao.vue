@@ -5,6 +5,7 @@
  * Semanticamente é um grupo de radios (`role="radiogroup"` + `role="radio"`),
  * porque as opções são mutuamente exclusivas; visualmente segue o seletor
  * segmentado da área gestora (selecionado em `surface-brand` + texto brand).
+ * No teclado, as setas trocam a resposta, como em todo grupo de rádio.
  */
 import type { RespostaSimNao } from '@/stores/complemento';
 
@@ -20,12 +21,20 @@ const OPCOES = [
   { valor: 'sim', rotulo: 'Sim' },
   { valor: 'nao', rotulo: 'Não' },
 ] as const;
+
+function aoTeclar(evento: KeyboardEvent, indice: number) {
+  if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(evento.key)) return;
+  evento.preventDefault();
+  const outra = 1 - indice;
+  emit('update:modelValue', OPCOES[outra]!.valor);
+  ((evento.currentTarget as HTMLElement).parentElement?.children[outra] as HTMLElement | undefined)?.focus();
+}
 </script>
 
 <template>
   <div class="ox-simnao" role="radiogroup" :aria-label="rotulo">
     <button
-      v-for="opcao in OPCOES"
+      v-for="(opcao, indice) in OPCOES"
       :key="opcao.valor"
       type="button"
       role="radio"
@@ -33,6 +42,7 @@ const OPCOES = [
       :class="{ 'ox-simnao__opcao--ativa': modelValue === opcao.valor }"
       :aria-checked="modelValue === opcao.valor"
       @click="emit('update:modelValue', opcao.valor)"
+      @keydown="aoTeclar($event, indice)"
     >
       {{ opcao.rotulo }}
     </button>
