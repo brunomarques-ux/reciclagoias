@@ -87,6 +87,7 @@ const ROBOS = {
       await pg.waitForSelector('main h1');
       await irAosDocumentos(pg);
       linha((await conta(pg, '.ox-docs [role=radiogroup]')) === 11, `${L}: cooperativa, Sim ou Não nos 11 documentos`);
+      linha((await texto(pg)).split('Vai enviar?').length === 12, `${L}: a pergunta é a do sistema, Vai enviar?`);
       linha(!(await texto(pg)).includes('Observações sobre os documentos'), `${L}: cooperativa, a observação do fim da etapa saiu`);
 
       await responder(pg, 'Alvará', 'Não');
@@ -142,6 +143,8 @@ const ROBOS = {
       linha((await conta(p.pg, '.ox-docs [role=radiogroup]')) === 0 && (await conta(p.pg, '.ox-docs__justificativa')) === 0, `${L}: privado, sem Sim ou Não e sem justificativa`);
       linha((await conta(p.pg, '.ox-docs input[type=date]')) === 11, `${L}: privado, validade nos 11 documentos`);
       await clicar(p.pg, 'Excluir o arquivo de Alvará');
+      await esperar(150);
+      linha((await texto(p.pg)).includes('Anexar PDF (máx. 10 MB)') && (await conta(p.pg, '.ox-docs input[type=date][readonly]')) === 1, `${L}: sem arquivo, a validade daquele documento fica travada`);
       const faltaP = await tentarEnviar(p.pg);
       linha(faltaP.includes('Alvará de funcionamento') && !/concordo/i.test(faltaP), `${L}: privado, sem o documento não envia`);
       linha(!p.pg.erros.length, `${L}: privado sem erro ${p.pg.erros.join(' | ')}`);
