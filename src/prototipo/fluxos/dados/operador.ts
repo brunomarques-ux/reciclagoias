@@ -45,7 +45,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       },
       {
         fazer: 'Veja os documentos anexados e clique em Salvar e avançar.',
-        observar: 'Cada documento pergunta se a cooperativa possui, Sim ou Não. No lugar da licença vai o protocolo de renovação.',
+        observar: 'Cada documento pergunta se a cooperativa vai enviar, Sim ou Não. No lugar da licença vai o protocolo de renovação.',
         acoes: [
           { tipo: 'olhar', alvo: { texto: 'protocolo-renovacao-licenca.pdf' }, rotulo: 'Protocolo no lugar da licença' },
           { tipo: 'olhar', alvo: { css: '[role=radiogroup][aria-label*="Licenciamento ambiental"]' }, rotulo: 'Sim ou Não em cada documento' },
@@ -260,7 +260,7 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
           {
             tipo: 'digitar',
             limpar: true,
-            alvo: { papel: 'textbox', nome: 'Justificativa' },
+            alvo: { papel: 'textbox', nome: 'Por que o documento não será enviado?' },
             texto: 'O alvará foi pedido à prefeitura em outubro e ainda não saiu. Mandamos assim que chegar.',
             rotulo: 'Escreva a justificativa',
           },
@@ -277,10 +277,10 @@ export const FLUXOS_OPERADOR: Fluxo[] = [
       },
       {
         fazer: 'Abra Documentos no cadastro enviado.',
-        observar: 'O alvará aparece como um documento que a cooperativa não possui, com a justificativa.',
+        observar: 'O alvará aparece como um documento que a cooperativa não vai enviar, com a justificativa.',
         acoes: [
           { tipo: 'clicar', alvo: { papel: 'button', nome: 'Documentos' }, rotulo: 'Abra Documentos' },
-          { tipo: 'olhar', alvo: { texto: 'A cooperativa não possui' }, rotulo: 'Sem o alvará' },
+          { tipo: 'olhar', alvo: { texto: 'A cooperativa não vai enviar' }, rotulo: 'Sem o alvará' },
         ],
       },
     ],

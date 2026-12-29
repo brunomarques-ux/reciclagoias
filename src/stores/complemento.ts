@@ -153,11 +153,11 @@ export type Alerta = 'warning' | 'danger' | null;
 export interface EstadoDocumento {
   arquivo: string | null;
   /**
-   * "Possui o documento?", só para cooperativa (SEMAD, 11/12/2026: sem trava de documento para ela; o privado continua
+   * "Vai enviar?", só para cooperativa (SEMAD, 11/12/2026: sem trava de documento para ela; o privado continua
    * obrigado). Sarah, 28/12/2026: Sim ou Não em cada documento, como no sistema em homologação.
    */
   possui: RespostaSimNao;
-  /** Em Não, por que a cooperativa não possui este documento. Uma por documento, obrigatória. */
+  /** Em Não, por que o documento não será enviado. Uma por documento, obrigatória. */
   justificativa: string;
   /** Data de validade (DD/MM/AAAA), opcional (reunião de 16/12/2026). */
   validade: string;
@@ -884,7 +884,7 @@ function setupDoCadastro(protocolo: string, identidade: PreCadastro, chave: stri
           ...conferenciaDocVazia(),
           resposta: 'nao',
           motivo: 'nao-enviado',
-          texto: 'Registrado automaticamente, porque o operador informou que não possui o documento.',
+          texto: 'Registrado automaticamente, porque o operador informou que não vai enviar o documento.',
           salvo: true,
         };
       else if (!atual) conferencia[d.id] = conferenciaDocVazia();

@@ -133,7 +133,7 @@ function cancelar() {
 
       <!-- Como no sistema em homologação (print de 16/12): a cooperativa pode enviar sem o documento. -->
       <template v-if="!arquivo && c.naoPossui(doc.id)">
-        <p class="ax-doc__sem">O operador informou que a cooperativa não possui o documento.</p>
+        <p class="ax-doc__sem">O operador informou que a cooperativa não vai enviar o documento.</p>
         <p v-if="c.justificativaDe(doc.id)" class="ax-doc__sem">
           <strong>Justificativa:</strong> {{ c.justificativaDe(doc.id) }}
         </p>

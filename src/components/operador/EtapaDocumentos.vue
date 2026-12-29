@@ -2,10 +2,11 @@
 /**
  * Etapa 2 · Documentos — os 11 itens do formulário da SIC, um anexo por item.
  *
- * Sarah, 28/12/2026, a última definição: na cooperativa os documentos não são obrigatórios. Cada um pergunta "Possui o
- * documento?", Sim ou Não; em Não, abre a justificativa daquele documento, obrigatória. O operador privado não tem a
+ * Sarah, 28/12/2026, a última definição: na cooperativa os documentos não são obrigatórios. Cada um pergunta "Vai
+ * enviar?", Sim ou Não; em Não, abre a justificativa daquele documento, obrigatória. O operador privado não tem a
  * pergunta nem a justificativa, e todos os documentos são obrigatórios. A observação única do fim da etapa saiu.
- * A data de validade fica ao lado do arquivo e é opcional (reunião de 16/12).
+ * Os textos, o botão de anexar e a validade embaixo do arquivo seguem os prints do sistema que ela mandou no mesmo dia
+ * (versão de 23/12), para o tutorial. A validade é opcional e só abre com o arquivo anexado.
  *
  * Anexo simulado: clicar no Dropzone anexa um arquivo de demonstração. O
  * FileRow da biblioteca tem baixar e lixeira, por ícone (nada de "substituir":
@@ -25,7 +26,7 @@
  * Regras de 19/11/2026 (Figma `6558:1924`): a troca abre também antes de vencer
  * (lembretes de 60 e 30 dias) e nos 10 dias de regularização, cada fase com o
  * seu texto. O envio continua o mesmo.
- * O campo de validade é PROVISÓRIO: o definitivo vem do print da homologação.
+ * Na troca do documento vencido, o campo de validade segue PROVISÓRIO: os prints de 28/12 são só do preenchimento.
  *
  * O nome do licenciamento ganha "dispensa de licença ou protocolo de renovação" (marcação da Thainá, 16/12).
  */
@@ -64,8 +65,8 @@ const descricao = computed(() => {
   if (complemento.naMinhaConta) return 'Os documentos foram conferidos na pré-análise do cadastro e ficam só para consulta.';
   if (complemento.emCorrecao)
     return 'Os documentos conferidos pela pré-análise não podem ser alterados. No documento com pendência, o motivo aparece abaixo do nome.';
-  if (!complemento.aceitaSemDocumento) return 'Todos os documentos são obrigatórios. Anexe cada arquivo em PDF.';
-  return 'Em cada documento, informe se a cooperativa possui. Em Sim, anexe o arquivo em PDF. Em Não, escreva a justificativa.';
+  if (!complemento.aceitaSemDocumento) return 'Todos os documentos são obrigatórios. Anexe cada documento em PDF. A validade é opcional: informe a data apenas se o documento tiver vencimento.';
+  return 'Anexe cada documento em PDF. Se a cooperativa não vai enviar algum documento, marque “Não” e explique o motivo. A validade é opcional: informe a data apenas se o documento tiver vencimento.';
 });
 
 /** O motivo no documento vencido: a recusa da conferência, se houve, ou o vencimento. */
@@ -91,17 +92,18 @@ const erroDaTroca = (qual: 'arquivo' | 'validade') => complemento.errosDaTroca.i
 const paraIso = (v: string) => (/^\d{2}\/\d{2}\/\d{4}$/.test(v) ? v.split('/').reverse().join('-') : '');
 const deIso = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : '');
 const emErro = (id: string) => complemento.camposEmErro.includes(id) && !f.documentos[id]?.arquivo && !complemento.naoPossui(id);
-/** "Possui o documento?" só aparece para a cooperativa, enquanto o cadastro está aberto para preencher. */
+/** "Vai enviar?" só aparece para a cooperativa, enquanto o cadastro está aberto para preencher. */
 const pergunta = computed(() => complemento.aceitaSemDocumento && !soConsulta.value);
-/** O anexo e a validade: sempre no operador privado; na cooperativa, quando a resposta é Sim. */
-const pedeArquivo = (id: string) => !pergunta.value || f.documentos[id]?.possui === 'sim';
-const textoDoErro = (id: string) => {
-  if (!complemento.aceitaSemDocumento) return 'Anexe o documento para enviar o cadastro.';
-  return f.documentos[id]?.possui ? 'Anexe o documento ou marque Não, se a cooperativa não possui.' : 'Responda Sim ou Não.';
-};
+/** O anexo e a validade: sempre no operador privado; na cooperativa, até a resposta ser Não. */
+const pedeArquivo = (id: string) => !pergunta.value || f.documentos[id]?.possui !== 'nao';
+const textoDoErro = computed(() =>
+  complemento.aceitaSemDocumento
+    ? 'Anexe o documento ou marque Não, se a cooperativa não vai enviar.'
+    : 'Anexe o documento para enviar o cadastro.',
+);
 const erroDaJustificativa = (id: string) =>
   complemento.camposEmErro.includes(complemento.chaveDaJustificativa(id)) && !complemento.justificativaDe(id)
-    ? 'Escreva por que a cooperativa não possui este documento.'
+    ? 'Explique por que o documento não será enviado.'
     : undefined;
 </script>
 
@@ -114,14 +116,14 @@ const erroDaJustificativa = (id: string) =>
       <li v-for="doc in DOCUMENTOS_EXIGIDOS" :key="doc.id" class="ox-docs__item">
         <div class="ox-docs__cabeca" :class="{ 'ox-docs__cabeca--pergunta': pergunta }">
           <span :id="`doc-${doc.id}`" class="ox-docs__rotulo">
-            {{ doc.rotulo }}<span v-if="!soConsulta && !complemento.aceitaSemDocumento" aria-hidden="true"> *</span>
+            {{ doc.rotulo }}<span v-if="!soConsulta" aria-hidden="true"> *</span>
           </span>
           <span v-if="emConferencia(doc.id)" class="ox-docs__em-conferencia">Pré-análise</span>
           <span v-else-if="conferido(doc.id)" class="ox-docs__conferido">Conferido</span>
           <div v-if="pergunta" class="ox-docs__pergunta">
-            <span aria-hidden="true">Possui o documento?</span>
+            <span aria-hidden="true">Vai enviar?</span>
             <OxEscolhaSimNao
-              :rotulo="`Possui o documento? ${doc.rotulo}`"
+              :rotulo="`Vai enviar? ${doc.rotulo}`"
               :model-value="f.documentos[doc.id]?.possui ?? null"
               @update:model-value="complemento.responderPossui(doc.id, $event)"
             />
@@ -154,10 +156,9 @@ const erroDaJustificativa = (id: string) =>
           <span><strong>Motivo:</strong> {{ complemento.devolvidos[doc.id] }}</span>
         </p>
 
-        <!-- Preenchendo: o arquivo e, ao lado, a data de validade. -->
+        <!-- Preenchendo: o arquivo e, embaixo, a validade. -->
         <div v-if="!soConsulta && pedeArquivo(doc.id)" class="ox-docs__envio">
           <div class="ox-docs__envio-arquivo">
-            <span class="ox-docs__legenda" aria-hidden="true">Arquivo em PDF</span>
             <div v-if="f.documentos[doc.id]?.arquivo" class="ox-docs__arquivo">
               <v-icon icon="mdi-paperclip" size="16" aria-hidden="true" />
               <span class="ox-docs__nome">{{ f.documentos[doc.id]?.arquivo }}</span>
@@ -176,21 +177,23 @@ const erroDaJustificativa = (id: string) =>
             <button
               v-else
               type="button"
-              class="ox-docs__anexar"
+              class="ox-docs__anexar ox-docs__anexar--pdf"
               :class="{ 'ox-docs__anexar--erro': emErro(doc.id) }"
               :aria-describedby="`doc-${doc.id}`"
               @click="complemento.anexarArquivo(doc.id)"
             >
-              <v-icon icon="mdi-tray-arrow-up" size="18" aria-hidden="true" />
-              <span class="ox-docs__anexar-acao">Arraste o arquivo aqui ou selecione do computador</span>
+              <v-icon icon="mdi-paperclip" size="16" aria-hidden="true" />
+              <span class="ox-docs__anexar-acao">Anexar PDF (máx. 10 MB)</span>
             </button>
-            <p v-if="emErro(doc.id)" class="ox-docs__erro">{{ textoDoErro(doc.id) }}</p>
+            <p v-if="emErro(doc.id)" class="ox-docs__erro">{{ textoDoErro }}</p>
           </div>
           <OxCampo
             class="ox-docs__validade"
-            rotulo="Data de validade (opcional)"
+            rotulo="Validade (opcional)"
             tipo="date"
             opcional
+            :travado="!f.documentos[doc.id]?.arquivo"
+            :dica="f.documentos[doc.id]?.arquivo ? undefined : 'Anexe o documento para informar a validade.'"
             :model-value="paraIso(f.documentos[doc.id]?.validade ?? '')"
             @update:model-value="f.documentos[doc.id]!.validade = deIso($event)"
           />
@@ -283,23 +286,22 @@ const erroDaJustificativa = (id: string) =>
         <p v-else-if="complemento.naoPossui(doc.id) && soConsulta" class="ox-docs__sem">
           <v-icon icon="mdi-file-hidden" size="16" aria-hidden="true" />
           <span>
-            A cooperativa informou que não possui o documento.
+            A cooperativa informou que não vai enviar o documento.
             <template v-if="complemento.justificativaDe(doc.id)">Justificativa: {{ complemento.justificativaDe(doc.id) }}</template>
           </span>
         </p>
 
-        <OxCampo
-          v-else-if="complemento.naoPossui(doc.id)"
-          class="ox-docs__justificativa"
-          rotulo="Justificativa"
-          multilinha
-          :model-value="f.documentos[doc.id]!.justificativa"
-          :erro="erroDaJustificativa(doc.id)"
-          dica="Explique por que a cooperativa não possui este documento, como um pedido em andamento."
-          @update:model-value="f.documentos[doc.id]!.justificativa = $event"
-        />
-
-        <p v-else-if="!pedeArquivo(doc.id) && emErro(doc.id)" class="ox-docs__erro">{{ textoDoErro(doc.id) }}</p>
+        <template v-else-if="complemento.naoPossui(doc.id)">
+          <p class="ox-docs__sem">Documento não anexado: fica registrado como pendência para a análise da administração.</p>
+          <OxCampo
+            class="ox-docs__justificativa"
+            rotulo="Por que o documento não será enviado?"
+            multilinha
+            :model-value="f.documentos[doc.id]!.justificativa"
+            :erro="erroDaJustificativa(doc.id)"
+            @update:model-value="f.documentos[doc.id]!.justificativa = $event"
+          />
+        </template>
       </li>
     </ul>
   </OxCartao>
@@ -526,37 +528,30 @@ const erroDaJustificativa = (id: string) =>
 
 .ox-docs__envio {
   display: flex;
-  align-items: flex-start;
-  gap: var(--rg-space-4);
+  flex-direction: column;
+  gap: var(--rg-space-3);
 }
 
 .ox-docs__envio-arquivo {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--rg-space-1);
   min-width: 0;
 }
 
-.ox-docs__envio .ox-docs__validade {
-  flex-shrink: 0;
+/* Anexar: à esquerda, com o clipe, como no sistema. */
+.ox-docs__anexar--pdf {
+  justify-content: flex-start;
+  color: var(--rg-color-text-brand);
 }
 
-/* A mesma altura do campo de data ao lado. */
 .ox-docs__envio .ox-docs__arquivo,
 .ox-docs__envio .ox-docs__anexar {
   min-height: 44px;
 }
 
-.ox-docs__legenda {
-  font-size: var(--rg-font-size-xs);
-  font-weight: var(--rg-font-weight-medium);
-  color: var(--rg-color-text-secondary);
-}
-
 @media (max-width: 720px) {
-  .ox-docs__cabeca--pergunta,
-  .ox-docs__envio {
+  .ox-docs__cabeca--pergunta {
     flex-direction: column;
     align-items: stretch;
     gap: var(--rg-space-3);

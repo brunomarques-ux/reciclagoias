@@ -77,7 +77,7 @@ function resumoDocumentos(): Pick<Bloco, 'resumo' | 'tom'> {
   const semDoc = c.documentosQueNaoPossui.length;
   if (semDoc)
     return {
-      resumo: `${c.documentosAnexados} de ${c.totalDocumentos} documentos anexados · ${semDoc} que a cooperativa não possui`,
+      resumo: `${c.documentosAnexados} de ${c.totalDocumentos} documentos anexados · ${semDoc} que a cooperativa não vai enviar`,
       tom: 'ok',
     };
   return { resumo: `${c.totalDocumentos} documentos anexados`, tom: 'ok' };
@@ -101,7 +101,7 @@ const blocos = computed<Bloco[]>(() => [
 ]);
 
 const arquivoDe = (id: string) =>
-  c.arquivoNovo(id) ?? c.formulario.documentos[id]?.arquivo ?? (c.naoPossui(id) ? 'A cooperativa não possui' : 'Não anexado');
+  c.arquivoNovo(id) ?? c.formulario.documentos[id]?.arquivo ?? (c.naoPossui(id) ? 'A cooperativa não vai enviar' : 'Não anexado');
 /** Na correção, só a etapa com devolução leva o Editar. */
 /** Antes do envio (ou do reenvio) o aceite ainda vai ser dado: a linha do termo só aparece depois. */
 const aceite = computed(() => (c.situacao === 'preenchendo' || c.situacao === 'devolvido' ? null : c.aceiteDoTermo));
