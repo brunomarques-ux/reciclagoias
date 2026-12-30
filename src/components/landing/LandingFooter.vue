@@ -32,6 +32,16 @@ const year = new Date().getFullYear();
             Plataforma de gestão da logística reversa do Estado de Goiás, mantida
             pela Secretaria de Indústria e Comércio em conjunto com o comitê gestor.
           </p>
+
+          <!-- Assinatura do Governo (marca de dez/2026), na versão de fundo
+               escuro que o manual pede. -->
+          <img
+            src="/brand/marca-sic-governo.svg"
+            alt="SIC, Secretaria de Estado de Indústria, Comércio e Serviços, Governo de Goiás"
+            class="rg-footer__gov"
+            width="310"
+            height="50"
+          />
         </div>
 
         <!-- Coluna 2: Navegação + Serviços.
@@ -188,6 +198,14 @@ const year = new Date().getFullYear();
   line-height: var(--rg-line-height-relaxed);
   color: rgba(255, 255, 255, 0.7);
   max-width: 38ch;
+}
+
+.rg-footer__gov {
+  display: block;
+  width: 310px;
+  max-width: 100%;
+  height: auto;
+  margin-top: var(--rg-space-3);
 }
 
 /* ============ Cabeçalhos das colunas auxiliares ============ */
